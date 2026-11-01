@@ -1,0 +1,68 @@
+package com.example.climatechangegameapp;
+
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.Paint;
+
+/**
+ * The Game class handles the initialization of game components, updating {@link Scene}s in the game and
+ * drawing the camera viewport onto the {@link Canvas} via the {@link GameView} class
+ *
+ * @author Sadra
+ */
+public class Game {
+
+    //Camera camera = new Camera(210*3,90*3);
+    Camera camera = new Camera(PersistentData.viewportWidth/4, PersistentData.viewportHeight/4);
+
+    public Game(){
+        SceneManager.init();
+        SceneManager.setInitialScene("TestScene");
+    }
+
+
+    public void update(float deltaTime){
+        SceneManager.update(deltaTime);
+        Scene currentScene = SceneManager.getCurrentScene();
+        camera.follow(PersistentData.playerX, PersistentData.playerY, currentScene.getSceneWidth(),
+                currentScene.getSceneHeight());
+    }
+
+    public void draw(Canvas canvas, Paint paint){
+
+        float viewportWidth = camera.getViewportWidth();
+        float viewportHeight = camera.getViewportHeight();
+
+        float scaleX = canvas.getWidth() / viewportWidth;
+        float scaleY = canvas.getHeight() / viewportHeight;
+
+        float scale = Math.min(scaleX, scaleY);
+
+        // redundant code, only needed if aspect ratio of phone and viewport dont align
+        float offsetX = (canvas.getWidth() - viewportWidth * scale) / 2f;
+        float offsetY = (canvas.getHeight() - viewportHeight * scale) / 2f;
+
+        canvas.save();
+
+        canvas.translate(offsetX, offsetY);
+        canvas.scale(scale, scale);
+
+        canvas.clipRect(0, 0, viewportWidth, viewportHeight);
+
+        canvas.translate(-camera.getX(), -camera.getY());
+        SceneManager.getCurrentScene().draw(canvas, paint);
+
+        canvas.restore();
+
+        int alpha = SceneManager.getFadeAlpha();
+        if (alpha > 0){
+            canvas.drawColor(Color.argb(alpha, 0, 0, 0));
+        }
+    }
+
+
+    public void setCameraViewport(int width, int height)
+    {
+        camera.setViewportSize(width, height);
+    }
+}
