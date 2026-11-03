@@ -12,16 +12,16 @@ import java.util.ArrayDeque;
  *
  * @author Sadra
  */
-public abstract class DialogueEvent {
+public class DialogueEvent {
 
-    protected ArrayDeque<Dialogue> dialogueQueue = new ArrayDeque<Dialogue>();
-    protected Dialogue currentDialogue;
+    private ArrayDeque<Dialogue> dialogueQueue = new ArrayDeque<Dialogue>();
+    private Dialogue currentDialogue;
     // set to true when the dialogueEvent has ended
-    protected boolean ended;
+    private boolean ended;
     // backdrop of the current dialogue scene. Set to null to simply blur the backdrop
-    protected Bitmap backdrop;
+    private Bitmap backdrop;
 
-    public DialogueEvent(){
+    public DialogueEvent(String filename){
         ended = false;
     }
 

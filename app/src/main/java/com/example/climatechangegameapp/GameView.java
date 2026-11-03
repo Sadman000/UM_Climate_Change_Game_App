@@ -42,19 +42,19 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback{
         super(context, attributeSet);
         // register our GameView class as a callback listener via SurfaceHolder
         getHolder().addCallback(this);
-        SpriteManager.init(context);
 
-        init();
+        init(context);
 
     }
 
     // init method runs just once
-    private void init()
+    private void init(Context context)
     {
         // smooths pixels when scaling the sprite (might want to set this to false if we want
         // to focus on a more pixel art aesthetic)
         paint.setFilterBitmap(true);
         game = new Game();
+        game.init(context);
     }
 
     // main game loop
