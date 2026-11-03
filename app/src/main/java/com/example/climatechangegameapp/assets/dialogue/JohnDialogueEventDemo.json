@@ -1,0 +1,60 @@
+
+{
+  "dialogue": [
+      {
+      "character": "JOHN",
+      "text": "Hey bro, how are you doing",
+      "action": "NEUTRAL",
+      "responses": []
+      },
+    {
+      "character": "JOHN",
+      "text": "Have you seen the weather? It's been pouring outside!",
+      "action": "WORRIED",
+      "responses": [
+        {
+          "text": "yeah its quite bad, heavy weather like this leads to floods...",
+          "responseType": "GOOD",
+          "reply": [
+            {
+              "character": "JOHN",
+              "text": "Very Observant! Heavy rains can mean floods which are dangerous!",
+              "action": "HAPPY",
+              "responses": []
+            }
+          ]
+        },
+        {
+          "text": "I guess its quite bad",
+          "responseType": "NEUTRAL",
+          "reply": [
+            {
+              "character": "JOHN",
+              "text": "Yeah, I'm worried floods could happen if this continues...",
+              "action": "NEUTRAL",
+              "responses": []
+            }
+          ]
+        },
+        {
+          "text": "I don't really pay attention to the weather, why should I care?",
+          "responseType": "BAD",
+          "reply": [
+            {
+              "character": "JOHN",
+              "text": "Bro, you have to pay attention to the weather! It can affect you more than you think!",
+              "action": "SHOCKED",
+              "responses": []
+            },
+            {
+              "character": "JOHN",
+              "text": "Thunderstorms like these can be the cause of trees being uprooted, or worse, floods!",
+              "action": "WORRIED",
+              "responses": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
