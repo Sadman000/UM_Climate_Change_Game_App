@@ -1,8 +1,11 @@
 package com.example.climatechangegameapp;
 
+import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
+
+import com.example.climatechangegameapp.dialoguehandling.DialogueLoader;
 
 /**
  * The Game class handles the initialization of game components, updating {@link Scene}s in the game and
@@ -16,8 +19,15 @@ public class Game {
     Camera camera = new Camera(PersistentData.viewportWidth/4, PersistentData.viewportHeight/4);
 
     public Game(){
+
+    }
+
+    public void init(Context context)
+    {
+        DialogueLoader.init(context);
         SceneManager.init();
         SceneManager.setInitialScene("TestScene");
+        SpriteManager.init(context);
     }
 
 
