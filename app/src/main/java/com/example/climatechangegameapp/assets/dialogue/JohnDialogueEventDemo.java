@@ -1,4 +1,4 @@
-package com.example.climatechangegameapp.dialogue;
+package com.example.climatechangegameapp.assets.dialogue;
 
 import com.example.climatechangegameapp.dialoguehandling.CharacterActions;
 import com.example.climatechangegameapp.dialoguehandling.Characters;
@@ -7,7 +7,7 @@ import com.example.climatechangegameapp.dialoguehandling.DialogueEvent;
 import com.example.climatechangegameapp.dialoguehandling.Response;
 import com.example.climatechangegameapp.dialoguehandling.ResponseType;
 
-public class JohnDialogueEventDemo extends DialogueEvent {
+/*public class JohnDialogueEventDemo extends DialogueEvent {
 
     @Override
     public void initEvent() {
@@ -70,4 +70,4 @@ public class JohnDialogueEventDemo extends DialogueEvent {
                 }
         ));
     }
-}
+}*/
