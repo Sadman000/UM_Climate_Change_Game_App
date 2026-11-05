@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "77457485485",
+    "project_id": "climatechangeapp-eb997",
+    "storage_bucket": "climatechangeapp-eb997.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:77457485485:android:08255481e1fa616ccee024",
+        "android_client_info": {
+          "package_name": "com.appengers.climatechangegameapp"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "77457485485-fb0u1vij0g64ulferg15e6up5a7sadii.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.appengers.climatechangegameapp",
+            "certificate_hash": "5cec30dc9bde328a96677035c18032ff8d4260b0"
+          }
+        },
+        {
+          "client_id": "77457485485-811t91j99p6e1rojc5qpmadq1khjcnuq.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCTS8XuI4TBstp3LgK1WhhpmhD51WVtPOI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "77457485485-811t91j99p6e1rojc5qpmadq1khjcnuq.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
