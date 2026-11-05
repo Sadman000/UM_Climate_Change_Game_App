@@ -24,10 +24,11 @@ public class Game {
 
     public void init(Context context)
     {
+        SpriteManager.init(context);
         DialogueLoader.init(context);
         SceneManager.init();
         SceneManager.setInitialScene("TestScene");
-        SpriteManager.init(context);
+
     }
 
 
