@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.climatechangegameapp"
+    namespace = "com.appengers.climatechangegameapp"
     compileSdk {
         version = release(37)
     }
