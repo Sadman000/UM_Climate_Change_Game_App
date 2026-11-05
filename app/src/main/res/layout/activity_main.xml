@@ -7,7 +7,7 @@
     android:layout_height="match_parent">
 
     <!-- Game drawing surface -->
-    <com.example.climatechangegameapp.GameView
+    <com.appengers.climatechangegameapp.GameView
         android:id="@+id/gameView"
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
@@ -38,7 +38,7 @@
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent" />
 
-        <com.example.climatechangegameapp.JoystickView
+        <com.appengers.climatechangegameapp.JoystickView
             android:id="@+id/joystick"
             android:layout_width="160dp"
             android:layout_height="160dp"
