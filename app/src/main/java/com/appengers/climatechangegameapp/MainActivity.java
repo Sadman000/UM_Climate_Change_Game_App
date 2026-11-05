@@ -1,51 +1,168 @@
 package com.appengers.climatechangegameapp;
 
+import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.Button;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.fragment.app.Fragment;
 
-public class MainActivity extends AppCompatActivity {
+import com.appengers.climatechangegameapp.data.interfaces.GoogleSignInListener;
+import com.appengers.climatechangegameapp.data.model.HealthStatus;
+import com.appengers.climatechangegameapp.services.auth.GoogleSignInHandler;
+import com.appengers.climatechangegameapp.data.interfaces.AuthCallback;
+import com.appengers.climatechangegameapp.data.repository.AuthRepository;
+import com.appengers.climatechangegameapp.utils.ErrorTranslator;
+import com.google.firebase.auth.FirebaseUser;
+import com.appengers.climatechangegameapp.services.network.NetworkMonitor;
+import com.appengers.climatechangegameapp.ui.fragments.ServiceDisruptedFragment;
 
-    private GameView gameView;
-    private Button pauseButton;
-    private JoystickView joystick;
+import java.util.ArrayList;
+import java.util.List;
+
+public class MainActivity extends AppCompatActivity implements NetworkMonitor.HealthListener {
+
+    private GoogleSignInHandler googleSignInHandler;
+    private final AuthRepository authRepository = AuthRepository.getInstance();
+    private NetworkMonitor networkMonitor;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
-        gameView = findViewById(R.id.gameView);
-        pauseButton = findViewById(R.id.pauseButton);
-        joystick = findViewById(R.id.joystick);
 
-        pauseButton.setOnClickListener(v -> {
-            boolean paused = gameView.togglePause();
+        networkMonitor = new NetworkMonitor(this, this);
+        
+        setupGoogleSignInLauncher();
 
-            if (paused){
-                pauseButton.setText("Resume");
-                joystick.reset();
-            } else {
-                pauseButton.setText("Pause");
+        System.out.println("create on create");
+        AuthRepository.getInstance().ensureAuthentication(new AuthCallback() {
+            @Override
+            public void onSuccess(FirebaseUser user) {
+                System.out.println("login meong");
+                System.out.println(user.getUid());
+                if (user.isAnonymous()) {
+                    // todo: show the login banner for them (optional though)
+                }
+            }
+
+            @Override
+            public void onError(String message) {
+                // todo: user offline edge case if im not mistaken (that means the user firebase has not been setup yet)
+                System.out.println("not login");
             }
         });
 
-        joystick.setOnMoveListener((x, y) -> {
-            Input.setDirX(x);
-            Input.setDirY(y);
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        networkMonitor.start();
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        networkMonitor.stop();
+    }
+
+    private void setupGoogleSignInLauncher() {
+        googleSignInHandler = new GoogleSignInHandler(this, new GoogleSignInListener() {
+            @Override
+            public void onSuccess(FirebaseUser user) {
+                System.out.println("google sign in success");
+                String email = user.getEmail() != null ? user.getEmail() : "-";
+                Toast.makeText(MainActivity.this, "email link " + email, Toast.LENGTH_SHORT).show();
+            }
+
+            @Override
+            public void onError(String rawErrorMessage) {
+                System.out.println("google sign in error");
+                String friendlyMessage = ErrorTranslator.translateErrorCode(rawErrorMessage);
+                Toast.makeText(MainActivity.this, friendlyMessage, Toast.LENGTH_LONG).show();
+            }
+
+            @Override
+            public void onCancelled() {
+
+            }
+        });
+    }
+
+
+
+    public void moveToGameActivity(View view) {
+        Intent intent = new Intent(this, GameActivity.class);
+        startActivity(intent);
+    }
+
+    public void signInWithGoogleButton(View view) {
+        googleSignInHandler.launch(this);
+    }
+
+    public void logoutButton(View view) {
+        authRepository.signOut(this);
+        Toast.makeText(this, "logged out", Toast.LENGTH_SHORT).show();
+    }
+
+    @Override
+    public void onServerHealthy(HealthStatus status) {
+        dismissBanner();
+    }
+
+    @Override
+    public void onServiceDegraded(HealthStatus status, List<String> degradedServices) {
+        ServiceDisruptedFragment fragment = ServiceDisruptedFragment.newInstance(
+                "Degraded Services",
+                new ArrayList<>(degradedServices)
+        );
+        showBannerFragment(fragment);
+    }
+
+    @Override
+    public void onServerUnreachable(String errorMessage) {
+        ServiceDisruptedFragment fragment = ServiceDisruptedFragment.newInstanceForError(
+                "Telemetry Server Offline",
+                "Cannot contact server"
+        );
+        showBannerFragment(fragment);
+    }
+
+    private void showBannerFragment(ServiceDisruptedFragment fragment) {
+        if (isFinishing() || isDestroyed()) return;
+
+        fragment.setListener(new ServiceDisruptedFragment.BannerListener() {
+            @Override
+            public void onRetry() {
+                dismissBanner();
+                NetworkMonitor.resetTriggerFlag();
+                networkMonitor.executeHealthCheck();
+            }
+
+            @Override
+            public void onDismiss() {
+                dismissBanner();
+            }
         });
 
+        getSupportFragmentManager().beginTransaction()
+                .setCustomAnimations(android.R.anim.fade_in, android.R.anim.fade_out)
+                .replace(R.id.bannerContainer, fragment, "TOP_DISRUPTION_BANNER")
+                .commitAllowingStateLoss();
     }
 
-    @Override
-    protected void onResume() {
-        super.onResume();
-        gameView.onAppResume();
-    }
+    private void dismissBanner() {
+        if (isFinishing() || isDestroyed()) return;
 
-    @Override
-    protected void onPause() {
-        gameView.onAppPause();
-        joystick.reset();
-        super.onPause();
+        Fragment existing = getSupportFragmentManager().findFragmentByTag("TOP_DISRUPTION_BANNER");
+        if (existing != null) {
+            getSupportFragmentManager().beginTransaction()
+                    .setCustomAnimations(android.R.anim.fade_in, android.R.anim.fade_out)
+                    .remove(existing)
+                    .commitAllowingStateLoss();
+        }
     }
 }

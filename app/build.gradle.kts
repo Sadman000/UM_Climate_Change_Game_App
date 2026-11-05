@@ -1,5 +1,7 @@
 plugins {
+    id("com.google.gms.google-services")
     alias(libs.plugins.android.application)
+    id("com.google.firebase.crashlytics")
 }
 
 android {
@@ -9,7 +11,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.example.climatechangegameapp"
+        applicationId = "com.appengers.climatechangegameapp"
         minSdk = 24
         targetSdk = 37
         versionCode = 1
@@ -33,9 +35,14 @@ android {
 }
 
 dependencies {
+    implementation(libs.okhttp)
+    implementation(platform("com.google.firebase:firebase-bom:35.1.0"))
     implementation(libs.activity.ktx)
     implementation(libs.appcompat)
     implementation(libs.constraintlayout)
+    implementation(libs.firebase.auth)
+    implementation(libs.firebase.crashlytics)
+    implementation("com.google.android.gms:play-services-auth:21.3.0")
     implementation(libs.material)
     testImplementation(libs.junit)
     androidTestImplementation(libs.espresso.core)
