@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/homeFragment">
+
+    <fragment
+        android:id="@+id/homeFragment"
+        android:name="com.appengers.climatechangegameapp.ui.home.HomeFragment"
+        android:label="Home">
+
+        <action
+            android:id="@+id/action_home_to_floodMap"
+            app:destination="@id/floodMapFragment" />
+
+    </fragment>
+
+    <fragment
+        android:id="@+id/radarFragment"
+        android:name="com.appengers.climatechangegameapp.ui.radar.RadarFragment"
+        android:label="Radar" />
+
+    <fragment
+        android:id="@+id/floodMapFragment"
+        android:name="com.appengers.climatechangegameapp.ui.flood_map.FloodMapFragment"
+        android:label="Flood Map" />
+
+    <fragment
+        android:id="@+id/gameFragment"
+        android:name="com.appengers.climatechangegameapp.ui.game.GameFragment"
+        android:label="Game" />
+
+    <fragment
+        android:id="@+id/preparednessFragment"
+        android:name="com.appengers.climatechangegameapp.ui.preparedness.PreparednessFragment"
+        android:label="Preparedness" />
+
+</navigation>
