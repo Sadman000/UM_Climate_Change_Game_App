@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    tools:context=".ui.fragments.BackgroundSplashFragment">
+
+    <com.google.android.material.imageview.ShapeableImageView
+        android:id="@+id/ivHeaderSplash"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@null"
+        android:scaleType="centerCrop"
+        android:src="@drawable/morning_bg"
+        android:tint="#4D000000"
+        android:tintMode="src_over"
+        app:shapeAppearanceOverlay="@style/ShapeAppearance.HeaderSplash" />
+</FrameLayout>
