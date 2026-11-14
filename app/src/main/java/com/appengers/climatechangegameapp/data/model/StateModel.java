@@ -35,8 +35,40 @@ public class StateModel {
         return new StateModel(stateId, code, name, districts);
     }
 
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
+
+    public String getCode() {
+        return code;
+    }
+
+    public void setCode(String code) {
+        this.code = code;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public List<String> getDistricts() {
+        return districts;
+    }
+
+    public void setDistricts(List<String> districts) {
+        this.districts = districts;
+    }
+
     @Override
     public String toString() {
-        return name; // Used by ArrayAdapter to display State Name in dropdown
+        return getName();
     }
 }
