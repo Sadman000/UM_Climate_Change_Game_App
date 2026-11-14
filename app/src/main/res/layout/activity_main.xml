@@ -3,9 +3,27 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical">
+
+    <LinearLayout
+        android:id="@+id/top_header_container"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:background="@color/white"
+        android:elevation="4dp">
+
+        <androidx.fragment.app.FragmentContainerView
+            android:id="@+id/outage_banner_container"
+            android:name="com.appengers.climatechangegameapp.ui.fragments.ServiceDisruptedFragment"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:visibility="gone" />
+
+    </LinearLayout>
 
     <androidx.fragment.app.FragmentContainerView
         android:id="@+id/nav_host_fragment"
@@ -21,6 +39,7 @@
         android:id="@+id/bottom_navigation"
         style="@style/Widget.Material3Expressive.BottomNavigationView"
         android:layout_width="match_parent"
+        android:background="@color/background"
         android:layout_height="wrap_content"
         app:menu="@menu/bottom_navigation_menu"
         app:itemActiveIndicatorStyle="@style/BlueActiveIndicator"
