@@ -35,6 +35,11 @@ android {
 }
 
 dependencies {
+    implementation("androidx.swiperefreshlayout:swiperefreshlayout:1.1.0")
+    implementation("androidx.navigation:navigation-fragment:2.10.2")
+    implementation("androidx.navigation:navigation-ui:2.10.2")
+    implementation("androidx.lifecycle:lifecycle-viewmodel:2.9.1")
+    implementation("androidx.lifecycle:lifecycle-livedata:2.9.1")
     implementation(libs.okhttp)
     implementation(platform("com.google.firebase:firebase-bom:35.1.0"))
     implementation(libs.activity.ktx)
