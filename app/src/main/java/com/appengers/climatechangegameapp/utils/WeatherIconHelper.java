@@ -15,7 +15,10 @@ public class WeatherIconHelper {
 
         if (lower.contains("thunderstorm")) {
             return R.drawable.ic_thunderstorm;
-        } else if (lower.equalsIgnoreCase("rain") || lower.equalsIgnoreCase("drizzle") || lower.contains("shower")) {
+        } else if (lower.equalsIgnoreCase("no rain")) {
+            return R.drawable.ic_cloud;
+        }
+        else if (lower.contains("rain") || lower.equalsIgnoreCase("drizzle") || lower.contains("shower")) {
             return R.drawable.ic_rainy;
         } else if (lower.contains("fog") || lower.contains("foggy") || lower.contains("haze") || lower.contains("hazy")) {
             return R.drawable.ic_foggy;

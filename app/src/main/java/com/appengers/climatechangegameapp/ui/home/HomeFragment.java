@@ -71,13 +71,14 @@ public class HomeFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        weatherVm = new ViewModelProvider(requireActivity()).get(WeatherViewModel.class);
 
         locationPermissionRequest.launch(new String[]{
                 Manifest.permission.ACCESS_FINE_LOCATION,
                 Manifest.permission.ACCESS_COARSE_LOCATION
         });
 
-        weatherVm = new ViewModelProvider(requireActivity()).get(WeatherViewModel.class);
+
 
         // greetings!
         TextView greetings = view.findViewById(R.id.greetings);
