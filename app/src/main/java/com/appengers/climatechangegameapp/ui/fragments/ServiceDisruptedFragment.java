@@ -14,6 +14,7 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
 import com.appengers.climatechangegameapp.R;
+import com.appengers.climatechangegameapp.data.interfaces.BannerListener;
 
 import java.util.ArrayList;
 
@@ -21,11 +22,6 @@ public class ServiceDisruptedFragment extends Fragment {
 
     private static final String KEY_TITLE = "banner_title";
     private static final String KEY_DETAILS = "banner_details";
-
-    public interface BannerListener {
-        void onRetry();
-        void onDismiss();
-    }
 
     private BannerListener listener;
 
