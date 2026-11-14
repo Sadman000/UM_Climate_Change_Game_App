@@ -3,41 +3,73 @@ package com.appengers.climatechangegameapp;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
-import android.widget.Button;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
+import androidx.navigation.NavController;
+import androidx.navigation.fragment.NavHostFragment;
+import androidx.navigation.ui.NavigationUI;
 
-import com.appengers.climatechangegameapp.data.interfaces.GoogleSignInListener;
-import com.appengers.climatechangegameapp.data.model.HealthStatus;
-import com.appengers.climatechangegameapp.services.auth.GoogleSignInHandler;
 import com.appengers.climatechangegameapp.data.interfaces.AuthCallback;
+import com.appengers.climatechangegameapp.data.interfaces.BannerListener;
+import com.appengers.climatechangegameapp.data.interfaces.GoogleSignInListener;
+import com.appengers.climatechangegameapp.data.interfaces.HealthListener;
+import com.appengers.climatechangegameapp.data.model.HealthStatus;
 import com.appengers.climatechangegameapp.data.repository.AuthRepository;
-import com.appengers.climatechangegameapp.utils.ErrorTranslator;
-import com.google.firebase.auth.FirebaseUser;
+import com.appengers.climatechangegameapp.services.auth.GoogleSignInHandler;
 import com.appengers.climatechangegameapp.services.network.NetworkMonitor;
 import com.appengers.climatechangegameapp.ui.fragments.ServiceDisruptedFragment;
+import com.appengers.climatechangegameapp.utils.ErrorTranslator;
+import com.google.android.material.bottomnavigation.BottomNavigationView;
+import com.google.firebase.auth.FirebaseUser;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
-public class MainActivity extends AppCompatActivity implements NetworkMonitor.HealthListener {
+public class MainActivity extends AppCompatActivity implements HealthListener {
 
     private GoogleSignInHandler googleSignInHandler;
     private final AuthRepository authRepository = AuthRepository.getInstance();
     private NetworkMonitor networkMonitor;
+
+    private NavController navController;
+    private BottomNavigationView bottomNavigation;
+
+    private final Set<Integer> topLevelDestinations = Set.of(
+            R.id.homeFragment,
+            R.id.radarFragment,
+            R.id.preparednessFragment,
+            R.id.gameFragment
+    );
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        networkMonitor = new NetworkMonitor(this, this);
-        
-        setupGoogleSignInLauncher();
+        // this is for the navigations!!
+        bottomNavigation = findViewById(R.id.bottom_navigation);
+        NavHostFragment navHostFragment = (NavHostFragment) getSupportFragmentManager().findFragmentById(R.id.nav_host_fragment);
+        if (navHostFragment == null) return;
+        navController = navHostFragment.getNavController();
+        NavigationUI.setupWithNavController(
+                bottomNavigation,
+                navController
+        );
 
-        System.out.println("create on create");
+        // extra: so that it would only show on the level 1 of the nav
+        navController.addOnDestinationChangedListener((controller, destination, arguments) -> {
+            boolean isTopLevel = topLevelDestinations.contains(destination.getId());
+            bottomNavigation.setVisibility(isTopLevel ? View.VISIBLE : View.GONE);
+        });
+
+        // set up the network monitor stuff
+        networkMonitor = new NetworkMonitor(this, this);
+
+        // the google sign-in management
+        setupGoogleSignInLauncher();
         AuthRepository.getInstance().ensureAuthentication(new AuthCallback() {
             @Override
             public void onSuccess(FirebaseUser user) {
@@ -55,6 +87,7 @@ public class MainActivity extends AppCompatActivity implements NetworkMonitor.He
             }
         });
 
+        // todo: testing, to be deleted soon
     }
 
     @Override
@@ -134,7 +167,7 @@ public class MainActivity extends AppCompatActivity implements NetworkMonitor.He
     private void showBannerFragment(ServiceDisruptedFragment fragment) {
         if (isFinishing() || isDestroyed()) return;
 
-        fragment.setListener(new ServiceDisruptedFragment.BannerListener() {
+        fragment.setListener(new BannerListener() {
             @Override
             public void onRetry() {
                 dismissBanner();
@@ -147,11 +180,11 @@ public class MainActivity extends AppCompatActivity implements NetworkMonitor.He
                 dismissBanner();
             }
         });
-
         getSupportFragmentManager().beginTransaction()
                 .setCustomAnimations(android.R.anim.fade_in, android.R.anim.fade_out)
-                .replace(R.id.bannerContainer, fragment, "TOP_DISRUPTION_BANNER")
+                .replace(R.id.outage_banner_container, fragment, "TOP_DISRUPTION_BANNER")
                 .commitAllowingStateLoss();
+
     }
 
     private void dismissBanner() {
