@@ -14,7 +14,25 @@
             android:id="@+id/action_home_to_floodMap"
             app:destination="@id/floodMapFragment" />
 
+        <action
+            android:id="@+id/action_home_to_weatherDetail"
+            app:destination="@id/weatherDetailFragment" />
+
+        <action
+            android:id="@+id/action_home_to_advisories"
+            app:destination="@id/advisoriesFragment" />
+
     </fragment>
+
+    <fragment
+        android:id="@+id/weatherDetailFragment"
+        android:name="com.appengers.climatechangegameapp.ui.weather.WeatherDetailFragment"
+        android:label="Weather Forecast" />
+
+    <fragment
+        android:id="@+id/advisoriesFragment"
+        android:name="com.appengers.climatechangegameapp.ui.advisory.AdvisoriesFragment"
+        android:label="Advisories" />
 
     <fragment
         android:id="@+id/radarFragment"

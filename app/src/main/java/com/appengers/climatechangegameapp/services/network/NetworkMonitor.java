@@ -10,6 +10,7 @@ import android.os.Looper;
 
 import androidx.annotation.NonNull;
 
+import com.appengers.climatechangegameapp.data.interfaces.HealthListener;
 import com.appengers.climatechangegameapp.data.model.HealthStatus;
 
 import org.json.JSONObject;
@@ -30,12 +31,6 @@ public class NetworkMonitor {
     private static final String HEALTH_URL = "https://ews-api-my.arcanius.id/api/health";
 
     private static final AtomicBoolean hasTriggeredInitialCheck = new AtomicBoolean(false);
-
-    public interface HealthListener {
-        void onServerHealthy(HealthStatus status);
-        void onServiceDegraded(HealthStatus status, List<String> degradedServices);
-        void onServerUnreachable(String errorMessage);
-    }
 
     private final ConnectivityManager connectivityManager;
     private final OkHttpClient httpClient;
