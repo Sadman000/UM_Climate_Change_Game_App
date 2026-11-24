@@ -56,4 +56,20 @@ public abstract class GameObject {
     public float getHeight() {
         return height;
     }
+
+    public Collider getCollider() {
+        return collider;
+    }
+
+    public Bitmap getSprite() {
+        return sprite;
+    }
+
+    public boolean isVisible() {
+        return isVisible;
+    }
+
+    public void setVisible(boolean visible) {
+        isVisible = visible;
+    }
 }
