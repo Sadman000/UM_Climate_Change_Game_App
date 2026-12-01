@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="BlueActiveIndicator"
+        parent="Widget.Material3Expressive.BottomNavigationView.ActiveIndicator">
+        <item name="android:color">@color/primary_container</item>
+    </style>
+
+
+        <style name="ShapeAppearance.HeaderSplash" parent="">
+            <item name="cornerFamily">rounded</item>
+            <item name="cornerSizeTopLeft">0dp</item>
+            <item name="cornerSizeTopRight">0dp</item>
+            <item name="cornerSizeBottomLeft">16dp</item>
+            <item name="cornerSizeBottomRight">16dp</item>
+        </style>
+</resources>

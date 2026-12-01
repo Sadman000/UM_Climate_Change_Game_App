@@ -1,3 +1,7 @@
 <resources>
     <string name="app_name">Climate Change Game App</string>
+    <string name="default_web_client_id">77457485485-811t91j99p6e1rojc5qpmadq1khjcnuq.apps.googleusercontent.com</string>
+    <!-- TODO: Remove or change this placeholder text -->
+    <string name="hello_blank_fragment">Hello blank fragment</string>
+    <string name="emergency_contacts">Emergency Contacts</string>
 </resources>
