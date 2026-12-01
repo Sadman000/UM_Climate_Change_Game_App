@@ -45,8 +45,7 @@ public class DialogueEvent {
         // load the backdrop
         backdrop = DialogueLoader.getBackdropFromJson(dialogueFilename);
         // render the event via DialogueView
-        DialogueManager.start(this);
-        return true;
+        return DialogueManager.start(this);
     }
 
     /**

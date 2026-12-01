@@ -104,6 +104,9 @@ public class DialogueView extends ConstraintLayout {
 
     private Dialogue nextDialogue()
     {
+        // stop rendering new Text
+        stopTyping();
+
         Dialogue next = dialogueQueue.poll();
         if (next == null){
             endEvent();
@@ -274,7 +277,7 @@ public class DialogueView extends ConstraintLayout {
         isPrintingtext = true;
         textView.setText("");
 
-        if (text == null || text == ""){
+        if (text == null || text.isEmpty()){
             // finish typing
             return;
         }

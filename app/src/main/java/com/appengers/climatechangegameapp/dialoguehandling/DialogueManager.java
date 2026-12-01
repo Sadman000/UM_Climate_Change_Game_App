@@ -38,11 +38,11 @@ public final class DialogueManager {
     public static boolean start(DialogueEvent event) {
         DialogueView view = viewRef.get();
 
-        onFinishTask = event.getDialogueEventEndTask();
-
         if (view == null || !running.compareAndSet(false, true)) {
             return false;
         }
+
+        onFinishTask = event.getDialogueEventEndTask();
 
         view.post(() -> {
             if (viewRef.get() != view) {
@@ -63,7 +63,10 @@ public final class DialogueManager {
 
     public static void finish() {
         running.set(false);
-        onFinishTask.run();
+        if (onFinishTask != null){
+            onFinishTask.run();
+            onFinishTask = null;
+        }
     }
 
     public static boolean isDialogueRunning() {

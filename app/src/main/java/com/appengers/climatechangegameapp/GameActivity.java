@@ -5,11 +5,16 @@ import android.widget.Button;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.appengers.climatechangegameapp.dialoguehandling.DialogueManager;
+import com.appengers.climatechangegameapp.dialoguehandling.DialogueView;
+
 public class GameActivity extends AppCompatActivity {
 
     private GameView gameView;
     private Button pauseButton;
     private JoystickView joystick;
+
+    private DialogueView dialogueView;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -17,6 +22,9 @@ public class GameActivity extends AppCompatActivity {
         gameView = findViewById(R.id.gameView);
         pauseButton = findViewById(R.id.pauseButton);
         joystick = findViewById(R.id.joystick);
+
+        dialogueView = findViewById(R.id.dialogueView);
+        DialogueManager.attach(dialogueView);
 
         pauseButton.setOnClickListener(v -> {
             boolean paused = gameView.togglePause();
@@ -34,6 +42,8 @@ public class GameActivity extends AppCompatActivity {
             Input.setDirY(y);
         });
 
+        gameView.init(this);
+
     }
 
     @Override
@@ -47,5 +57,11 @@ public class GameActivity extends AppCompatActivity {
         gameView.onAppPause();
         joystick.reset();
         super.onPause();
+    }
+
+    @Override
+    protected void onDestroy() {
+        DialogueManager.detach(dialogueView);
+        super.onDestroy();
     }
 }
