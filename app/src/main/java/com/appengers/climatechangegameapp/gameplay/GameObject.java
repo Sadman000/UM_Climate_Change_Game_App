@@ -41,4 +41,35 @@ public abstract class GameObject {
         }
     }
 
+    public float getX(){
+        return x;
+    }
+
+    public float getY() {
+        return y;
+    }
+
+    public float getWidth() {
+        return width;
+    }
+
+    public float getHeight() {
+        return height;
+    }
+
+    public Collider getCollider() {
+        return collider;
+    }
+
+    public Bitmap getSprite() {
+        return sprite;
+    }
+
+    public boolean isVisible() {
+        return isVisible;
+    }
+
+    public void setVisible(boolean visible) {
+        isVisible = visible;
+    }
 }
