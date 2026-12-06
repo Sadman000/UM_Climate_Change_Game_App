@@ -2,6 +2,9 @@ package com.appengers.climatechangegameapp.data.model;
 
 import androidx.annotation.Nullable;
 
+import com.google.firebase.firestore.Exclude;
+import com.google.firebase.firestore.PropertyName;
+
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -60,6 +63,7 @@ public class PreparednessItem {
     }
 
 
+    @Exclude
     public PreparednessItemStatus getStatus() {
         Date now = new Date();
 
@@ -176,10 +180,12 @@ public class PreparednessItem {
         this.id = id;
     }
 
+    @PropertyName("bag_id")
     public String getBagId() {
         return bagId;
     }
 
+    @PropertyName("bag_id")
     public void setBagId(String bagId) {
         this.bagId = bagId;
     }
@@ -216,10 +222,12 @@ public class PreparednessItem {
         this.unit = unit;
     }
 
+    @PropertyName("check_interval_days")
     public int getCheckIntervalDays() {
         return checkIntervalDays;
     }
 
+    @PropertyName("check_interval_days")
     public void setCheckIntervalDays(int checkIntervalDays) {
         this.checkIntervalDays = checkIntervalDays;
     }
@@ -232,38 +240,46 @@ public class PreparednessItem {
         this.notes = notes;
     }
 
+    @PropertyName("updated_at")
     @Nullable
     public Date getUpdatedAt() {
         return updatedAt;
     }
 
+    @PropertyName("updated_at")
     public void setUpdatedAt(@Nullable Date updatedAt) {
         this.updatedAt = updatedAt;
     }
 
+    @PropertyName("expires_at")
     @Nullable
     public Date getExpiresAt() {
         return expiresAt;
     }
 
+    @PropertyName("expires_at")
     public void setExpiresAt(@Nullable Date expiresAt) {
         this.expiresAt = expiresAt;
     }
 
+    @PropertyName("last_checked_at")
     @Nullable
     public Date getLastCheckedAt() {
         return lastCheckedAt;
     }
 
+    @PropertyName("last_checked_at")
     public void setLastCheckedAt(@Nullable Date lastCheckedAt) {
         this.lastCheckedAt = lastCheckedAt;
     }
 
+    @PropertyName("next_check_at")
     @Nullable
     public Date getNextCheckAt() {
         return nextCheckAt;
     }
 
+    @PropertyName("next_check_at")
     public void setNextCheckAt(@Nullable Date nextCheckAt) {
         this.nextCheckAt = nextCheckAt;
     }

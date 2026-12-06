@@ -39,8 +39,16 @@ public class PreparednessViewModel extends AndroidViewModel {
         repository.loadStorage();
     }
 
+    public void replaceLocalWithCloud() {
+        repository.clearLocalAndSync();
+    }
+
     public LiveData<List<PreparednessContainerModel>> getContainerModel() {
         return repository.getContainerModel();
+    }
+
+    public LiveData<String> getSyncError() {
+        return repository.getSyncError();
     }
 
     public LiveData<PreparednessContainerModel> getSelectedContainer() {

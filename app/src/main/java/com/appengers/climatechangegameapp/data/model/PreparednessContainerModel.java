@@ -1,5 +1,8 @@
 package com.appengers.climatechangegameapp.data.model;
 
+import com.google.firebase.firestore.Exclude;
+import com.google.firebase.firestore.PropertyName;
+
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -34,10 +37,12 @@ public class PreparednessContainerModel {
         this.synced = synced;
     }
 
+    @Exclude
     public int getItemsCount() {
         return items != null ? items.size() : 0;
     }
 
+    @Exclude
     public int getItemsReadyCount() {
         if (items == null) return 0;
         int count = 0;
@@ -49,6 +54,7 @@ public class PreparednessContainerModel {
         return count;
     }
 
+    @Exclude
     public int getItemsCheckedDueCount() {
         if (items == null) return 0;
         int count = 0;
@@ -60,6 +66,7 @@ public class PreparednessContainerModel {
         return count;
     }
 
+    @Exclude
     public int getItemsExpiredCount() {
         if (items == null) return 0;
         int count = 0;
@@ -71,6 +78,7 @@ public class PreparednessContainerModel {
         return count;
     }
 
+    @Exclude
     public int getItemsExpiredSoonCount() {
         if (items == null) return 0;
         int count = 0;
@@ -129,9 +137,9 @@ public class PreparednessContainerModel {
     public Map<String, Object> toMap() {
         Map<String, Object> map = new HashMap<>();
         map.put("id", id);
-        map.put("name", name);
-        map.put("location_note", locationNote);
-        map.put("last_updated", lastUpdated);
+        map.put("name", name != null ? name : "");
+        map.put("location_note", locationNote != null ? locationNote : "");
+        map.put("last_updated", lastUpdated != null ? lastUpdated : new Date());
 
         List<Map<String, Object>> itemsMap = new ArrayList<>();
         if (items != null) {
@@ -161,10 +169,12 @@ public class PreparednessContainerModel {
         this.name = name;
     }
 
+    @PropertyName("location_note")
     public String getLocationNote() {
         return locationNote;
     }
 
+    @PropertyName("location_note")
     public void setLocationNote(String locationNote) {
         this.locationNote = locationNote;
     }
@@ -177,10 +187,12 @@ public class PreparednessContainerModel {
         this.items = items != null ? items : new ArrayList<>();
     }
 
+    @PropertyName("last_updated")
     public Date getLastUpdated() {
         return lastUpdated;
     }
 
+    @PropertyName("last_updated")
     public void setLastUpdated(Date lastUpdated) {
         this.lastUpdated = lastUpdated;
     }

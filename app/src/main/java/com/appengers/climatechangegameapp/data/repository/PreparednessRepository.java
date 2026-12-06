@@ -1,6 +1,7 @@
 package com.appengers.climatechangegameapp.data.repository;
 
 import android.content.Context;
+import android.util.Log;
 
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
@@ -30,10 +31,13 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public class PreparednessRepository {
+    private static final String TAG = "PreparednessRepository";
+    private static final String FIRESTORE_DB_ID = "sgp-1";
     private static final String FILE_NAME = "preparedness_data.json";
     private final File storageFile;
     private final ExecutorService executorService = Executors.newSingleThreadExecutor();
     private final MutableLiveData<List<PreparednessContainerModel>> bagsLiveData = new MutableLiveData<>(new ArrayList<>());
+    private final MutableLiveData<String> syncErrorLiveData = new MutableLiveData<>();
 
     public PreparednessRepository(Context context) {
         this.storageFile = new File(context.getFilesDir(), FILE_NAME);
@@ -44,11 +48,26 @@ public class PreparednessRepository {
         return bagsLiveData;
     }
 
+    public LiveData<String> getSyncError() {
+        return syncErrorLiveData;
+    }
+
     public void loadStorage() {
         executorService.execute(() -> {
             List<PreparednessContainerModel> data = readFromLocalStorage();
             bagsLiveData.postValue(data);
             syncContainerToFirebaseIfAvailable(data);
+        });
+    }
+
+    public void clearLocalAndSync() {
+        executorService.execute(() -> {
+            if (storageFile.exists()) {
+                storageFile.delete();
+            }
+            List<PreparednessContainerModel> empty = new ArrayList<>();
+            bagsLiveData.postValue(empty);
+            syncContainerToFirebaseIfAvailable(empty);
         });
     }
 
@@ -136,9 +155,14 @@ public class PreparednessRepository {
 
             FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
             if (user == null || user.isAnonymous()) return;
-            FirebaseFirestore db = FirebaseFirestore.getInstance();
+            FirebaseFirestore db = getDb();
             db.collection("users").document(user.getUid())
-                    .collection("preparedness_data").document(containerId).delete();
+                    .collection("preparedness_data").document(containerId).delete()
+                    .addOnFailureListener(e -> {
+                        Log.e(TAG, "Firestore delete failed", e);
+                        CrashlyticsManager.logException("PREPAREDNESS_FIRESTORE_DELETE", "Failed to delete container from Firestore", e);
+                        syncErrorLiveData.postValue("Cloud delete failed: " + e.getMessage());
+                    });
 
         });
     }
@@ -198,6 +222,10 @@ public class PreparednessRepository {
      * Firebase stuff here xd
      */
 
+    private FirebaseFirestore getDb() {
+        return FirebaseFirestore.getInstance(FIRESTORE_DB_ID);
+    }
+
     /**
      * To upsert the container to firebase
      * @param container -- the PreparednessContainerModel that needs to be upserted
@@ -206,11 +234,12 @@ public class PreparednessRepository {
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
         if (user == null || user.isAnonymous()) return;
 
-        FirebaseFirestore db = FirebaseFirestore.getInstance();
+        FirebaseFirestore db = getDb();
         db.collection("users").document(user.getUid())
                 .collection("preparedness_data").document(container.getId())
                 .set(container.toMap())
                 .addOnSuccessListener(unused -> executorService.execute(() -> {
+                    syncErrorLiveData.postValue(null);
                     List<PreparednessContainerModel> data = readFromLocalStorage();
                     for (PreparednessContainerModel localContainer : data) {
                         if (localContainer.getId().equals(container.getId())) {
@@ -220,7 +249,12 @@ public class PreparednessRepository {
                     }
                     writeLocalStorage(data);
                     bagsLiveData.postValue(new ArrayList<>(data));
-                }));
+                }))
+                .addOnFailureListener(e -> {
+                    Log.e(TAG, "Firestore upsert failed for container " + container.getId(), e);
+                    CrashlyticsManager.logException("PREPAREDNESS_FIRESTORE_UPSERT", "Failed to upsert container to Firestore", e);
+                    syncErrorLiveData.postValue("Cloud sync failed: " + e.getMessage());
+                });
     }
 
 
@@ -238,7 +272,7 @@ public class PreparednessRepository {
             }
         }
 
-        FirebaseFirestore db = FirebaseFirestore.getInstance();
+        FirebaseFirestore db = getDb();
         db.collection("users").document(user.getUid())
                 .collection("preparedness_data").get()
                 .addOnSuccessListener(queryDocumentSnapshots -> executorService.execute(() -> {
@@ -257,7 +291,12 @@ public class PreparednessRepository {
                         remote.setSynced(true);
 
                         PreparednessContainerModel local = mergedMap.get(remote.getId());
-                        if (local == null || remote.getLastUpdated().after(local.getLastUpdated())) {
+                        Date remoteUpdated = remote.getLastUpdated();
+                        Date localUpdated = local != null ? local.getLastUpdated() : null;
+                        if (local == null || (remoteUpdated != null && (localUpdated == null || remoteUpdated.after(localUpdated)))) {
+                            if (remote.getLastUpdated() == null) {
+                                remote.setLastUpdated(new Date());
+                            }
                             mergedMap.put(remote.getId(), remote);
                             changed = true;
                         }
@@ -265,11 +304,23 @@ public class PreparednessRepository {
                    if (changed) {
                        List<PreparednessContainerModel> newData = new ArrayList<>(mergedMap.values());
                        // sort by last updated >.<
-                       newData.sort((o1, o2) -> o2.getLastUpdated().compareTo(o1.getLastUpdated()));
+                       newData.sort((o1, o2) -> {
+                           Date d1 = o1.getLastUpdated();
+                           Date d2 = o2.getLastUpdated();
+                           if (d1 == null && d2 == null) return 0;
+                           if (d1 == null) return 1;
+                           if (d2 == null) return -1;
+                           return d2.compareTo(d1);
+                       });
                        writeLocalStorage(newData);
                        bagsLiveData.postValue(newData);
                    }
-                }));
+                }))
+                .addOnFailureListener(e -> {
+                    Log.e(TAG, "Firestore fetch failed", e);
+                    CrashlyticsManager.logException("PREPAREDNESS_FIRESTORE_FETCH", "Failed to fetch containers from Firestore", e);
+                    syncErrorLiveData.postValue("Cloud fetch failed: " + e.getMessage());
+                });
     }
 
     /**
@@ -306,19 +357,17 @@ public class PreparednessRepository {
      * @param data - the PreparednessContainerModel data
      */
     private void writeLocalStorage(List<PreparednessContainerModel> data) {
-        executorService.execute(() -> {
-            try {
-                JSONArray array = new JSONArray();
-                for (PreparednessContainerModel container : data) {
-                    array.put(container.toJson());
-                }
-                try (FileOutputStream fos = new FileOutputStream(storageFile, false)) {
-                    fos.write(array.toString().getBytes(StandardCharsets.UTF_8));
-                }
-            } catch (Exception e) {
-                CrashlyticsManager.logException("PREPAREDNESS_WRITE_LOCALSTORAGE", "Failed to write data to local storage" + e);
+        try {
+            JSONArray array = new JSONArray();
+            for (PreparednessContainerModel container : data) {
+                array.put(container.toJson());
             }
-        });
+            try (FileOutputStream fos = new FileOutputStream(storageFile, false)) {
+                fos.write(array.toString().getBytes(StandardCharsets.UTF_8));
+            }
+        } catch (Exception e) {
+            CrashlyticsManager.logException("PREPAREDNESS_WRITE_LOCALSTORAGE", "Failed to write data to local storage" + e);
+        }
     }
 
 
