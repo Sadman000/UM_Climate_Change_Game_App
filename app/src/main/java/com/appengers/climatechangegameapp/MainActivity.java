@@ -102,6 +102,15 @@ public class MainActivity extends AppCompatActivity implements HealthListener {
         networkMonitor.stop();
     }
 
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        if (navController != null) {
+            navController.handleDeepLink(intent);
+        }
+    }
+
     private void setupGoogleSignInLauncher() {
         googleSignInHandler = new GoogleSignInHandler(this, new GoogleSignInListener() {
             @Override
