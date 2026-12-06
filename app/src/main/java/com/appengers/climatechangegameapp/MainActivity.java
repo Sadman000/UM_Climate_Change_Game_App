@@ -128,7 +128,7 @@ public class MainActivity extends AppCompatActivity implements HealthListener {
 
 
     public void moveToGameActivity(View view) {
-        Intent intent = new Intent(this, GameActivity.class);
+        Intent intent = new Intent(this, MainMenuActivity.class);
         startActivity(intent);
     }
 
