@@ -16,7 +16,7 @@ public class PreparednessContainerModel {
     private String id = UUID.randomUUID().toString();
     private String name;
     private String locationNote;
-    private List<PreparednessItem> items;
+    private List<PreparednessItem> items = new ArrayList<>();
     private Date lastUpdated;
     private boolean synced;
 
@@ -26,19 +26,20 @@ public class PreparednessContainerModel {
     }
 
     public PreparednessContainerModel(String id, String name, String locationNote, List<PreparednessItem> items, Date lastUpdated, boolean synced) {
-        this.id = id;
+        this.id = id != null ? id : UUID.randomUUID().toString();
         this.name = name;
         this.locationNote = locationNote;
-        this.items = items;
-        this.lastUpdated = lastUpdated;
+        this.items = items != null ? items : new ArrayList<>();
+        this.lastUpdated = lastUpdated != null ? lastUpdated : new Date();
         this.synced = synced;
     }
 
     public int getItemsCount() {
-        return items.size();
+        return items != null ? items.size() : 0;
     }
 
     public int getItemsReadyCount() {
+        if (items == null) return 0;
         int count = 0;
         for (PreparednessItem item : items) {
             if (item.getStatus() == PreparednessItemStatus.STATUS_READY) {
@@ -49,6 +50,7 @@ public class PreparednessContainerModel {
     }
 
     public int getItemsCheckedDueCount() {
+        if (items == null) return 0;
         int count = 0;
         for (PreparednessItem item : items) {
             if (item.getStatus() == PreparednessItemStatus.STATUS_CHECKED_DUE) {
@@ -59,6 +61,7 @@ public class PreparednessContainerModel {
     }
 
     public int getItemsExpiredCount() {
+        if (items == null) return 0;
         int count = 0;
         for (PreparednessItem item : items) {
             if (item.getStatus() == PreparednessItemStatus.STATUS_EXPIRED) {
@@ -69,6 +72,7 @@ public class PreparednessContainerModel {
     }
 
     public int getItemsExpiredSoonCount() {
+        if (items == null) return 0;
         int count = 0;
         for (PreparednessItem item : items) {
             if (item.getStatus() == PreparednessItemStatus.STATUS_EXPIRED_SOON) {
@@ -81,14 +85,18 @@ public class PreparednessContainerModel {
     public JSONObject toJson() throws JSONException {
         JSONObject obj = new JSONObject();
         obj.put("id", id);
-        obj.put("name", name);
-        obj.put("location_note", locationNote);
-        obj.put("last_updated", lastUpdated.getTime());
+        obj.put("name", name != null ? name : "");
+        obj.put("location_note", locationNote != null ? locationNote : "");
+        obj.put("last_updated", lastUpdated != null ? lastUpdated.getTime() : System.currentTimeMillis());
         obj.put("synced", synced);
 
         JSONArray itemsArray = new JSONArray();
-        for (PreparednessItem item : items) {
-            itemsArray.put(item.toJson());
+        if (items != null) {
+            for (PreparednessItem item : items) {
+                if (item != null) {
+                    itemsArray.put(item.toJson());
+                }
+            }
         }
         obj.put("items", itemsArray);
 
@@ -98,19 +106,23 @@ public class PreparednessContainerModel {
     public static PreparednessContainerModel fromJson(JSONObject obj) throws JSONException {
         if (obj == null) return null;
         PreparednessContainerModel container = new PreparednessContainerModel();
-        container.setId(obj.getString("id"));
-        container.setName(obj.getString("name"));
-        container.setLocationNote(obj.getString("location_note"));
-        container.setLastUpdated(new Date(obj.getLong("last_updated")));
-        container.setSynced(obj.getBoolean("synced"));
+        container.setId(obj.optString("id", UUID.randomUUID().toString()));
+        container.setName(obj.optString("name", ""));
+        container.setLocationNote(obj.optString("location_note", ""));
+        container.setLastUpdated(new Date(obj.optLong("last_updated", System.currentTimeMillis())));
+        container.setSynced(obj.optBoolean("synced", false));
 
-        container.setItems(new ArrayList<>());
-        if (obj.has("items")) {
-            JSONArray itemsArray = obj.getJSONArray("items");
+        List<PreparednessItem> parsedItems = new ArrayList<>();
+        JSONArray itemsArray = obj.optJSONArray("items");
+        if (itemsArray != null) {
             for (int i = 0; i < itemsArray.length(); i++) {
-                container.items.add(PreparednessItem.fromJson(itemsArray.getJSONObject(i)));
+                PreparednessItem item = PreparednessItem.fromJson(itemsArray.optJSONObject(i));
+                if (item != null) {
+                    parsedItems.add(item);
+                }
             }
         }
+        container.setItems(parsedItems);
         return container;
     }
 
@@ -121,9 +133,13 @@ public class PreparednessContainerModel {
         map.put("location_note", locationNote);
         map.put("last_updated", lastUpdated);
 
-        List itemsMap = new ArrayList();
-        for (PreparednessItem item : items) {
-            itemsMap.add(item.toMap());
+        List<Map<String, Object>> itemsMap = new ArrayList<>();
+        if (items != null) {
+            for (PreparednessItem item : items) {
+                if (item != null) {
+                    itemsMap.add(item.toMap());
+                }
+            }
         }
         map.put("items", itemsMap);
         return map;
@@ -158,7 +174,7 @@ public class PreparednessContainerModel {
     }
 
     public void setItems(List<PreparednessItem> items) {
-        this.items = items;
+        this.items = items != null ? items : new ArrayList<>();
     }
 
     public Date getLastUpdated() {
