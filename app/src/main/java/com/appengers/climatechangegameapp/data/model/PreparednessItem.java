@@ -32,7 +32,7 @@ public class PreparednessItem {
     private Date nextCheckAt;
 
     public PreparednessItem() {
-
+        this.updatedAt = new Date();
     }
 
     public PreparednessItem(String id, String bagId, String name, PreparednessCategory category, int quantity, String unit, int checkIntervalDays, String notes, @Nullable Date updatedAt, @Nullable Date expiresAt, @Nullable Date lastCheckedAt, @Nullable Date nextCheckAt) {

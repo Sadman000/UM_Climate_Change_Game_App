@@ -21,7 +21,8 @@ public class PreparednessContainerModel {
     private boolean synced;
 
     public PreparednessContainerModel() {
-
+        this.lastUpdated = new Date();
+        this.synced = false;
     }
 
     public PreparednessContainerModel(String id, String name, String locationNote, List<PreparednessItem> items, Date lastUpdated, boolean synced) {
