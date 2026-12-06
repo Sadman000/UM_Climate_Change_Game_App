@@ -1,0 +1,325 @@
+package com.appengers.climatechangegameapp.data.repository;
+
+import android.content.Context;
+
+import androidx.lifecycle.LiveData;
+import androidx.lifecycle.MutableLiveData;
+
+import com.appengers.climatechangegameapp.data.model.PreparednessContainerModel;
+import com.appengers.climatechangegameapp.data.model.PreparednessItem;
+import com.appengers.climatechangegameapp.utils.CrashlyticsManager;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.FirebaseFirestore;
+
+import org.json.JSONArray;
+
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+public class PreparednessRepository {
+    private static final String FILE_NAME = "preparedness_data.json";
+    private final File storageFile;
+    private final ExecutorService executorService = Executors.newSingleThreadExecutor();
+    private final MutableLiveData<List<PreparednessContainerModel>> bagsLiveData = new MutableLiveData<>(new ArrayList<>());
+
+    public PreparednessRepository(Context context) {
+        this.storageFile = new File(context.getFilesDir(), FILE_NAME);
+        loadStorage();
+    }
+
+    public LiveData<List<PreparednessContainerModel>> getContainerModel() {
+        return bagsLiveData;
+    }
+
+    public void loadStorage() {
+        executorService.execute(() -> {
+            List<PreparednessContainerModel> data = readFromLocalStorage();
+            bagsLiveData.postValue(data);
+            syncContainerToFirebaseIfAvailable(data);
+        });
+    }
+
+    /**
+     * Container operations~! >.<
+     */
+
+    /**
+     * To upsert the container to local storage~
+     * @param container -- the PreparednessContainerModel that needs to be upserted
+     */
+    public void upsertContainer(PreparednessContainerModel container) {
+        executorService.execute(() -> {
+            List<PreparednessContainerModel> data = readFromLocalStorage();
+            container.setLastUpdated(new Date());
+            container.setSynced(false);
+
+            boolean isUpdateOperation = false;
+            for (int i = 0; i < data.size(); i++) {
+                if (data.get(i).getId().equals(container.getId())) {
+                    isUpdateOperation = true;
+                    data.set(i, container);
+                    break;
+                }
+            }
+            if (!isUpdateOperation) {
+                data.add(0, container);
+            }
+
+            writeLocalStorage(data);
+            bagsLiveData.postValue(data);
+            upsertContainerToFirebase(container);
+        });
+    }
+
+    /**
+     * To upsert the item to local storage~
+     * @param containerId
+     * @param item
+     */
+    public void upsertItem(String containerId, PreparednessItem item) {
+        executorService.execute(() -> {
+            List<PreparednessContainerModel> data = readFromLocalStorage();
+
+            for (PreparednessContainerModel container : data) {
+                if (container.getId().equals(containerId)) {
+                    item.setBagId(containerId);
+                    item.setUpdatedAt(new Date());
+
+                    boolean isUpdateOperation = false;
+                    for (int i = 0; i < container.getItems().size(); i++) {
+                        if (container.getItems().get(i).getId().equals(item.getId())) {
+                            isUpdateOperation = true;
+                            container.getItems().set(i, item);
+                            break;
+                        }
+                    }
+                    if (!isUpdateOperation) {
+                        container.getItems().add(0, item);
+                    }
+
+                    container.setSynced(false);
+                    container.setLastUpdated(new Date());
+
+                    writeLocalStorage(data);
+                    bagsLiveData.postValue(data);
+                    upsertContainerToFirebase(container);
+                    return;
+                }
+            }
+        });
+    }
+
+    /**
+     * To delete the container >.<
+     * @param containerId
+     */
+    public void deleteContainer(String containerId) {
+        executorService.execute(() -> {
+            List<PreparednessContainerModel> data = readFromLocalStorage();
+            data.removeIf(container -> container.getId().equals(containerId));
+
+            writeLocalStorage(data);
+            bagsLiveData.postValue(data);
+
+            FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+            if (user == null || user.isAnonymous()) return;
+            FirebaseFirestore db = FirebaseFirestore.getInstance();
+            db.collection("users").document(user.getUid())
+                    .collection("preparedness_data").document(containerId).delete();
+
+        });
+    }
+
+    /**
+     * To delete the item inside the preparedness container!
+     * @param containerId
+     * @param itemId
+     */
+    public void deleteItem(String containerId, String itemId) {
+        executorService.execute(() -> {
+            List<PreparednessContainerModel> data = readFromLocalStorage();
+            for (PreparednessContainerModel container : data) {
+                if (container.getId().equals(containerId)) {
+                    container.getItems().removeIf(item -> item.getId().equals(itemId));
+                    container.setSynced(false);
+                    container.setLastUpdated(new Date());
+
+                    writeLocalStorage(data);
+                    bagsLiveData.postValue(data);
+                    upsertContainerToFirebase(container);
+                    return;
+                }
+            }
+        });
+    }
+
+    /**
+     * To mark the item as checked
+     * @param containerId
+     * @param itemId
+     */
+    public void markItemChecked(String containerId, String itemId) {
+        executorService.execute(() -> {
+            List<PreparednessContainerModel> data = readFromLocalStorage();
+
+            for (PreparednessContainerModel container : data) {
+                if (container.getId().equals(containerId)) {
+                    for (PreparednessItem item : container.getItems()) {
+                        if (item.getId().equals(itemId)) {
+                            item.markChecked();
+                            container.setLastUpdated(new Date());
+                            container.setSynced(false);
+
+                            writeLocalStorage(data);
+                            bagsLiveData.postValue(data);
+                            syncContainerToFirebaseIfAvailable(data);
+                            break;
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    /**
+     * Firebase stuff here xd
+     */
+
+    /**
+     * To upsert the container to firebase
+     * @param container -- the PreparednessContainerModel that needs to be upserted
+     */
+    private void upsertContainerToFirebase(PreparednessContainerModel container) {
+        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        if (user == null || user.isAnonymous()) return;
+
+        FirebaseFirestore db = FirebaseFirestore.getInstance();
+        db.collection("users").document(user.getUid())
+                .collection("preparedness_data").document(container.getId())
+                .set(container.toMap())
+                .addOnSuccessListener(unused -> executorService.execute(() -> {
+                    List<PreparednessContainerModel> data = readFromLocalStorage();
+                    for (PreparednessContainerModel localContainer : data) {
+                        if (localContainer.getId().equals(container.getId())) {
+                            localContainer.setSynced(true);
+                            break;
+                        }
+                    }
+                    writeLocalStorage(data);
+                    bagsLiveData.postValue(new ArrayList<>(data));
+                }));
+    }
+
+
+    /**
+     * To sync the data with the firebase, and take whatever data is newer~
+     * @param data List<PreparednessContainerModel> -- the data that needs to be synced!
+     */
+    private void syncContainerToFirebaseIfAvailable(List<PreparednessContainerModel> data) {
+        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        if (user == null || user.isAnonymous()) return;
+
+        for (PreparednessContainerModel container : data) {
+            if (!container.isSynced()) {
+                upsertContainerToFirebase(container);
+            }
+        }
+
+        FirebaseFirestore db = FirebaseFirestore.getInstance();
+        db.collection("users").document(user.getUid())
+                .collection("preparedness_data").get()
+                .addOnSuccessListener(queryDocumentSnapshots -> executorService.execute(() -> {
+                   List<PreparednessContainerModel> latestLocalData = readFromLocalStorage();
+                   Map<String, PreparednessContainerModel> mergedMap = new HashMap<>();
+                   for (PreparednessContainerModel local : latestLocalData) {
+                        mergedMap.put(local.getId(), local);
+                   }
+
+                   boolean changed = false;
+                   for (DocumentSnapshot snapshot : queryDocumentSnapshots.getDocuments()) {
+                        PreparednessContainerModel remote = snapshot.toObject(PreparednessContainerModel.class);
+                        if (remote == null) continue;
+
+                        remote.setId(snapshot.getId());
+                        remote.setSynced(true);
+
+                        PreparednessContainerModel local = mergedMap.get(remote.getId());
+                        if (local == null || remote.getLastUpdated().after(local.getLastUpdated())) {
+                            mergedMap.put(remote.getId(), remote);
+                            changed = true;
+                        }
+                   }
+                   if (changed) {
+                       List<PreparednessContainerModel> newData = new ArrayList<>(mergedMap.values());
+                       // sort by last updated >.<
+                       newData.sort((o1, o2) -> o2.getLastUpdated().compareTo(o1.getLastUpdated()));
+                       writeLocalStorage(newData);
+                       bagsLiveData.postValue(newData);
+                   }
+                }));
+    }
+
+    /**
+     * I/O stuff here~!
+     */
+
+    /**
+     * To load the data from local storage
+     * @return List<PreparednessContainerModel> -- the local storage data >.<
+     */
+    private List<PreparednessContainerModel> readFromLocalStorage() {
+        List<PreparednessContainerModel> preparednessContainerModelList = new ArrayList<>();
+        if (!storageFile.exists()) return preparednessContainerModelList;
+
+        try (FileInputStream fis = new FileInputStream(storageFile)) {
+            BufferedReader reader = new BufferedReader(new InputStreamReader(fis, StandardCharsets.UTF_8));
+            StringBuilder sb = new StringBuilder();
+            String line;
+            while ((line = reader.readLine()) != null) {
+                sb.append(line);
+            }
+            JSONArray array = new JSONArray(sb.toString());
+            for (int i = 0; i < array.length(); i++) {
+                preparednessContainerModelList.add(PreparednessContainerModel.fromJson(array.getJSONObject(i)));
+            }
+        } catch (Exception e) {
+            CrashlyticsManager.logException("PREPAREDNESS_READ_LOCALSTORAGE", "Failed to read data from local storage" + e);
+        }
+        return preparednessContainerModelList;
+    }
+
+    /**
+     * To write the data to local storage
+     * @param data - the PreparednessContainerModel data
+     */
+    private void writeLocalStorage(List<PreparednessContainerModel> data) {
+        executorService.execute(() -> {
+            try {
+                JSONArray array = new JSONArray();
+                for (PreparednessContainerModel container : data) {
+                    array.put(container.toJson());
+                }
+                try (FileOutputStream fos = new FileOutputStream(storageFile, false)) {
+                    fos.write(array.toString().getBytes(StandardCharsets.UTF_8));
+                }
+            } catch (Exception e) {
+                CrashlyticsManager.logException("PREPAREDNESS_WRITE_LOCALSTORAGE", "Failed to write data to local storage" + e);
+            }
+        });
+    }
+
+
+}
