@@ -40,6 +40,8 @@ dependencies {
     implementation("androidx.navigation:navigation-ui:2.10.2")
     implementation("androidx.lifecycle:lifecycle-viewmodel:2.9.1")
     implementation("androidx.lifecycle:lifecycle-livedata:2.9.1")
+    implementation(libs.firebase.firestore)
+    implementation(libs.lifecycle.viewmodel)
     implementation(libs.okhttp)
     implementation(platform("com.google.firebase:firebase-bom:35.1.0"))
     implementation(libs.activity.ktx)
