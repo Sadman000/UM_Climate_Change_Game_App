@@ -9,10 +9,11 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 public class PreparednessContainerModel {
 
-    private String id;
+    private String id = UUID.randomUUID().toString();
     private String name;
     private String locationNote;
     private List<PreparednessItem> items;

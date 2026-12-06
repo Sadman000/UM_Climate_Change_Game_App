@@ -8,10 +8,11 @@ import org.json.JSONObject;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
 
 public class PreparednessItem {
 
-    private String id;
+    private String id = UUID.randomUUID().toString();
     private String bagId;
     private String name;
     private PreparednessCategory category;
@@ -29,6 +30,10 @@ public class PreparednessItem {
     private Date lastCheckedAt;
     @Nullable
     private Date nextCheckAt;
+
+    public PreparednessItem() {
+
+    }
 
     public PreparednessItem(String id, String bagId, String name, PreparednessCategory category, int quantity, String unit, int checkIntervalDays, String notes, @Nullable Date updatedAt, @Nullable Date expiresAt, @Nullable Date lastCheckedAt, @Nullable Date nextCheckAt) {
         this.id = id;
