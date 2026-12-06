@@ -3,25 +3,32 @@ package com.appengers.climatechangegameapp.data.repository;
 import android.content.Context;
 import android.content.Intent;
 
+import androidx.annotation.Nullable;
+
 import com.appengers.climatechangegameapp.R;
 import com.appengers.climatechangegameapp.data.interfaces.AuthCallback;
 import com.appengers.climatechangegameapp.utils.CrashlyticsManager;
 import com.appengers.climatechangegameapp.utils.ErrorTranslator;
 import com.google.android.gms.auth.api.signin.GoogleSignIn;
 import com.google.android.gms.auth.api.signin.GoogleSignInAccount;
+import com.google.android.gms.auth.api.signin.GoogleSignInClient;
 import com.google.android.gms.auth.api.signin.GoogleSignInOptions;
 import com.google.android.gms.common.api.ApiException;
 import com.google.android.gms.tasks.Task;
 import com.google.firebase.auth.AuthCredential;
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseAuthUserCollisionException;
 import com.google.firebase.auth.FirebaseUser;
-import com.google.android.gms.auth.api.signin.GoogleSignInClient;
-import com.google.firebase.auth.GoogleAuthCredential;
 import com.google.firebase.auth.GoogleAuthProvider;
 
 public class AuthRepository {
     private static AuthRepository instance;
     private final FirebaseAuth auth = FirebaseAuth.getInstance();
+
+    @Nullable
+    private AuthCredential pendingGoogleCredential;
+    @Nullable
+    private String pendingGoogleEmail;
 
     private AuthRepository() {}
 
@@ -93,32 +100,63 @@ public class AuthRepository {
             if (currentUser != null && currentUser.isAnonymous()) {
                 currentUser.linkWithCredential(cred)
                         .addOnSuccessListener(res -> {
+                            clearPendingCredential();
                             CrashlyticsManager.updateUserContext(res.getUser());
                             authCallback.onSuccess(res.getUser());
                         })
                         .addOnFailureListener(error -> {
+                            if (error instanceof FirebaseAuthUserCollisionException) {
+                                pendingGoogleCredential = cred;
+                                pendingGoogleEmail = account.getEmail();
+                                authCallback.onAccountCollision(account.getEmail());
+                                return;
+                            }
                             CrashlyticsManager.logException("GOOGLE_SIGN_IN", "ANONYMOUS_TO_REGISTERED_INTEGRATION_FAILURE", error);
                             authCallback.onError(ErrorTranslator.translateErrorCode("GOOGLE_SIGN_IN_FAILURE_INTEGRATION"));
                         });
             } else {
-                auth.signInWithCredential(cred)
-                        .addOnSuccessListener(res -> {
-                            CrashlyticsManager.updateUserContext(res.getUser());
-                            authCallback.onSuccess(res.getUser());
-                        })
-                        .addOnFailureListener(error -> {
-                            CrashlyticsManager.logException("GOOGLE_SIGN_IN", "NEW_ACCOUNT_FAILED", error);
-                            authCallback.onError(ErrorTranslator.translateErrorCode("GOOGLE_SIGN_IN_FAILURE_NEW_ACCOUNT"));
-                        });
+                signInDirectlyWithCredential(cred, authCallback);
             }
         } catch (ApiException e) {
             CrashlyticsManager.logException("GOOGLE_SIGN_IN", "APIEXCEPTION_ERROR");
             authCallback.onError(ErrorTranslator.translateErrorCode("GOOGLE_SIGN_IN_FAILURE_SADCAT"));
         }
+    }
 
+    public void signInWithPendingCredential(AuthCallback authCallback) {
+        if (pendingGoogleCredential == null) {
+            authCallback.onError(ErrorTranslator.translateErrorCode("GOOGLE_SIGN_IN_FAILURE_NULL_ACCOUNT"));
+            return;
+        }
+        AuthCredential cred = pendingGoogleCredential;
+        signInDirectlyWithCredential(cred, authCallback);
+    }
+
+    public void clearPendingCredential() {
+        pendingGoogleCredential = null;
+        pendingGoogleEmail = null;
+    }
+
+    @Nullable
+    public String getPendingGoogleEmail() {
+        return pendingGoogleEmail;
+    }
+
+    private void signInDirectlyWithCredential(AuthCredential cred, AuthCallback authCallback) {
+        auth.signInWithCredential(cred)
+                .addOnSuccessListener(res -> {
+                    clearPendingCredential();
+                    CrashlyticsManager.updateUserContext(res.getUser());
+                    authCallback.onSuccess(res.getUser());
+                })
+                .addOnFailureListener(error -> {
+                    CrashlyticsManager.logException("GOOGLE_SIGN_IN", "NEW_ACCOUNT_FAILED", error);
+                    authCallback.onError(ErrorTranslator.translateErrorCode("GOOGLE_SIGN_IN_FAILURE_NEW_ACCOUNT"));
+                });
     }
 
     public void signOut(Context context) {
+        clearPendingCredential();
         auth.signOut();
         GoogleSignIn.getClient(context, GoogleSignInOptions.DEFAULT_SIGN_IN).signOut();
     }
