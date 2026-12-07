@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".MainMenuActivity">
+
+    <ImageView
+        android:id="@+id/background_image"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:contentDescription="Background"
+        android:scaleType="fitXY"
+        android:src="@drawable/main_menu_background"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="1.0"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_bias="1.0" />
+
+    <ImageButton
+        android:id="@+id/play_button"
+        android:layout_width="166dp"
+        android:layout_height="46dp"
+        android:contentDescription="PlayButton"
+        android:background="@null"
+        android:padding="0dp"
+        android:scaleType="fitCenter"
+        app:layout_constraintVertical_chainStyle="packed"
+        app:layout_constraintBottom_toTopOf="@+id/continue_button"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="@+id/background_image"
+        app:layout_constraintTop_toTopOf="@+id/background_image"
+        app:layout_constraintVertical_bias="0.75"
+        app:srcCompat="@drawable/play_button" />
+
+    <ImageButton
+        android:id="@+id/continue_button"
+        android:layout_width="166dp"
+        android:layout_height="46dp"
+        android:contentDescription="ContinueButton"
+        android:background="@null"
+        android:padding="0dp"
+        android:scaleType="fitCenter"
+        app:layout_constraintBottom_toTopOf="@+id/options_button"
+        app:layout_constraintEnd_toEndOf="@+id/background_image"
+        app:layout_constraintStart_toStartOf="@+id/background_image"
+        app:layout_constraintTop_toBottomOf="@+id/play_button"
+        android:layout_marginTop="8dp"
+        app:srcCompat="@drawable/continue_button" />
+
+    <ImageButton
+        android:id="@+id/options_button"
+        android:layout_width="166dp"
+        android:layout_height="46dp"
+        android:contentDescription="OptionsButton"
+        android:background="@null"
+        android:padding="0dp"
+        android:scaleType="fitCenter"
+        app:layout_constraintBottom_toTopOf="@+id/exit_button"
+        app:layout_constraintEnd_toEndOf="@+id/background_image"
+        app:layout_constraintStart_toStartOf="@+id/background_image"
+        app:layout_constraintTop_toBottomOf="@+id/continue_button"
+        android:layout_marginTop="8dp"
+        app:srcCompat="@drawable/options_button"
+         />
+
+    <ImageButton
+        android:id="@+id/exit_button"
+        android:layout_width="166dp"
+        android:layout_height="46dp"
+        android:contentDescription="ExitButton"
+        android:background="@null"
+        android:padding="0dp"
+        android:scaleType="fitCenter"
+        app:layout_constraintBottom_toBottomOf="@id/background_image"
+        app:layout_constraintEnd_toEndOf="@+id/background_image"
+        app:layout_constraintStart_toStartOf="@+id/background_image"
+        app:layout_constraintTop_toBottomOf="@id/options_button"
+        android:layout_marginTop="8dp"
+        app:srcCompat="@drawable/exit_button" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>
