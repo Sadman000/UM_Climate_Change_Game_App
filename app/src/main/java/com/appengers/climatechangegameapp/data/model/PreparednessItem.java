@@ -71,7 +71,11 @@ public class PreparednessItem {
         if (expiresAt != null && expiresAt.before(now))
             return PreparednessItemStatus.STATUS_EXPIRED;
 
-        // 2. expire soon~ (within 15 days)
+        // 2. check is due
+        if (nextCheckAt != null && nextCheckAt.before(now))
+            return PreparednessItemStatus.STATUS_CHECKED_DUE;
+
+        // 3. expire soon~ (within 15 days)
         if (expiresAt != null) {
             long diff = expiresAt.getTime() - now.getTime();
             long days = diff / (24L * 60 * 60 * 1000);
@@ -79,10 +83,6 @@ public class PreparednessItem {
             if (days <= 15)
                 return PreparednessItemStatus.STATUS_EXPIRED_SOON;
         }
-
-        // 3. check is due
-        if (nextCheckAt != null && nextCheckAt.before(now))
-            return PreparednessItemStatus.STATUS_CHECKED_DUE;
 
         // 4. check soon (80% of the check interval has elapsed)
         if (lastCheckedAt != null && checkIntervalDays > 0) {
