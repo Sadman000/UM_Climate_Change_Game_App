@@ -4,6 +4,7 @@ import android.content.DialogInterface;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.os.Bundle;
+import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -62,7 +63,7 @@ public class ConfirmBottomFragment extends BottomSheetDialogFragment {
                                                     @NonNull String header,
                                                     @NonNull String description,
                                                     @NonNull String confirmText,
-                                                    @NonNull String cancelText,
+                                                    @Nullable String cancelText,
                                                     boolean isDestructive) {
         ConfirmBottomFragment fragment = new ConfirmBottomFragment();
         Bundle args = new Bundle();
@@ -89,7 +90,9 @@ public class ConfirmBottomFragment extends BottomSheetDialogFragment {
             header = args.getString(ARG_HEADER, header);
             description = args.getString(ARG_DESCRIPTION, description);
             confirmText = args.getString(ARG_CONFIRM_TEXT, confirmText);
-            cancelText = args.getString(ARG_CANCEL_TEXT, cancelText);
+            if (args.containsKey(ARG_CANCEL_TEXT)) {
+                cancelText = args.getString(ARG_CANCEL_TEXT);
+            }
             isDestructive = args.getBoolean(ARG_IS_DESTRUCTIVE, false);
         }
     }
@@ -117,7 +120,12 @@ public class ConfirmBottomFragment extends BottomSheetDialogFragment {
         tvHeader.setText(header);
         tvDescription.setText(description);
         btnConfirm.setText(confirmText);
-        btnCancel.setText(cancelText);
+        if (TextUtils.isEmpty(cancelText)) {
+            btnCancel.setVisibility(View.GONE);
+        } else {
+            btnCancel.setVisibility(View.VISIBLE);
+            btnCancel.setText(cancelText);
+        }
 
         if (isDestructive) {
             int destructiveColor = Color.parseColor("#DC2626");
