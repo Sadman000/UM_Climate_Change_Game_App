@@ -35,11 +35,14 @@ android {
 }
 
 dependencies {
+    implementation("androidx.work:work-runtime:2.10.1")
     implementation("androidx.swiperefreshlayout:swiperefreshlayout:1.1.0")
     implementation("androidx.navigation:navigation-fragment:2.10.2")
     implementation("androidx.navigation:navigation-ui:2.10.2")
     implementation("androidx.lifecycle:lifecycle-viewmodel:2.9.1")
     implementation("androidx.lifecycle:lifecycle-livedata:2.9.1")
+    implementation(libs.firebase.firestore)
+    implementation(libs.lifecycle.viewmodel)
     implementation(libs.okhttp)
     implementation(platform("com.google.firebase:firebase-bom:35.1.0"))
     implementation(libs.activity.ktx)
@@ -49,6 +52,7 @@ dependencies {
     implementation(libs.firebase.crashlytics)
     implementation("com.google.android.gms:play-services-auth:21.3.0")
     implementation(libs.material)
+    implementation(libs.work.runtime)
     testImplementation(libs.junit)
     androidTestImplementation(libs.espresso.core)
     androidTestImplementation(libs.ext.junit)

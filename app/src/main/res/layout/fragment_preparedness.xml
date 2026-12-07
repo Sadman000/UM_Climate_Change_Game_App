@@ -1,14 +1,458 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/background"
     tools:context=".ui.preparedness.PreparednessFragment">
 
-    <!-- TODO: Update blank fragment layout -->
-    <TextView
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:text="@string/hello_blank_fragment" />
+        android:orientation="vertical">
+
+        <!-- top bar -->
+        <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+            android:id="@+id/swipe_refresh_preparedness"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+            <androidx.core.widget.NestedScrollView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:fillViewport="true">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingHorizontal="20dp"
+                android:paddingTop="10dp"
+                android:paddingBottom="96dp">
+
+                <!-- summary stuff -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingHorizontal="20dp"
+                    android:paddingTop="26dp"
+                    android:paddingBottom="4dp">
+
+                    <include
+                        android:id="@+id/top_app_bar"
+                        layout="@layout/top_bar"
+                        android:layout_width="match_parent"
+                        android:layout_height="56dp" />
+                </LinearLayout>
+
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/card_overall_readiness"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:cardBackgroundColor="@color/surface"
+                    app:cardCornerRadius="20dp"
+                    app:cardElevation="0dp"
+                    app:strokeColor="@color/outline_variant"
+                    app:strokeWidth="1dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="18dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="top"
+                            android:orientation="horizontal">
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:fontFamily="@font/jakarta_sans_semi_bold"
+                                    android:letterSpacing="0.05"
+                                    android:text="OVERALL KIT READINESS"
+                                    android:textColor="@color/on_surface_variant"
+                                    android:textSize="11sp" />
+
+                                <TextView
+                                    android:id="@+id/tv_overall_percentage"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="4dp"
+                                    android:fontFamily="@font/jakartasans_bold"
+                                    android:includeFontPadding="false"
+                                    android:letterSpacing="-0.03"
+                                    android:text="0%"
+                                    android:textColor="@color/on_surface"
+                                    android:textSize="38sp" />
+
+                                <TextView
+                                    android:id="@+id/tv_overall_ready_summary"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="4dp"
+                                    android:fontFamily="@font/jakarta_sans_semi_bold"
+                                    android:text="0 of 0 items ready"
+                                    android:textColor="@color/on_surface_variant"
+                                    android:textSize="13sp" />
+                            </LinearLayout>
+                        </LinearLayout>
+
+                        <com.google.android.material.progressindicator.LinearProgressIndicator
+                            android:id="@+id/progress_overall_readiness"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="14dp"
+                            android:max="100"
+                            android:progress="0"
+                            app:indicatorColor="@color/secondary"
+                            app:trackColor="@color/surface_variant"
+                            app:trackCornerRadius="4dp"
+                            app:trackThickness="8dp" />
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:layout_marginVertical="16dp"
+                            android:background="@color/outline_variant" />
+
+                        <!-- breakdowns -->
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:baselineAligned="false"
+                            android:orientation="horizontal">
+
+                            <!-- redi -->
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginEnd="4dp"
+                                android:layout_weight="1"
+                                android:background="@drawable/bg_dialog_rounded"
+                                android:backgroundTint="@color/secondary_container"
+                                android:gravity="center"
+                                android:orientation="vertical"
+                                android:paddingHorizontal="4dp"
+                                android:paddingVertical="10dp">
+
+                                <TextView
+                                    android:id="@+id/tv_count_ready"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:fontFamily="@font/jakartasans_bold"
+                                    android:text="0"
+                                    android:textColor="@color/on_secondary_container"
+                                    android:textSize="17sp" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="2dp"
+                                    android:ellipsize="end"
+                                    android:fontFamily="@font/jakarta_sans_semi_bold"
+                                    android:maxLines="1"
+                                    android:text="Ready"
+                                    android:textColor="@color/on_secondary_container"
+                                    android:textSize="10.5sp" />
+                            </LinearLayout>
+
+                            <!-- due -->
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginHorizontal="4dp"
+                                android:layout_weight="1"
+                                android:background="@drawable/bg_dialog_rounded"
+                                android:backgroundTint="@color/tertiary_container"
+                                android:gravity="center"
+                                android:orientation="vertical"
+                                android:paddingHorizontal="4dp"
+                                android:paddingVertical="10dp">
+
+                                <TextView
+                                    android:id="@+id/tv_count_check_due"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:fontFamily="@font/jakartasans_bold"
+                                    android:text="0"
+                                    android:textColor="@color/on_tertiary_container"
+                                    android:textSize="17sp" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="2dp"
+                                    android:ellipsize="end"
+                                    android:fontFamily="@font/jakarta_sans_semi_bold"
+                                    android:maxLines="1"
+                                    android:text="Check Due"
+                                    android:textColor="@color/on_tertiary_container"
+                                    android:textSize="10.5sp" />
+                            </LinearLayout>
+
+                            <!-- expire -->
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginHorizontal="4dp"
+                                android:layout_weight="1"
+                                android:background="@drawable/bg_dialog_rounded"
+                                android:backgroundTint="#FEE2E2"
+                                android:gravity="center"
+                                android:orientation="vertical"
+                                android:paddingHorizontal="4dp"
+                                android:paddingVertical="10dp">
+
+                                <TextView
+                                    android:id="@+id/tv_count_expired"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:fontFamily="@font/jakartasans_bold"
+                                    android:text="0"
+                                    android:textColor="#991B1B"
+                                    android:textSize="17sp" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="2dp"
+                                    android:ellipsize="end"
+                                    android:fontFamily="@font/jakarta_sans_semi_bold"
+                                    android:maxLines="1"
+                                    android:text="Expired"
+                                    android:textColor="#991B1B"
+                                    android:textSize="10.5sp" />
+                            </LinearLayout>
+
+                            <!-- expire soon -->
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="4dp"
+                                android:layout_weight="1"
+                                android:background="@drawable/bg_dialog_rounded"
+                                android:backgroundTint="#FFEDD5"
+                                android:gravity="center"
+                                android:orientation="vertical"
+                                android:paddingHorizontal="4dp"
+                                android:paddingVertical="10dp">
+
+                                <TextView
+                                    android:id="@+id/tv_count_expiring_soon"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:fontFamily="@font/jakartasans_bold"
+                                    android:text="0"
+                                    android:textColor="#9A3412"
+                                    android:textSize="17sp" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="2dp"
+                                    android:ellipsize="end"
+                                    android:fontFamily="@font/jakarta_sans_semi_bold"
+                                    android:maxLines="1"
+                                    android:text="Exp. Soon"
+                                    android:textColor="#9A3412"
+                                    android:textSize="10.5sp" />
+                            </LinearLayout>
+
+                        </LinearLayout>
+
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- notification begging prompt (only shown when doesnt have sufficient perms)-->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/card_notification_permission"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:visibility="gone"
+                    app:cardBackgroundColor="@color/surface"
+                    app:cardCornerRadius="20dp"
+                    app:cardElevation="0dp"
+                    app:strokeColor="@color/outline_variant"
+                    app:strokeWidth="1dp"
+                    tools:visibility="visible">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="18dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/jakarta_sans_semi_bold"
+                            android:letterSpacing="0.05"
+                            android:text="KIT REMINDERS"
+                            android:textColor="@color/on_surface_variant"
+                            android:textSize="11sp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:fontFamily="@font/jakartasans_bold"
+                            android:text="Notifications Needed"
+                            android:textColor="@color/on_surface"
+                            android:textSize="18sp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:fontFamily="@font/jakartasans_regular"
+                            android:text="Notification permission is needed to remind you when kit items expire or routine checks are due."
+                            android:textColor="@color/on_surface_variant"
+                            android:textSize="13sp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_allow_notifications"
+                            style="@style/Widget.Material3.Button"
+                            android:layout_width="match_parent"
+                            android:layout_height="48dp"
+                            android:layout_marginTop="14dp"
+                            android:fontFamily="@font/jakarta_sans_semi_bold"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:letterSpacing="0"
+                            android:text="Allow Notifications"
+                            android:textAllCaps="false"
+                            android:textColor="@color/on_primary"
+                            android:textSize="14sp"
+                            app:backgroundTint="@color/primary"
+                            app:cornerRadius="24dp"
+                            app:elevation="0dp"
+                            app:icon="@drawable/ic_notifications"
+                            app:iconGravity="textStart"
+                            app:iconPadding="8dp"
+                            app:iconSize="18dp"
+                            app:iconTint="@color/on_primary" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- the kits and containers -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="22dp"
+                    android:layout_marginBottom="12dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:fontFamily="@font/jakartasans_bold"
+                        android:text="@string/your_kits_containers"
+                        android:textColor="@color/on_surface"
+                        android:textSize="17sp" />
+
+                    <TextView
+                        android:id="@+id/tv_container_count"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/jakarta_sans_semi_bold"
+                        android:text="0 kits"
+                        android:textColor="@color/on_surface_variant"
+                        android:textSize="12.5sp" />
+                </LinearLayout>
+
+                <!-- kit listsss -->
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rv_containers"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:nestedScrollingEnabled="false"
+                    tools:itemCount="1"
+                    tools:listitem="@layout/item_preparedness_container" />
+
+                <!-- empty -->
+                <LinearLayout
+                    android:id="@+id/layout_empty_containers"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:paddingVertical="40dp"
+                    android:visibility="gone">
+
+                    <FrameLayout
+                        android:layout_width="56dp"
+                        android:layout_height="56dp"
+                        android:background="@drawable/bg_icon_badge"
+                        android:backgroundTint="@color/primary_container">
+
+                        <ImageView
+                            android:layout_width="26dp"
+                            android:layout_height="26dp"
+                            android:layout_gravity="center"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_personal_bag"
+                            app:tint="@color/primary" />
+                    </FrameLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:fontFamily="@font/jakarta_sans_semi_bold"
+                        android:text="No Emergency Kits Yet :c"
+                        android:textColor="@color/on_surface"
+                        android:textSize="15sp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:fontFamily="@font/jakartasans_regular"
+                        android:text="@string/empty_preparedness"
+                        android:textAlignment="center"
+                        android:textColor="@color/on_surface_variant"
+                        android:textSize="13sp" />
+                </LinearLayout>
+
+            </LinearLayout>
+        </androidx.core.widget.NestedScrollView>
+        </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+
+    </LinearLayout>
+
+    <!-- add kit btn -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btn_add_container"
+        style="@style/Widget.Material3.Button.IconButton.Filled"
+        android:layout_width="56dp"
+        android:layout_height="56dp"
+        android:layout_gravity="bottom|end"
+        android:layout_marginEnd="20dp"
+        android:layout_marginBottom="20dp"
+        android:padding="14dp"
+        android:elevation="4dp"
+        android:insetLeft="0dp"
+        android:insetTop="0dp"
+        android:insetRight="0dp"
+        android:insetBottom="0dp"
+        app:backgroundTint="@color/primary"
+        app:cornerRadius="28dp"
+        app:icon="@drawable/ic_add"
+        app:iconSize="26dp"
+        app:iconTint="@color/on_primary" />
 
 </FrameLayout>
