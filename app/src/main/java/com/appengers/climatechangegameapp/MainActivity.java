@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
 import androidx.navigation.NavController;
@@ -19,6 +20,7 @@ import com.appengers.climatechangegameapp.data.model.HealthStatus;
 import com.appengers.climatechangegameapp.data.repository.AuthRepository;
 import com.appengers.climatechangegameapp.services.auth.GoogleSignInHandler;
 import com.appengers.climatechangegameapp.services.network.NetworkMonitor;
+import com.appengers.climatechangegameapp.services.notifications.PreparednessReminderScheduler;
 import com.appengers.climatechangegameapp.ui.fragments.ServiceDisruptedFragment;
 import com.appengers.climatechangegameapp.utils.ErrorTranslator;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
@@ -87,7 +89,8 @@ public class MainActivity extends AppCompatActivity implements HealthListener {
             }
         });
 
-        // todo: testing, to be deleted soon
+        // to schedule the daily preparedness check in background
+        PreparednessReminderScheduler.ensureDailyReminderScheduled(this);
     }
 
     @Override
@@ -103,7 +106,7 @@ public class MainActivity extends AppCompatActivity implements HealthListener {
     }
 
     @Override
-    protected void onNewIntent(Intent intent) {
+    protected void onNewIntent(@NonNull Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
         if (navController != null) {

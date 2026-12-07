@@ -95,6 +95,13 @@ public class PreparednessViewModel extends AndroidViewModel {
         repository.markItemChecked(containerId, itemId);
     }
 
+    public void moveItem(String fromContainerId, String toContainerId, String itemId) {
+        repository.moveItem(fromContainerId, toContainerId, itemId);
+        if (itemId != null && itemId.equals(selectedItemId.getValue())) {
+            selectedItemId.setValue(null);
+        }
+    }
+
     /**
      * To resolve, so it autoupdates the container~!
      * @param containerId

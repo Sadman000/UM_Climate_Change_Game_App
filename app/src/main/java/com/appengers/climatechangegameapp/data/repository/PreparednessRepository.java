@@ -3,11 +3,13 @@ package com.appengers.climatechangegameapp.data.repository;
 import android.content.Context;
 import android.util.Log;
 
+import androidx.annotation.NonNull;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
 import com.appengers.climatechangegameapp.data.model.PreparednessContainerModel;
 import com.appengers.climatechangegameapp.data.model.PreparednessItem;
+import com.appengers.climatechangegameapp.services.notifications.PreparednessReminderScheduler;
 import com.appengers.climatechangegameapp.utils.CrashlyticsManager;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
@@ -34,13 +36,16 @@ public class PreparednessRepository {
     private static final String TAG = "PreparednessRepository";
     private static final String FIRESTORE_DB_ID = "sgp-1";
     private static final String FILE_NAME = "preparedness_data.json";
+    private static final Object FILE_LOCK = new Object();
+    private final Context appContext;
     private final File storageFile;
     private final ExecutorService executorService = Executors.newSingleThreadExecutor();
     private final MutableLiveData<List<PreparednessContainerModel>> bagsLiveData = new MutableLiveData<>(new ArrayList<>());
     private final MutableLiveData<String> syncErrorLiveData = new MutableLiveData<>();
 
     public PreparednessRepository(Context context) {
-        this.storageFile = new File(context.getFilesDir(), FILE_NAME);
+        this.appContext = context.getApplicationContext();
+        this.storageFile = new File(appContext.getFilesDir(), FILE_NAME);
         loadStorage();
     }
 
@@ -56,15 +61,19 @@ public class PreparednessRepository {
         executorService.execute(() -> {
             List<PreparednessContainerModel> data = readFromLocalStorage();
             bagsLiveData.postValue(data);
+            PreparednessReminderScheduler.ensureFutureItemsScheduled(appContext, data);
             syncContainerToFirebaseIfAvailable(data);
         });
     }
 
     public void clearLocalAndSync() {
         executorService.execute(() -> {
-            if (storageFile.exists()) {
-                storageFile.delete();
+            synchronized (FILE_LOCK) {
+                if (storageFile.exists()) {
+                    storageFile.delete();
+                }
             }
+            PreparednessReminderScheduler.cancelAllItemReminders(appContext);
             List<PreparednessContainerModel> empty = new ArrayList<>();
             bagsLiveData.postValue(empty);
             syncContainerToFirebaseIfAvailable(empty);
@@ -98,7 +107,7 @@ public class PreparednessRepository {
             }
 
             writeLocalStorage(data);
-            bagsLiveData.postValue(data);
+            bagsLiveData.postValue(new ArrayList<>(data));
             upsertContainerToFirebase(container);
         });
     }
@@ -133,11 +142,54 @@ public class PreparednessRepository {
                     container.setLastUpdated(new Date());
 
                     writeLocalStorage(data);
-                    bagsLiveData.postValue(data);
+                    bagsLiveData.postValue(new ArrayList<>(data));
                     upsertContainerToFirebase(container);
+                    PreparednessReminderScheduler.scheduleForItem(appContext, item);
                     return;
                 }
             }
+        });
+    }
+
+    public void moveItem(String fromContainerId, String toContainerId, String itemId) {
+        if (fromContainerId == null || toContainerId == null || itemId == null
+                || fromContainerId.equals(toContainerId)) {
+            return;
+        }
+        executorService.execute(() -> {
+            List<PreparednessContainerModel> data = readFromLocalStorage();
+            PreparednessContainerModel source = null;
+            PreparednessContainerModel target = null;
+            for (PreparednessContainerModel c : data) {
+                if (fromContainerId.equals(c.getId())) source = c;
+                if (toContainerId.equals(c.getId())) target = c;
+            }
+            if (source == null || target == null) return;
+
+            PreparednessItem movingItem = null;
+            for (int i = 0; i < source.getItems().size(); i++) {
+                if (itemId.equals(source.getItems().get(i).getId())) {
+                    movingItem = source.getItems().remove(i);
+                    break;
+                }
+            }
+            if (movingItem == null) return;
+
+            Date now = new Date();
+            movingItem.setBagId(toContainerId);
+            movingItem.setUpdatedAt(now);
+            target.getItems().add(0, movingItem);
+
+            source.setLastUpdated(now);
+            source.setSynced(false);
+            target.setLastUpdated(now);
+            target.setSynced(false);
+
+            writeLocalStorage(data);
+            bagsLiveData.postValue(new ArrayList<>(data));
+            upsertContainerToFirebase(source);
+            upsertContainerToFirebase(target);
+            PreparednessReminderScheduler.scheduleForItem(appContext, movingItem);
         });
     }
 
@@ -148,10 +200,21 @@ public class PreparednessRepository {
     public void deleteContainer(String containerId) {
         executorService.execute(() -> {
             List<PreparednessContainerModel> data = readFromLocalStorage();
+            List<String> removedItemIds = new ArrayList<>();
+            for (PreparednessContainerModel container : data) {
+                if (container.getId().equals(containerId)) {
+                    for (PreparednessItem item : container.getItems()) {
+                        removedItemIds.add(item.getId());
+                    }
+                }
+            }
             data.removeIf(container -> container.getId().equals(containerId));
 
             writeLocalStorage(data);
-            bagsLiveData.postValue(data);
+            bagsLiveData.postValue(new ArrayList<>(data));
+            for (String itemId : removedItemIds) {
+                PreparednessReminderScheduler.cancelForItem(appContext, itemId);
+            }
 
             FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
             if (user == null || user.isAnonymous()) return;
@@ -182,8 +245,9 @@ public class PreparednessRepository {
                     container.setLastUpdated(new Date());
 
                     writeLocalStorage(data);
-                    bagsLiveData.postValue(data);
+                    bagsLiveData.postValue(new ArrayList<>(data));
                     upsertContainerToFirebase(container);
+                    PreparednessReminderScheduler.cancelForItem(appContext, itemId);
                     return;
                 }
             }
@@ -208,8 +272,9 @@ public class PreparednessRepository {
                             container.setSynced(false);
 
                             writeLocalStorage(data);
-                            bagsLiveData.postValue(data);
+                            bagsLiveData.postValue(new ArrayList<>(data));
                             syncContainerToFirebaseIfAvailable(data);
+                            PreparednessReminderScheduler.scheduleForItem(appContext, item);
                             break;
                         }
                     }
@@ -313,7 +378,12 @@ public class PreparednessRepository {
                            return d2.compareTo(d1);
                        });
                        writeLocalStorage(newData);
-                       bagsLiveData.postValue(newData);
+                       bagsLiveData.postValue(new ArrayList<>(newData));
+                       for (PreparednessContainerModel c : newData) {
+                           for (PreparednessItem item : c.getItems()) {
+                               PreparednessReminderScheduler.scheduleForItem(appContext, item);
+                           }
+                       }
                    }
                 }))
                 .addOnFailureListener(e -> {
@@ -328,28 +398,42 @@ public class PreparednessRepository {
      */
 
     /**
+     * snapshot reader (made this for background workers, the notification so it can read safely)
+     */
+    public static List<PreparednessContainerModel> readLocalContainersSnapshot(@NonNull Context context) {
+        File file = new File(context.getApplicationContext().getFilesDir(), FILE_NAME);
+        return readContainersFromFile(file);
+    }
+
+    /**
      * To load the data from local storage
      * @return List<PreparednessContainerModel> -- the local storage data >.<
      */
     private List<PreparednessContainerModel> readFromLocalStorage() {
-        List<PreparednessContainerModel> preparednessContainerModelList = new ArrayList<>();
-        if (!storageFile.exists()) return preparednessContainerModelList;
+        return readContainersFromFile(storageFile);
+    }
 
-        try (FileInputStream fis = new FileInputStream(storageFile)) {
-            BufferedReader reader = new BufferedReader(new InputStreamReader(fis, StandardCharsets.UTF_8));
-            StringBuilder sb = new StringBuilder();
-            String line;
-            while ((line = reader.readLine()) != null) {
-                sb.append(line);
+    private static List<PreparednessContainerModel> readContainersFromFile(File file) {
+        synchronized (FILE_LOCK) {
+            List<PreparednessContainerModel> preparednessContainerModelList = new ArrayList<>();
+            if (!file.exists()) return preparednessContainerModelList;
+
+            try (FileInputStream fis = new FileInputStream(file)) {
+                BufferedReader reader = new BufferedReader(new InputStreamReader(fis, StandardCharsets.UTF_8));
+                StringBuilder sb = new StringBuilder();
+                String line;
+                while ((line = reader.readLine()) != null) {
+                    sb.append(line);
+                }
+                JSONArray array = new JSONArray(sb.toString());
+                for (int i = 0; i < array.length(); i++) {
+                    preparednessContainerModelList.add(PreparednessContainerModel.fromJson(array.getJSONObject(i)));
+                }
+            } catch (Exception e) {
+                CrashlyticsManager.logException("PREPAREDNESS_READ_LOCALSTORAGE", "Failed to read data from local storage" + e);
             }
-            JSONArray array = new JSONArray(sb.toString());
-            for (int i = 0; i < array.length(); i++) {
-                preparednessContainerModelList.add(PreparednessContainerModel.fromJson(array.getJSONObject(i)));
-            }
-        } catch (Exception e) {
-            CrashlyticsManager.logException("PREPAREDNESS_READ_LOCALSTORAGE", "Failed to read data from local storage" + e);
+            return preparednessContainerModelList;
         }
-        return preparednessContainerModelList;
     }
 
     /**
@@ -357,16 +441,18 @@ public class PreparednessRepository {
      * @param data - the PreparednessContainerModel data
      */
     private void writeLocalStorage(List<PreparednessContainerModel> data) {
-        try {
-            JSONArray array = new JSONArray();
-            for (PreparednessContainerModel container : data) {
-                array.put(container.toJson());
+        synchronized (FILE_LOCK) {
+            try {
+                JSONArray array = new JSONArray();
+                for (PreparednessContainerModel container : data) {
+                    array.put(container.toJson());
+                }
+                try (FileOutputStream fos = new FileOutputStream(storageFile, false)) {
+                    fos.write(array.toString().getBytes(StandardCharsets.UTF_8));
+                }
+            } catch (Exception e) {
+                CrashlyticsManager.logException("PREPAREDNESS_WRITE_LOCALSTORAGE", "Failed to write data to local storage" + e);
             }
-            try (FileOutputStream fos = new FileOutputStream(storageFile, false)) {
-                fos.write(array.toString().getBytes(StandardCharsets.UTF_8));
-            }
-        } catch (Exception e) {
-            CrashlyticsManager.logException("PREPAREDNESS_WRITE_LOCALSTORAGE", "Failed to write data to local storage" + e);
         }
     }
 
