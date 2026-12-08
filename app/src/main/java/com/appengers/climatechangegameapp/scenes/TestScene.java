@@ -5,6 +5,7 @@ import com.appengers.climatechangegameapp.R;
 import com.appengers.climatechangegameapp.Scene;
 import com.appengers.climatechangegameapp.SpriteManager;
 import com.appengers.climatechangegameapp.dialoguehandling.DialogueEvent;
+import com.appengers.climatechangegameapp.gameplay.Collider;
 import com.appengers.climatechangegameapp.gameplay.Empty;
 import com.appengers.climatechangegameapp.gameplay.GameObject;
 
@@ -25,6 +26,18 @@ public class TestScene extends Scene {
             private void testMethod()
             {
                 System.out.println("This is an event end test");
+            }
+        });
+
+        addGameObject(new Empty() {
+            @Override
+            public void init() {
+                super.init();
+                this.width = 48;
+                this.height = 48;
+                collider = new Collider(this, true, false);
+                collider.setDrawOutline(true);
+                setPos(64, 32);
             }
         });
     }
