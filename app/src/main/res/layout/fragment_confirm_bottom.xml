@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_dialog_rounded"
+    android:backgroundTint="@color/background_adaptive"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:paddingHorizontal="24dp"
+    android:paddingTop="12dp"
+    android:paddingBottom="28dp"
+    tools:context=".ui.others.ConfirmBottomFragment">
+
+    <!-- handle  -->
+    <View
+        android:layout_width="36dp"
+        android:layout_height="4dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginBottom="20dp"
+        android:background="@drawable/bg_drag_handle" />
+
+    <FrameLayout
+        android:id="@+id/frame_confirm_icon_bg"
+        android:layout_width="56dp"
+        android:layout_height="56dp"
+        android:background="@drawable/bg_icon_badge"
+        android:backgroundTint="#FEE2E2">
+
+        <ImageView
+            android:id="@+id/iv_confirm_icon"
+            android:layout_width="26dp"
+            android:layout_height="26dp"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_personal_bag"
+            app:tint="#DC2626" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/tv_confirm_header"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:fontFamily="@font/jakartasans_bold"
+        android:letterSpacing="-0.02"
+        android:textAlignment="center"
+        android:textColor="@color/on_surface"
+        android:textSize="18sp"
+        tools:text="Delete Container?" />
+
+    <TextView
+        android:id="@+id/tv_confirm_description"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:fontFamily="@font/jakartasans_regular"
+        android:letterSpacing="-0.01"
+        android:textAlignment="center"
+        android:textColor="@color/on_surface_variant"
+        android:textSize="13sp"
+        tools:text="This will permanently delete this item. This action cannot be undone!!" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btn_confirm"
+        style="@style/Widget.Material3.Button"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:layout_marginTop="22dp"
+        android:fontFamily="@font/jakarta_sans_semi_bold"
+        android:insetTop="0dp"
+        android:insetBottom="0dp"
+        android:letterSpacing="0"
+        android:textAllCaps="false"
+        android:textColor="@color/white"
+        android:textSize="15sp"
+        app:backgroundTint="#DC2626"
+        app:cornerRadius="26dp"
+        app:elevation="0dp"
+        tools:text="Yes, Delete" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btn_cancel"
+        style="@style/Widget.Material3.Button.TextButton"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginTop="6dp"
+        android:fontFamily="@font/jakarta_sans_semi_bold"
+        android:letterSpacing="0"
+        android:textAllCaps="false"
+        android:textColor="@color/on_surface_variant"
+        android:textSize="14sp"
+        app:cornerRadius="24dp"
+        tools:text="Cancel" />
+
+</LinearLayout>

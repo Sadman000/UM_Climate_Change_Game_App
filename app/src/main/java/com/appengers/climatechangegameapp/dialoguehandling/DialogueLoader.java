@@ -1,6 +1,10 @@
 package com.appengers.climatechangegameapp.dialoguehandling;
 import android.content.Context;
 import android.content.res.AssetManager;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+
+import com.appengers.climatechangegameapp.SpriteManager;
 
 import org.json.JSONObject;
 import org.json.JSONArray;
@@ -8,9 +12,16 @@ import org.json.JSONException;
 
 import java.io.BufferedReader;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.util.ArrayList;
 
+/**
+ * The DialogueLoader handles the loading of dialogue from json files, returning an array of Dialogue.
+ * It is statically called
+ *
+ * @author Sadra
+ */
 public class DialogueLoader {
 
     private static AssetManager assetManager;
@@ -20,6 +31,26 @@ public class DialogueLoader {
         assetManager = context.getApplicationContext().getAssets();
     }
 
+
+    public static Bitmap getBackdropFromJson(String filename)
+    {
+        try {
+            JSONObject jsonObject = new JSONObject(readJson(filename));
+            String backdropFileName = jsonObject.getString("backdrop");
+            if (backdropFileName.isEmpty()) {
+                return null;
+            } else {
+                return SpriteManager.get("images/backdrops/" + backdropFileName);
+            }
+
+        } catch (JSONException e) {
+            System.out.println("Failed to read file: " + filename);
+            return null;
+        }
+
+    }
+
+    // horribly written code, and I get a headache just looking at it, but it works without breaking (I think)
     public static Dialogue[] getDialogueFromJSON(String fileName)
     {
         ArrayList<Dialogue> dialogues = new ArrayList<>();
@@ -46,8 +77,23 @@ public class DialogueLoader {
                         // ignore 2nd nested response in reply for now
                         // maybe change null to an empty array. Will decide later
                         //JSONArray responseDialogueJson = response.getJSONArray("reply");
-                        Dialogue[] responseDialogue = null;
-                        responses[j] = new Response(responseText, ResponseType.valueOf(responseType), null);
+                        Dialogue[] responseReplyDialogue = null;
+                        JSONArray responseReplyJSONArray = response.getJSONArray("reply");
+                        if (responseReplyJSONArray.length() != 0){
+                            responseReplyDialogue = new Dialogue[responseReplyJSONArray.length()];
+                            for (int k = 0; k < responseReplyJSONArray.length(); k++)
+                            {
+                                JSONObject responseReplyDialogueObj = responseReplyJSONArray.getJSONObject(k);
+                                responseReplyDialogue[k] = new Dialogue(
+                                        Characters.valueOf(responseReplyDialogueObj.getString("character").toUpperCase()),
+                                        responseReplyDialogueObj.getString("text"),
+                                        CharacterActions.valueOf(responseReplyDialogueObj.getString("action").toUpperCase()),
+                                        null
+                                );
+                            }
+                        }
+
+                        responses[j] = new Response(responseText, ResponseType.valueOf(responseType), responseReplyDialogue);
                     }
                 }
                 dialogues.add(new Dialogue(
@@ -65,11 +111,11 @@ public class DialogueLoader {
 
     }
 
-    // add a throws IO exception later
+    // add a throws IO exception later maybe
     private static String readJson(String filename)
     {
         StringBuilder sb = new StringBuilder();
-        try( BufferedReader br = new BufferedReader(new InputStreamReader(assetManager.open(filename)))) {
+        try( BufferedReader br = new BufferedReader(new InputStreamReader(assetManager.open("dialogue/"+filename)))) {
             String line;
             while ((line = br.readLine()) != null){
                 sb.append(line).append('\n');

@@ -2,5 +2,5 @@ package com.appengers.climatechangegameapp.gameplay;
 
 public interface Collidable {
 
-    public void collidingWithGameObject(GameObject gameObject);
+    public void onCollision(GameObject gameObject);
 }

@@ -52,6 +52,37 @@
     <fragment
         android:id="@+id/preparednessFragment"
         android:name="com.appengers.climatechangegameapp.ui.preparedness.PreparednessFragment"
-        android:label="Preparedness" />
+        android:label="Preparedness">
+
+        <action
+            android:id="@+id/action_preparedness_to_detail"
+            app:destination="@id/preparednessFragmentDetail" />
+
+    </fragment>
+
+    <fragment
+        android:id="@+id/preparednessFragmentDetail"
+        android:name="com.appengers.climatechangegameapp.ui.preparedness.PreparednessFragmentDetail"
+        android:label="Kit Details">
+
+        <argument
+            android:name="arg_container_id"
+            app:argType="string"
+            app:nullable="true"
+            android:defaultValue="@null" />
+
+        <deepLink
+            app:uri="app://climatechange/preparedness/container/{arg_container_id}" />
+
+        <action
+            android:id="@+id/action_detail_to_itemManage"
+            app:destination="@id/containerItemManageFragment" />
+
+    </fragment>
+
+    <fragment
+        android:id="@+id/containerItemManageFragment"
+        android:name="com.appengers.climatechangegameapp.ui.preparedness.container.items.ContainerItemManageFragment"
+        android:label="Manage Item" />
 
 </navigation>

@@ -2,9 +2,13 @@ package com.appengers.climatechangegameapp.dialoguehandling;
 
 import android.graphics.Bitmap;
 
+import com.appengers.climatechangegameapp.R;
+import com.appengers.climatechangegameapp.SpriteManager;
+
 /**
- * The Dialogue class handles character's dialogue in the game. This includes the spoken text,
- * the character speaking, their action and possible responses.
+ * The {@code Dialogue} class handles character's dialogue in the game. This includes the spoken text,
+ * the character speaking, their action and possible responses. A conversation can have many dialogues.
+ *
  * @author Sadra
  */
 public class Dialogue {
@@ -20,7 +24,14 @@ public class Dialogue {
         this.action = action;
         this.responses = responses;
 
-        // TODO: Select correct character sprite based ono action. Maybe Use a HashMap to map sprites to actions
+        //characterSprite = SpriteManager.get(R.drawable.school_boy);
+        characterSprite = SpriteManager.get(
+                String.format("images/characters/%s/actions/%s_%s.png",
+                        character.name.toLowerCase(),
+                        character.name.toLowerCase(),
+                        action.action.toLowerCase()
+                ));
+
     }
 
     public String getText() {
@@ -29,5 +40,13 @@ public class Dialogue {
 
     public Response[] getResponses() {
         return responses;
+    }
+
+    public Bitmap getCharacterSprite() {
+        return characterSprite;
+    }
+
+    public String getCharacterName(){
+        return character.name;
     }
 }

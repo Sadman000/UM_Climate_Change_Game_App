@@ -4,4 +4,13 @@
     <!-- TODO: Remove or change this placeholder text -->
     <string name="hello_blank_fragment">Hello blank fragment</string>
     <string name="emergency_contacts">Emergency Contacts</string>
+    <string name="your_kits_containers"><![CDATA[Your Kits & Containers]]></string>
+    <string name="empty_preparedness"><![CDATA[Tap + to add your first kit or preparedness container >.<]]></string>
+    <string name="sign_in_merge_local_data"><![CDATA[Sign In & Merge Local Data]]></string>
+    <string name="notes_storage_tips"><![CDATA[NOTES & STORAGE TIPS]]></string>
+
+    <!-- Launch Game Texts -->
+    <string name="briefing_stage_1">• <b>Stage 1 (Preparation)</b>: Navigate KK, Lingkungan Budi, and campus roads as weather warnings roll in.</string>
+    <string name="briefing_stage_2">• <b>Stage 2 (Flash Flood)</b>: Apply your decisions when heavy rain hits and routes flood.</string>
+    <string name="briefing_heads_up">• <b>Heads-up:</b> Launches into the full-screen Game Main Menu to start fresh or continue.</string>
 </resources>

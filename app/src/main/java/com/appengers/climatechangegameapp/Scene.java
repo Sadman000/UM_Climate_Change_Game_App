@@ -5,6 +5,7 @@ import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.RectF;
 
+import com.appengers.climatechangegameapp.dialoguehandling.DialogueManager;
 import com.appengers.climatechangegameapp.dialoguehandling.DialogueView;
 import com.appengers.climatechangegameapp.gameplay.GameObject;
 
@@ -42,7 +43,7 @@ public abstract class Scene {
     }
 
     public void update(float deltaTime){
-        if (DialogueView.isDialogueRunning()){
+        if (DialogueManager.isDialogueRunning()){
             return;
         }
         for (GameObject gameObject : gameObjects.values()){
