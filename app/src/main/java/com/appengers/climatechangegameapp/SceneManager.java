@@ -53,6 +53,7 @@ public class SceneManager {
 
     public static void switchScenes(String name, int fadeTime)
     {
+
         if (fadeTime < 0){ // prevent negative fadeTime values
             return;
         }
@@ -90,6 +91,8 @@ public class SceneManager {
                 break;
 
             case LOAD:
+                // clear all current colliders in collision manager
+                CollisionManager.clearColliders();
                 currentScene = scenes.get(nextSceneName);
                 currentScene.init();
                 elapsed = 0;
