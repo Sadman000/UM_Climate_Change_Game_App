@@ -61,7 +61,7 @@ public class NetworkMonitor {
 
         @Override
         public void onLost(@NonNull Network network) {
-            // todo: when lost network, do something in future here
+            hasTriggeredInitialCheck.set(false);
         }
     };
 
@@ -88,6 +88,7 @@ public class NetworkMonitor {
         Request request = new Request.Builder()
                 .url(HEALTH_URL)
                 .get()
+                .header("User-Agent", "Mozilla/5.0")
                 .build();
 
         httpClient.newCall(request).enqueue(new Callback() {
@@ -102,16 +103,17 @@ public class NetworkMonitor {
 
             @Override
             public void onResponse(@NonNull Call call, @NonNull Response response) throws IOException {
-                if (!response.isSuccessful() || response.body() == null) {
-                    dispatchToMain(() -> {
-                        if (listener != null) {
-                            listener.onServerUnreachable("server err code " + response.code());
-                        }
-                    });
-                    return;
-                }
+                try (response) {
+                    if (!response.isSuccessful() || response.body() == null) {
+                        int code = response.code();
+                        dispatchToMain(() -> {
+                            if (listener != null) {
+                                listener.onServerUnreachable("server err code " + code);
+                            }
+                        });
+                        return;
+                    }
 
-                try {
                     String rawJson = response.body().string();
                     JSONObject jsonObject = new JSONObject(rawJson);
                     HealthStatus status = HealthStatus.fromJson(jsonObject);
