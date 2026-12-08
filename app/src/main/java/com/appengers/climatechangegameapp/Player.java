@@ -12,6 +12,8 @@ public class Player extends GameObject {
         sprite = SpriteManager.get(R.drawable.player);
         width = 32;
         height = 64;
+        setCollider();
+        collider.setDrawOutline(true);
     }
 
     @Override
@@ -21,7 +23,20 @@ public class Player extends GameObject {
         setPos(x+dir[0]*80 * deltaTime, y+dir[1]*80 * deltaTime);
     }
 
-    private void setPos(float x, float y){
+    @Override
+    public void setX(float x) {
+        super.setX(x);
+        PersistentData.playerX = x;
+    }
+
+    @Override
+    public void setY(float y) {
+        super.setY(y);
+        PersistentData.playerY = y;
+    }
+
+    @Override
+    public void setPos(float x, float y){
         this.x = x;
         this.y = y;
         PersistentData.playerX = x;
