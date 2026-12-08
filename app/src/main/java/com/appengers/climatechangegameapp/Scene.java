@@ -49,6 +49,7 @@ public abstract class Scene {
         for (GameObject gameObject : gameObjects.values()){
             gameObject.update(deltaTime);
         }
+        CollisionManager.checkCollisions();
     }
 
     public void draw(Canvas canvas, Paint paint){
@@ -108,4 +109,5 @@ public abstract class Scene {
         }
         return null;
     }
+
 }
