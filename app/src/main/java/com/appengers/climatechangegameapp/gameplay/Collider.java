@@ -1,5 +1,8 @@
 package com.appengers.climatechangegameapp.gameplay;
 
+import com.appengers.climatechangegameapp.CollisionManager;
+import com.appengers.climatechangegameapp.Game;
+
 /**
  * The collider class will handle all collisions in the game. The Collider class will only handle box
  * collisions for now
@@ -13,18 +16,35 @@ public class Collider {
     private float width;
     private float height;
 
+    // static colliders will not check for collisions against other colliders, as they don't move.
+    // other colliders will perform checks against them instead. Default is false
+    private boolean isStatic;
+
+    // sometimes you wish for a collider to not physically block another gameobject but to act as a trigger
+    // for example walking into a door that brings you to a room or collecting an object. In this case,
+    // the collider should be set to a trigger.
+    private boolean isTrigger;
+
+    private boolean drawOutline = false;
+
     public Collider(GameObject parent){
-        this.parent = parent;
-        width = parent.getWidth();
-        height = parent.getHeight();
+        this(parent, parent.getWidth(), parent.getHeight(), 0, 0, false, false);
     }
 
-    public Collider(GameObject parent, float width, float height, float offsetX, float offsetY){
+    public Collider(GameObject parent, boolean isStatic, boolean isTrigger){
+        this(parent, parent.getWidth(), parent.getHeight(), 0, 0, isStatic, isTrigger);
+    }
+
+    public Collider(GameObject parent, float width, float height, float offsetX,
+                    float offsetY, boolean isStatic, boolean isTrigger){
         this.parent = parent;
         this.width = width;
         this.height = height;
         this.offsetX = offsetX;
         this.offsetY = offsetY;
+        this.isStatic = isStatic;
+        this.isTrigger = isTrigger;
+        CollisionManager.addCollider(this);
     }
 
 
@@ -78,5 +98,29 @@ public class Collider {
 
     public float getHeight() {
         return height;
+    }
+
+    public boolean isStatic() {
+        return isStatic;
+    }
+
+    public void setStatic(boolean isStatic) {
+        this.isStatic = isStatic;
+    }
+
+    public boolean isTrigger() {
+        return isTrigger;
+    }
+
+    public void setTrigger(boolean trigger) {
+        isTrigger = trigger;
+    }
+
+    public void setDrawOutline(boolean drawOutline) {
+        this.drawOutline = drawOutline;
+    }
+
+    public boolean getDrawOutline(){
+        return drawOutline;
     }
 }
