@@ -2,10 +2,8 @@ package com.appengers.climatechangegameapp;
 
 import android.annotation.SuppressLint;
 import android.app.Dialog;
-import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
-import android.media.AudioManager;
 import android.os.Bundle;
 import android.view.MotionEvent;
 import android.view.View;
@@ -19,6 +17,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.AppCompatButton;
 import androidx.appcompat.widget.SwitchCompat;
 
+import com.appengers.climatechangegameapp.audio.GameAudio;
 import com.appengers.climatechangegameapp.dialoguehandling.DialogueManager;
 import com.appengers.climatechangegameapp.dialoguehandling.DialogueView;
 
@@ -30,9 +29,7 @@ public class GameActivity extends AppCompatActivity {
 
     private DialogueView dialogueView;
 
-    private SharedPreferences prefs;
-    private int soundVolume = 80;
-    private int musicVolume = 70;
+    private GameAudio audio;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -40,10 +37,7 @@ public class GameActivity extends AppCompatActivity {
         setContentView(R.layout.activity_game);
         gameView = findViewById(R.id.gameView);
 
-        // Load saved settings so Options dialog stays synced with MainMenuActivity
-        prefs = getSharedPreferences("GameSettings", MODE_PRIVATE);
-        soundVolume = prefs.getInt("sound_volume", 80);
-        musicVolume = prefs.getInt("music_volume", 70);
+        audio = GameAudio.get(this);
 
         pauseButton = findViewById(R.id.pauseButton);
         joystick = findViewById(R.id.joystick);
@@ -133,17 +127,13 @@ public class GameActivity extends AppCompatActivity {
         SeekBar seekMusic = dialog.findViewById(R.id.seekbar_music);
         AppCompatButton btnHelp = dialog.findViewById(R.id.btn_help);
 
-        soundVolume = prefs.getInt("sound_volume", 80);
-        musicVolume = prefs.getInt("music_volume", 70);
-
         if (seekSound != null) {
-            seekSound.setProgress(soundVolume);
+            seekSound.setProgress(audio.getSoundVolume());
             seekSound.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
                 @Override
                 public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
                     if (fromUser) {
-                        soundVolume = progress;
-                        prefs.edit().putInt("sound_volume", soundVolume).apply();
+                        audio.setSoundVolume(progress);
                     }
                 }
                 @Override public void onStartTrackingTouch(SeekBar seekBar) {}
@@ -154,13 +144,12 @@ public class GameActivity extends AppCompatActivity {
         }
 
         if (seekMusic != null) {
-            seekMusic.setProgress(musicVolume);
+            seekMusic.setProgress(audio.getMusicVolume());
             seekMusic.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
                 @Override
                 public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
                     if (fromUser) {
-                        musicVolume = progress;
-                        prefs.edit().putInt("music_volume", musicVolume).apply();
+                        audio.setMusicVolume(progress);
                     }
                 }
                 @Override public void onStartTrackingTouch(SeekBar seekBar) {}
@@ -190,17 +179,7 @@ public class GameActivity extends AppCompatActivity {
     }
 
     private void playClickSound() {
-        if (soundVolume > 0) {
-            try {
-                AudioManager audioManager = (AudioManager) getSystemService(AUDIO_SERVICE);
-                if (audioManager != null) {
-                    float vol = soundVolume / 100f;
-                    audioManager.playSoundEffect(AudioManager.FX_KEY_CLICK, vol);
-                }
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-        }
+        audio.playClick();
     }
 
     @SuppressLint("ClickableViewAccessibility")
@@ -223,12 +202,14 @@ public class GameActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         gameView.onAppResume();
+        audio.playMusic(GameAudio.GAME_MUSIC);
     }
 
     @Override
     protected void onPause() {
         gameView.onAppPause();
         joystick.reset();
+        audio.pauseMusic();
         super.onPause();
     }
 
