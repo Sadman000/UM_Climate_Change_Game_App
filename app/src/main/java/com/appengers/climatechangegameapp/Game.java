@@ -5,8 +5,8 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 
-import com.appengers.climatechangegameapp.dialoguehandling.DialogueLoader;
 import com.appengers.climatechangegameapp.weather.WeatherSystem;
+import com.appengers.climatechangegameapp.dialoguehandling.DialogueLoader;
 
 /**
  * The Game class handles the initialization of game components, updating {@link Scene}s in the game and
