@@ -2,6 +2,7 @@ package com.appengers.climatechangegameapp;
 
 import android.annotation.SuppressLint;
 import android.app.Dialog;
+import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
@@ -13,6 +14,7 @@ import android.widget.ImageButton;
 import android.widget.SeekBar;
 import android.widget.Toast;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.AppCompatButton;
 import androidx.appcompat.widget.SwitchCompat;
@@ -33,6 +35,10 @@ public class GameActivity extends AppCompatActivity {
 
     private GameAudio audio;
 
+    private Dialog pauseDialog;
+    private Dialog optionsDialog;
+    private boolean pauseOnReturn = false;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -52,11 +58,13 @@ public class GameActivity extends AppCompatActivity {
 
         pauseButton.setOnClickListener(v -> {
             playClickSound();
-            boolean paused = gameView.togglePause();
+            pauseGame();
+        });
 
-            if (paused){
-                joystick.reset();
-                showPauseDialog();
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                pauseGame();
             }
         });
 
@@ -65,12 +73,33 @@ public class GameActivity extends AppCompatActivity {
             Input.setDirY(y);
         });
 
-        gameView.init(this, getIntent().getBooleanExtra(EXTRA_LOAD_SAVE, false));
+        boolean recreated = savedInstanceState != null;
+        gameView.init(this, recreated || getIntent().getBooleanExtra(EXTRA_LOAD_SAVE, false));
+        pauseOnReturn = recreated;
 
     }
 
+    private void pauseGame() {
+        if (gameView.isUserPaused()) {
+            return;
+        }
+        gameView.togglePause();
+        joystick.reset();
+        showPauseDialog();
+    }
+
+    private void goToMainMenu() {
+        Intent intent = new Intent(this, MainMenuActivity.class);
+        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        startActivity(intent);
+        finish();
+    }
+
     private void showPauseDialog() {
-        Dialog pauseDialog = new Dialog(this);
+        if (pauseDialog != null && pauseDialog.isShowing()) {
+            return;
+        }
+        pauseDialog = new Dialog(this);
         pauseDialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         pauseDialog.setContentView(R.layout.dialog_pause);
         pauseDialog.setCancelable(false);
@@ -108,7 +137,7 @@ public class GameActivity extends AppCompatActivity {
             btnMainMenu.setOnClickListener(v -> {
                 playClickSound();
                 pauseDialog.dismiss();
-                finish();
+                goToMainMenu();
             });
         }
 
@@ -117,6 +146,7 @@ public class GameActivity extends AppCompatActivity {
 
     private void showOptionsDialog() {
         Dialog dialog = new Dialog(this);
+        optionsDialog = dialog;
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         dialog.setContentView(R.layout.dialog_options);
 
@@ -203,12 +233,17 @@ public class GameActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (pauseOnReturn) {
+            pauseOnReturn = false;
+            pauseGame();
+        }
         gameView.onAppResume();
         audio.playMusic(GameAudio.GAME_MUSIC);
     }
 
     @Override
     protected void onPause() {
+        pauseOnReturn = !isFinishing() && !gameView.isUserPaused();
         gameView.onAppPause();
         SaveManager.save(this);
         joystick.reset();
@@ -218,6 +253,8 @@ public class GameActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
+        if (pauseDialog != null) pauseDialog.dismiss();
+        if (optionsDialog != null) optionsDialog.dismiss();
         DialogueManager.detach(dialogueView);
         super.onDestroy();
     }
