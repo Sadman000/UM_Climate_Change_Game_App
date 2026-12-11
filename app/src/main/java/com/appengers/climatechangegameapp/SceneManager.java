@@ -54,6 +54,7 @@ public class SceneManager {
         currentScene = scenes.get(name);
         currentSceneName = name;
         currentScene.enter();
+        //UI.showSceneBanner(currentScene.getSceneName(), 2000, 300);
     }
 
     public static Scene getCurrentScene(){
@@ -113,6 +114,7 @@ public class SceneManager {
                 currentScene = scenes.get(nextSceneName);
                 currentSceneName = nextSceneName;
                 currentScene.enter();
+
                 elapsed = 0;
                 state = State.FADE_IN;
                 break;

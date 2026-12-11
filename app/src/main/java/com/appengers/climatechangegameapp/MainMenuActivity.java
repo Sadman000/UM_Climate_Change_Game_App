@@ -13,6 +13,7 @@ import android.view.Window;
 import android.widget.ImageButton;
 import android.widget.SeekBar;
 import android.widget.Toast;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.AppCompatButton;
 import androidx.appcompat.widget.SwitchCompat;
@@ -22,6 +23,7 @@ import com.appengers.climatechangegameapp.audio.GameAudio;
 public class MainMenuActivity extends AppCompatActivity {
 
     private GameAudio audio;
+    private boolean launchingGame = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -53,13 +55,25 @@ public class MainMenuActivity extends AppCompatActivity {
         // Goes to the game
         playButton.setOnClickListener(v -> {
             playClickSound();
-            Intent intent = new Intent(this, GameActivity.class);
-            startActivity(intent);
+            if (SaveManager.hasSave(this)) {
+                new AlertDialog.Builder(this)
+                        .setTitle("Start a new game?")
+                        .setMessage("Your saved progress will be lost.")
+                        .setPositiveButton("New game", (d, w) -> startNewGame())
+                        .setNegativeButton("Cancel", null)
+                        .show();
+            } else {
+                startNewGame();
+            }
         });
 
         continueButton.setOnClickListener(v -> {
             playClickSound();
-            // Load saved game here later
+            if (SaveManager.hasSave(this)) {
+                startGame(true);
+            } else {
+                Toast.makeText(this, "No saved game yet", Toast.LENGTH_SHORT).show();
+            }
         });
 
         optionsButton.setOnClickListener(v -> {
@@ -76,6 +90,7 @@ public class MainMenuActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        launchingGame = false;
         audio.playMusic(GameAudio.MENU_MUSIC);
     }
 
@@ -91,6 +106,21 @@ public class MainMenuActivity extends AppCompatActivity {
             audio.stopMusic();
         }
         super.onDestroy();
+    }
+
+    private void startNewGame() {
+        SaveManager.clear(this);
+        startGame(false);
+    }
+
+    private void startGame(boolean loadSave) {
+        if (launchingGame) {
+            return;
+        }
+        launchingGame = true;
+        Intent intent = new Intent(this, GameActivity.class);
+        intent.putExtra(GameActivity.EXTRA_LOAD_SAVE, loadSave);
+        startActivity(intent);
     }
 
     private void playClickSound() {

@@ -10,6 +10,7 @@ import com.appengers.climatechangegameapp.dialoguehandling.DialogueView;
 import com.appengers.climatechangegameapp.gameplay.Collider;
 import com.appengers.climatechangegameapp.gameplay.ColliderGroup;
 import com.appengers.climatechangegameapp.gameplay.GameObject;
+import com.appengers.climatechangegameapp.weather.WeatherType;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -37,9 +38,10 @@ public abstract class Scene {
     protected boolean renderOrderNeedChanging = false;
 
     protected Sprite backdrop;
-    boolean initialized = false;
 
-    // We should also be able to get width and height directly from backdrop sprite
+    protected volatile WeatherType weather = WeatherType.CLEAR;
+
+    private boolean initialized = false;
 
     // The name of the Scene which is displayed in game
     private String sceneName;
@@ -263,6 +265,13 @@ public abstract class Scene {
 
     }
 
+    public WeatherType getWeather() {
+        return weather;
+    }
+
+    public void setWeather(WeatherType weather) {
+        this.weather = weather;
+    }
 
     public int getSceneWidth() {
         return sceneWidth;

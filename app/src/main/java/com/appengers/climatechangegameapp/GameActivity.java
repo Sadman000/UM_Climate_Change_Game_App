@@ -2,8 +2,10 @@ package com.appengers.climatechangegameapp;
 
 import android.annotation.SuppressLint;
 import android.app.Dialog;
+import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.MotionEvent;
 import android.view.View;
@@ -12,7 +14,10 @@ import android.widget.Button;
 import android.widget.ImageButton;
 import android.widget.SeekBar;
 import android.widget.Toast;
+import android.window.OnBackInvokedCallback;
+import android.window.OnBackInvokedDispatcher;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.AppCompatButton;
 import androidx.appcompat.widget.SwitchCompat;
@@ -23,6 +28,8 @@ import com.appengers.climatechangegameapp.dialoguehandling.DialogueView;
 
 public class GameActivity extends AppCompatActivity {
 
+    public static final String EXTRA_LOAD_SAVE = "load_save";
+
     private GameView gameView;
     private ImageButton pauseButton;
     private JoystickView joystick;
@@ -30,6 +37,11 @@ public class GameActivity extends AppCompatActivity {
     private DialogueView dialogueView;
 
     private GameAudio audio;
+
+    private Dialog pauseDialog;
+    private Dialog optionsDialog;
+    private boolean pauseOnReturn = false;
+    private OnBackInvokedCallback backCallback;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -51,25 +63,53 @@ public class GameActivity extends AppCompatActivity {
 
         pauseButton.setOnClickListener(v -> {
             playClickSound();
-            boolean paused = gameView.togglePause();
+            pauseGame();
+        });
 
-            if (paused){
-                joystick.reset();
-                showPauseDialog();
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                pauseGame();
             }
         });
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            backCallback = this::pauseGame;
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                    OnBackInvokedDispatcher.PRIORITY_OVERLAY, backCallback);
+        }
 
         joystick.setOnMoveListener((x, y) -> {
             Input.setDirX(x);
             Input.setDirY(y);
         });
 
-        gameView.init(this);
+        boolean recreated = savedInstanceState != null;
+        gameView.init(this, recreated || getIntent().getBooleanExtra(EXTRA_LOAD_SAVE, false));
+        pauseOnReturn = recreated;
 
     }
 
+    private void pauseGame() {
+        if (gameView.isUserPaused()) {
+            return;
+        }
+        gameView.togglePause();
+        joystick.reset();
+        showPauseDialog();
+    }
+
+    private void goToMainMenu() {
+        Intent intent = new Intent(this, MainMenuActivity.class);
+        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        startActivity(intent);
+        finish();
+    }
+
     private void showPauseDialog() {
-        Dialog pauseDialog = new Dialog(this);
+        if (pauseDialog != null && pauseDialog.isShowing()) {
+            return;
+        }
+        pauseDialog = new Dialog(this);
         pauseDialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         pauseDialog.setContentView(R.layout.dialog_pause);
         pauseDialog.setCancelable(false);
@@ -107,7 +147,7 @@ public class GameActivity extends AppCompatActivity {
             btnMainMenu.setOnClickListener(v -> {
                 playClickSound();
                 pauseDialog.dismiss();
-                finish();
+                goToMainMenu();
             });
         }
 
@@ -116,6 +156,7 @@ public class GameActivity extends AppCompatActivity {
 
     private void showOptionsDialog() {
         Dialog dialog = new Dialog(this);
+        optionsDialog = dialog;
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         dialog.setContentView(R.layout.dialog_options);
 
@@ -202,13 +243,19 @@ public class GameActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (pauseOnReturn) {
+            pauseOnReturn = false;
+            pauseGame();
+        }
         gameView.onAppResume();
         audio.playMusic(GameAudio.GAME_MUSIC);
     }
 
     @Override
     protected void onPause() {
+        pauseOnReturn = !isFinishing() && !gameView.isUserPaused();
         gameView.onAppPause();
+        SaveManager.save(this);
         joystick.reset();
         audio.pauseMusic();
         super.onPause();
@@ -216,6 +263,11 @@ public class GameActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
+        if (backCallback != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(backCallback);
+        }
+        if (pauseDialog != null) pauseDialog.dismiss();
+        if (optionsDialog != null) optionsDialog.dismiss();
         DialogueManager.detach(dialogueView);
         UI.detach(findViewById(R.id.gameUI));
         super.onDestroy();
