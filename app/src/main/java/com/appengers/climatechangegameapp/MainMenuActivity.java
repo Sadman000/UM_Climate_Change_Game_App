@@ -23,6 +23,7 @@ import com.appengers.climatechangegameapp.audio.GameAudio;
 public class MainMenuActivity extends AppCompatActivity {
 
     private GameAudio audio;
+    private boolean launchingGame = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -89,6 +90,7 @@ public class MainMenuActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        launchingGame = false;
         audio.playMusic(GameAudio.MENU_MUSIC);
     }
 
@@ -112,6 +114,10 @@ public class MainMenuActivity extends AppCompatActivity {
     }
 
     private void startGame(boolean loadSave) {
+        if (launchingGame) {
+            return;
+        }
+        launchingGame = true;
         Intent intent = new Intent(this, GameActivity.class);
         intent.putExtra(GameActivity.EXTRA_LOAD_SAVE, loadSave);
         startActivity(intent);
