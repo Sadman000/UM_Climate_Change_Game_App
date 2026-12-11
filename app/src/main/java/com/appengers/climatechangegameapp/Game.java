@@ -6,6 +6,7 @@ import android.graphics.Color;
 import android.graphics.Paint;
 
 import com.appengers.climatechangegameapp.dialoguehandling.DialogueLoader;
+import com.appengers.climatechangegameapp.weather.WeatherSystem;
 
 /**
  * The Game class handles the initialization of game components, updating {@link Scene}s in the game and
@@ -17,6 +18,7 @@ public class Game {
 
     //Camera camera = new Camera(210*3,90*3);
     Camera camera = new Camera(PersistentData.viewportWidth/4, PersistentData.viewportHeight/4);
+    private final WeatherSystem weatherSystem = new WeatherSystem();
 
     public Game(){
 
@@ -37,6 +39,9 @@ public class Game {
         Scene currentScene = SceneManager.getCurrentScene();
         camera.follow(PersistentData.playerX, PersistentData.playerY, currentScene.getSceneWidth(),
                 currentScene.getSceneHeight());
+
+        weatherSystem.setWeather(currentScene.getWeather());
+        weatherSystem.update(deltaTime, camera.getViewportWidth(), camera.getViewportHeight());
     }
 
     public void draw(Canvas canvas, Paint paint){
@@ -60,8 +65,12 @@ public class Game {
 
         canvas.clipRect(0, 0, viewportWidth, viewportHeight);
 
+        canvas.save();
         canvas.translate(-camera.getX(), -camera.getY());
         SceneManager.getCurrentScene().draw(canvas, paint);
+        canvas.restore();
+
+        weatherSystem.draw(canvas);
 
         canvas.restore();
 

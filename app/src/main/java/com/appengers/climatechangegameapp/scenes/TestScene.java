@@ -8,12 +8,14 @@ import com.appengers.climatechangegameapp.dialoguehandling.DialogueEvent;
 import com.appengers.climatechangegameapp.gameplay.Collider;
 import com.appengers.climatechangegameapp.gameplay.Empty;
 import com.appengers.climatechangegameapp.gameplay.GameObject;
+import com.appengers.climatechangegameapp.weather.WeatherType;
 
 public class TestScene extends Scene {
 
     public TestScene()
     {
         super(1920, 1080);
+        weather = WeatherType.RAIN;
         addGameObject("Player", new Player(10, 200));
         addGameObject(new Empty() {
             @Override
