@@ -46,7 +46,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback{
     }
 
     // init method runs just once
-    public void init(Context context)
+    public void init(Context context, boolean loadSave)
     {
         if (game != null){
             return;
@@ -55,7 +55,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback{
         // to focus on a more pixel art aesthetic)
         paint.setFilterBitmap(true);
         game = new Game();
-        game.init(context);
+        game.init(context, loadSave);
     }
 
     // main game loop

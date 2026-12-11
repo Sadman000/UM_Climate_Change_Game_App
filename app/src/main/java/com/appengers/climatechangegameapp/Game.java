@@ -6,6 +6,7 @@ import android.graphics.Color;
 import android.graphics.Paint;
 
 import com.appengers.climatechangegameapp.dialoguehandling.DialogueLoader;
+import com.appengers.climatechangegameapp.gameplay.GameObject;
 
 /**
  * The Game class handles the initialization of game components, updating {@link Scene}s in the game and
@@ -22,13 +23,22 @@ public class Game {
 
     }
 
-    public void init(Context context)
+    public void init(Context context, boolean loadSave)
     {
         SpriteManager.init(context);
         DialogueLoader.init(context);
         SceneManager.init();
-        SceneManager.setInitialScene("TestScene");
 
+        SaveManager.SaveData save = loadSave ? SaveManager.load(context) : null;
+        if (save != null && SceneManager.hasScene(save.scene)) {
+            SceneManager.setInitialScene(save.scene);
+            GameObject player = SceneManager.getCurrentScene().findGameObjectById("Player");
+            if (player != null) {
+                player.setPos(save.playerX, save.playerY);
+            }
+        } else {
+            SceneManager.setInitialScene("TestScene");
+        }
     }
 
 

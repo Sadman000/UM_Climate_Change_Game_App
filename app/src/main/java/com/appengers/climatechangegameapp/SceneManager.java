@@ -32,6 +32,7 @@ public class SceneManager {
     // all scenes must have a unique name to be referenced by
     public static HashMap<String,Scene> scenes = new HashMap<>();
     public static Scene currentScene;
+    private static String currentSceneName;
     private static State state = State.IDLE;
     private static String nextSceneName;
     private static float elapsed = 0;
@@ -44,11 +45,20 @@ public class SceneManager {
     }
     public static void setInitialScene(String name){
         currentScene = scenes.get(name);
+        currentSceneName = name;
         currentScene.init();
     }
 
     public static Scene getCurrentScene(){
         return currentScene;
+    }
+
+    public static String getCurrentSceneName(){
+        return currentSceneName;
+    }
+
+    public static boolean hasScene(String name){
+        return name != null && scenes.containsKey(name);
     }
 
     public static void switchScenes(String name, int fadeTime)
@@ -94,6 +104,7 @@ public class SceneManager {
                 // clear all current colliders in collision manager
                 CollisionManager.clearColliders();
                 currentScene = scenes.get(nextSceneName);
+                currentSceneName = nextSceneName;
                 currentScene.init();
                 elapsed = 0;
                 state = State.FADE_IN;

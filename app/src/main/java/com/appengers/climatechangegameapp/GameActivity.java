@@ -23,6 +23,8 @@ import com.appengers.climatechangegameapp.dialoguehandling.DialogueView;
 
 public class GameActivity extends AppCompatActivity {
 
+    public static final String EXTRA_LOAD_SAVE = "load_save";
+
     private GameView gameView;
     private ImageButton pauseButton;
     private JoystickView joystick;
@@ -63,7 +65,7 @@ public class GameActivity extends AppCompatActivity {
             Input.setDirY(y);
         });
 
-        gameView.init(this);
+        gameView.init(this, getIntent().getBooleanExtra(EXTRA_LOAD_SAVE, false));
 
     }
 
@@ -208,6 +210,7 @@ public class GameActivity extends AppCompatActivity {
     @Override
     protected void onPause() {
         gameView.onAppPause();
+        SaveManager.save(this);
         joystick.reset();
         audio.pauseMusic();
         super.onPause();
