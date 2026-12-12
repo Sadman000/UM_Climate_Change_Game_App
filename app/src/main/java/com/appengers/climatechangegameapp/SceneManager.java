@@ -103,6 +103,7 @@ public class SceneManager {
             case LOAD:
                 // clear all current colliders in collision manager
                 CollisionManager.clearColliders();
+                AnimationManager.clearAnimations();
                 currentScene = scenes.get(nextSceneName);
                 currentSceneName = nextSceneName;
                 currentScene.init();
