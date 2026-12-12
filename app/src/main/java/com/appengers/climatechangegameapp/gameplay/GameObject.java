@@ -5,8 +5,12 @@ import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.RectF;
 
+import com.appengers.climatechangegameapp.AnimationHandler;
+import com.appengers.climatechangegameapp.AnimationManager;
 import com.appengers.climatechangegameapp.CollisionManager;
 import com.appengers.climatechangegameapp.Scene;
+import com.appengers.climatechangegameapp.Sprite;
+import com.appengers.climatechangegameapp.SpriteHandler;
 
 /**
  * The GameObject class is the base class for all objects that appear in a {@link Scene}. It must be
@@ -19,7 +23,8 @@ public abstract class GameObject {
     protected float y;
     protected float width;
     protected float height;
-    protected Bitmap sprite;
+    protected SpriteHandler spriteHandler = new SpriteHandler();
+    protected AnimationHandler animationHandler;
 
     protected Collider collider;
     protected boolean isVisible = true;
@@ -36,9 +41,17 @@ public abstract class GameObject {
 
     public void draw(Canvas canvas, Paint paint)
     {
+        Bitmap bitmap;
         if (isVisible) {
+            // if an animation is playing, draw the sprite from the animation. Otherwise,
+            // draw the current sprite
+            if (animationHandler != null && animationHandler.isPlaying()){
+                bitmap = animationHandler.getCurrentAnimationFrame().getBitmap();
+            } else {
+                bitmap = spriteHandler.getCurrentSprite().getBitmap();
+            }
             RectF destination = new RectF(x, y, x + width, y + height);
-            canvas.drawBitmap(sprite, null, destination, paint);
+            canvas.drawBitmap(bitmap, null, destination, paint);
 
         }
 
@@ -74,8 +87,12 @@ public abstract class GameObject {
         return collider;
     }
 
-    public Bitmap getSprite() {
-        return sprite;
+    public Sprite getSprite() {
+        if (animationHandler != null && animationHandler.isPlaying()){
+            return animationHandler.getCurrentAnimationFrame();
+        } else{
+            return spriteHandler.getCurrentSprite();
+        }
     }
 
     public boolean isVisible() {
@@ -119,5 +136,22 @@ public abstract class GameObject {
     public void removeCollider(){
         CollisionManager.removeCollider(collider);
         collider = null;
+    }
+
+    public boolean setAnimationHandler() {
+        if (animationHandler == null){
+            this.animationHandler = new AnimationHandler();
+        }
+        return AnimationManager.addAnimationHandler(animationHandler);
+    }
+
+    public boolean removeAnimationHandler(){
+        if (animationHandler == null){
+            return false;
+        } else {
+            AnimationManager.removeAnimationHandler(animationHandler);
+            animationHandler = null;
+            return true;
+        }
     }
 }
