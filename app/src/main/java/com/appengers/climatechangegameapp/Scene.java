@@ -8,6 +8,7 @@ import android.graphics.RectF;
 import com.appengers.climatechangegameapp.dialoguehandling.DialogueManager;
 import com.appengers.climatechangegameapp.dialoguehandling.DialogueView;
 import com.appengers.climatechangegameapp.gameplay.GameObject;
+import com.appengers.climatechangegameapp.weather.WeatherType;
 
 import java.util.HashMap;
 
@@ -27,6 +28,8 @@ public abstract class Scene {
     protected HashMap<String,GameObject> gameObjects = new HashMap<>();
 
     protected Bitmap backdrop;
+
+    protected volatile WeatherType weather = WeatherType.CLEAR;
 
     // We should also be able to get width and height directly from backdrop sprite
 
@@ -91,6 +94,14 @@ public abstract class Scene {
             gameObjects.put(name+"."+duplicates, gameObject);
         }
 
+    }
+
+    public WeatherType getWeather() {
+        return weather;
+    }
+
+    public void setWeather(WeatherType weather) {
+        this.weather = weather;
     }
 
     public int getSceneWidth() {
