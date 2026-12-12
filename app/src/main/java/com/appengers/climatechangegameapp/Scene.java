@@ -50,6 +50,8 @@ public abstract class Scene {
             gameObject.update(deltaTime);
         }
         CollisionManager.checkCollisions();
+        AnimationManager.update(deltaTime);
+
     }
 
     public void draw(Canvas canvas, Paint paint){
