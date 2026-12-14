@@ -22,6 +22,7 @@ import com.appengers.climatechangegameapp.services.auth.GoogleSignInHandler;
 import com.appengers.climatechangegameapp.services.network.NetworkMonitor;
 import com.appengers.climatechangegameapp.services.notifications.PreparednessReminderScheduler;
 import com.appengers.climatechangegameapp.ui.fragments.ServiceDisruptedFragment;
+import com.appengers.climatechangegameapp.ui.onboarding.OnboardingActivity;
 import com.appengers.climatechangegameapp.utils.ErrorTranslator;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.firebase.auth.FirebaseUser;
@@ -49,6 +50,13 @@ public class MainActivity extends AppCompatActivity implements HealthListener {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        if (!OnboardingActivity.isDone(this)) {
+            startActivity(new Intent(this, OnboardingActivity.class));
+            finish();
+            return;
+        }
+
         setContentView(R.layout.activity_main);
 
         // this is for the navigations!!
