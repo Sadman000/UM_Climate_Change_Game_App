@@ -148,7 +148,7 @@ public class HomeFragment extends Fragment {
         SwipeRefreshLayout swipeRefresh = view.findViewById(R.id.swipe_refresh);
         if (swipeRefresh != null) {
             swipeRefresh.setColorSchemeColors(Color.parseColor("#0284C7"));
-            swipeRefresh.setOnRefreshListener(() -> weatherVm.forceRefresh());
+            swipeRefresh.setOnRefreshListener(() -> weatherVm.forceRefresh(requireContext()));
 
             weatherVm.isLoading().observe(getViewLifecycleOwner(), loading -> {
                 swipeRefresh.setRefreshing(loading != null && loading);
