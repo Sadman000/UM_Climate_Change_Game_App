@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UI system (WIP) | UM Game Engine Docs</title>
+<link rel="stylesheet" href="assets/style.css">
+<script defer src="assets/search-index.js"></script>
+<script defer src="assets/docs.js"></script>
+</head>
+<body data-page="ui">
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar"><div class="top-inner"><a href="index.html" class="brand"><span class="brand-mark" aria-hidden="true">UM</span><span>Climate Game <strong>Engine Docs</strong></span></a><nav class="header-tabs" aria-label="Sections"><a class="active" href="index.html">Guide</a><a class="" href="tutorials.html">Tutorials</a></nav><div class="top-actions"><button class="search-open" type="button">Search docs <kbd>Ctrl K</kbd></button><button class="menu-toggle" type="button" aria-expanded="false" aria-controls="sidebar">Menu</button></div></div></header>
+<div class="shell">
+<aside class="sidebar" id="sidebar" aria-label="Documentation navigation"><nav><div class="nav-label">Core guide</div><a class="nav-link" href="index.html"><span>Overview</span></a><a class="nav-link" href="gameobjects.html"><span>GameObjects</span></a><a class="nav-link" href="sprites.html"><span>Sprites</span></a><a class="nav-link" href="animations.html"><span>Animations</span></a><a class="nav-link" href="placement.html"><span>Placing objects</span></a><a class="nav-link" href="sceneobject.html"><span>SceneObject</span></a><a class="nav-link" href="colliders.html"><span>Colliders</span></a><a class="nav-link" href="scenes.html"><span>Scenes & lifecycle</span></a><a class="nav-link" href="transitions.html"><span>Switching scenes</span></a><div class="nav-label">Engine & gameplay</div><a class="nav-link" href="dialogue.html"><span>Dialogue system</span></a><a class="nav-link" href="interaction.html"><span>Interactable objects</span></a><a class="nav-link" href="camera.html"><span>Camera system</span></a><a class="nav-link" href="assets.html"><span>Asset management</span></a><a class="nav-link" href="input.html"><span>Joystick input</span></a><a class="nav-link active" href="ui.html" aria-current="page"><span>UI system</span><span class="wip-tag">WIP</span></a><a class="nav-link" href="weather.html"><span>Weather system</span><span class="wip-tag">WIP</span></a><a class="nav-link" href="audio.html"><span>Audio system</span><span class="wip-tag">WIP</span></a><a class="nav-link" href="save.html"><span>Save system</span><span class="wip-tag">WIP</span></a></nav><div class="source-note">Java · Android SurfaceView<br>Source snapshot: 21 Dec 2026</div></aside>
+<main id="content">
+<div class="breadcrumb"><a href="index.html">Documentation</a><span>/</span>UI system (WIP)</div>
+<h1>UI system (WIP)</h1>
+<p class="lead">Control the Android game overlay from the engine.</p>
+<aside class="callout warn"><strong>Work in progress</strong><div>The current UI class handles opacity and location banners. Visibility, enabled states and button interactions are not exposed as generic methods yet.</div></aside>
+<h2 id="android-ui-vs-the-game-canvas">Android UI vs the game canvas</h2>
+<p>GameActivity inflates the game layout. The GameView draws world sprites onto a SurfaceView, while views such as JoystickView, pause and interact buttons live in an Android overlay. DialogueView is separate. GameActivity calls UI.attach(findViewById(R.id.gameUI)) and detaches that same root on destroy.</p>
+<p>UI’s static methods capture the currently attached root and post changes to its UI thread. They verify the root still matches before acting. This lets GameObject and Scene code request UI changes without holding an Activity reference.</p>
+<figure class="code"><figcaption><span>Lifecycle (already in GameActivity)</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">// onCreate(), after setContentView():
+UI.attach(findViewById(R.id.gameUI));
+
+// onDestroy():
+UI.detach(findViewById(R.id.gameUI));</code></pre></figure>
+<h2 id="opacity">Opacity</h2>
+<figure class="code"><figcaption><span>Change individual components</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">UI.setOpacity(UI.JOYSTICK, 0.4f);
+UI.setOpacity(UI.PAUSE_BUTTON, 1f);
+UI.setOpacity(UI.INTERACT_BUTTON, 0f);</code></pre></figure>
+<figure class="code"><figcaption><span>Fade and restore the entire overlay</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">UI.setUIOpacity(0.5f);
+UI.resetUIOpacity();</code></pre></figure>
+<p>Opacity ranges from 0 (transparent) to 1 (opaque). UI.setUIOpacity sets the gameUI root alpha; children also keep their individual alpha. resetUIOpacity recursively resets root and child alpha to 1. The root overlay is separate from DialogueView.</p>
+<aside class="callout warn"><strong>Hidden does not mean disabled</strong><div>setAlpha(0f) does not change Android visibility, enabled state or click handling. Use Android View methods on the UI thread if you need an actual hidden or disabled view. The supplied UI class has no setVisibility() or setEnabled() helper.</div></aside>
+<h2 id="scene-banner">Scene banner</h2>
+<figure class="code"><figcaption><span>Show a location banner</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">UI.showSceneBanner(&quot;College Dorm&quot;, 2000, 300);</code></pre></figure>
+<p>The second value is the time fully visible, in milliseconds. The third is the duration of each slide animation in milliseconds. In this example the animation takes about 2.6 seconds in total. SceneManager calls it after the fade-in phase of a transition; the initial-scene banner call is commented out.</p>
+<div class="banner-demo"><span>College Dorm</span><small>Slide down → hold → slide up</small></div>
+<h2 id="api-reference">API reference</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col">Member / signature</th><th scope="col">What it does</th></tr></thead><tbody><tr><td><code>UI.attach(View view)</code></td><td>Store the overlay root; GameActivity passes gameUI.</td></tr><tr><td><code>UI.detach(View view)</code></td><td>Clear root if it is the attached view and cancel banner animation if found.</td></tr><tr><td><code>UI.JOYSTICK; UI.PAUSE_BUTTON; UI.INTERACT_BUTTON</code></td><td>Integer resource IDs for the current overlay components.</td></tr><tr><td><code>UI.setOpacity(int id, float opacity)</code></td><td>Post a setAlpha operation on a view in the attached root.</td></tr><tr><td><code>UI.setUIOpacity(float opacity)</code></td><td>Change root opacity.</td></tr><tr><td><code>UI.resetUIOpacity()</code></td><td>Recursively restore opacity of root and child views.</td></tr><tr><td><code>UI.showSceneBanner(String name, int displayDuration, int animationDuration)</code></td><td>Set text, slide in, wait, slide out and hide.</td></tr></tbody></table></div>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<p>If a banner does not appear, verify the actual gameUI is attached, the layout contains sceneEnterBanner and sceneEnterBannerText, and the root alpha is not zero. showSceneBanner() does not null-check either banner lookup, so missing IDs can crash. Use durations of at least zero. Do not call these methods every frame unless you intentionally want continuous UI updates.</p>
+<div class="pager"><a href="input.html"><small>Previous</small>Joystick input</a><a href="weather.html"><small>Next</small>Weather system (WIP) →</a></div>
+<footer>UM Climate Change Game · Developer guide</footer>
+</main>
+<aside class="toc" aria-label="On this page"><strong>On this page</strong><a href="#android-ui-vs-the-game-canvas">Android UI vs the game canvas</a><a href="#opacity">Opacity</a><a href="#scene-banner">Scene banner</a><a href="#api-reference">API reference</a><a href="#troubleshooting">Troubleshooting</a><a class="back-top" href="#content">Back to top ↑</a></aside>
+</div>
+<dialog id="search-dialog"><div class="search-head"><label for="search-input">Search documentation</label><button type="button" class="search-close">Close</button></div><input id="search-input" type="search" placeholder="e.g. collider, init, camera" autocomplete="off"><div id="search-results" aria-live="polite"></div></dialog>
+</body>
+</html>

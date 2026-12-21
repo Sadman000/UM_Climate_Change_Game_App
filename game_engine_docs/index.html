@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Engine documentation | UM Game Engine Docs</title>
+<link rel="stylesheet" href="assets/style.css">
+<script defer src="assets/search-index.js"></script>
+<script defer src="assets/docs.js"></script>
+</head>
+<body data-page="index">
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar"><div class="top-inner"><a href="index.html" class="brand"><span class="brand-mark" aria-hidden="true">UM</span><span>Climate Game <strong>Engine Docs</strong></span></a><nav class="header-tabs" aria-label="Sections"><a class="active" href="index.html">Guide</a><a class="" href="tutorials.html">Tutorials</a></nav><div class="top-actions"><button class="search-open" type="button">Search docs <kbd>Ctrl K</kbd></button><button class="menu-toggle" type="button" aria-expanded="false" aria-controls="sidebar">Menu</button></div></div></header>
+<div class="shell">
+<aside class="sidebar" id="sidebar" aria-label="Documentation navigation"><nav><div class="nav-label">Core guide</div><a class="nav-link active" href="index.html" aria-current="page"><span>Overview</span></a><a class="nav-link" href="gameobjects.html"><span>GameObjects</span></a><a class="nav-link" href="sprites.html"><span>Sprites</span></a><a class="nav-link" href="animations.html"><span>Animations</span></a><a class="nav-link" href="placement.html"><span>Placing objects</span></a><a class="nav-link" href="sceneobject.html"><span>SceneObject</span></a><a class="nav-link" href="colliders.html"><span>Colliders</span></a><a class="nav-link" href="scenes.html"><span>Scenes & lifecycle</span></a><a class="nav-link" href="transitions.html"><span>Switching scenes</span></a><div class="nav-label">Engine & gameplay</div><a class="nav-link" href="dialogue.html"><span>Dialogue system</span></a><a class="nav-link" href="interaction.html"><span>Interactable objects</span></a><a class="nav-link" href="camera.html"><span>Camera system</span></a><a class="nav-link" href="assets.html"><span>Asset management</span></a><a class="nav-link" href="input.html"><span>Joystick input</span></a><a class="nav-link" href="ui.html"><span>UI system</span><span class="wip-tag">WIP</span></a><a class="nav-link" href="weather.html"><span>Weather system</span><span class="wip-tag">WIP</span></a><a class="nav-link" href="audio.html"><span>Audio system</span><span class="wip-tag">WIP</span></a><a class="nav-link" href="save.html"><span>Save system</span><span class="wip-tag">WIP</span></a></nav><div class="source-note">Java · Android SurfaceView<br>Source snapshot: 21 Dec 2026</div></aside>
+<main id="content">
+<div class="breadcrumb"><a href="index.html">Documentation</a><span>/</span>Engine documentation</div>
+<h1>Engine documentation</h1>
+<p class="lead">A practical guide to building levels and gameplay with the UM climate change game engine.</p>
+<div class="intro-grid"><div><h2>Start here</h2><p>This guide follows the Java engine in your uploaded project. It explains how to create objects, place them into rooms, animate them, build collision footprints and move between locations.</p><a class="primary" href="gameobjects.html">Create your first GameObject →</a></div><div class="mini-diagram"><span>GameView</span><i>↓</i><span>Game · SceneManager</span><i>↓</i><span class="accent">Active Scene + Camera</span><i>↓</i><span>GameObjects · Colliders · Animations</span></div></div>
+<h2 id="how-the-engine-fits-together">How the engine fits together</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col">Class</th><th scope="col">Role</th></tr></thead><tbody><tr><td><code>GameView</code></td><td>Runs the game loop on a worker thread and draws the frame onto Android's SurfaceView.</td></tr><tr><td><code>Game</code></td><td>Initializes assets, dialogue and scenes; updates the camera and weather; scales the viewport onto the canvas.</td></tr><tr><td><code>SceneManager</code></td><td>Owns the scene registry and the active scene. Handles fade transitions.</td></tr><tr><td><code>Scene</code></td><td>Keeps world dimensions, background, camera and GameObjects. Updates and draws the active location.</td></tr><tr><td><code>GameObject</code></td><td>Base class for world objects, player, furniture, triggers and other behaviours.</td></tr><tr><td><code>SpriteHandler / AnimationHandler</code></td><td>Choose the image or animation frame to render.</td></tr><tr><td><code>ColliderGroup / CollisionManager</code></td><td>Provide box-shaped physical collision and trigger events.</td></tr></tbody></table></div>
+<h2 id="the-game-loop">The game loop</h2>
+<div class="pipeline"><span>Read deltaTime</span><b>→</b><span>Update scene objects</span><b>→</b><span>Check collisions</span><b>→</b><span>Update animations</span><b>→</b><span>Update camera & weather</span><b>→</b><span>Draw frame</span></div>
+<p>The game targets roughly 60 updates per second. <code>deltaTime</code> measures seconds between updates and is capped at 0.05 seconds in <code>GameView</code>. During a dialogue the active scene returns early from its normal update; during a scene fade the manager pauses normal scene updates. Camera and weather still update from <code>Game</code>.</p>
+<h2 id="choose-a-topic">Choose a topic</h2>
+<div class="topic-grid"><a class="topic" href="gameobjects.html"><strong>GameObjects</strong><span>Fields, lifecycle, creating behaviours and rendering.</span><span class="arrow">Read guide →</span></a><a class="topic" href="sprites.html"><strong>Sprites</strong><span>Asset paths, local sprite IDs, fitting and cropping.</span><span class="arrow">Read guide →</span></a><a class="topic" href="animations.html"><strong>Animations</strong><span>Clips, frame timing, loops and playback speed.</span><span class="arrow">Read guide →</span></a><a class="topic" href="placement.html"><strong>Placing objects</strong><span>All addGameObject overloads, ID lookup and layers.</span><span class="arrow">Read guide →</span></a><a class="topic" href="sceneobject.html"><strong>SceneObject</strong><span>Reusable directional props with optional colliders.</span><span class="arrow">Read guide →</span></a><a class="topic" href="colliders.html"><strong>Colliders</strong><span>Compound boxes, offsets, triggers and debug outlines.</span><span class="arrow">Read guide →</span></a><a class="topic" href="scenes.html"><strong>Scenes & lifecycle</strong><span>Create, register, load and configure a camera.</span><span class="arrow">Read guide →</span></a><a class="topic" href="transitions.html"><strong>Scene transitions</strong><span>Switch safely, place portals and handle re-entry.</span><span class="arrow">Read guide →</span></a></div>
+<h2 id="gameplay-systems">Gameplay and engine systems</h2>
+<div class="topic-grid"><a class="topic" href="dialogue.html"><strong>Dialogue system</strong><span>Events, JSON, choices, portraits and callbacks.</span></a><a class="topic" href="interaction.html"><strong>Interactable objects</strong><span>Interface, existing collision dispatch and optional button wiring.</span></a><a class="topic" href="camera.html"><strong>Camera system</strong><span>World coordinates, viewport, scrolling and zoom.</span></a><a class="topic" href="assets.html"><strong>Asset management</strong><span>Asset paths, resource IDs and caching.</span></a><a class="topic" href="input.html"><strong>Joystick input</strong><span>Reading directions, dead zones and movement.</span></a><a class="topic" href="ui.html"><strong>UI system · WIP</strong><span>Opacity and scene banners.</span></a><a class="topic" href="weather.html"><strong>Weather system · WIP</strong><span>Rain, storms and changing a scene’s weather.</span></a><a class="topic" href="audio.html"><strong>Audio system · WIP</strong><span>Verified music and sound call sites.</span></a><a class="topic" href="save.html"><strong>Save system · WIP</strong><span>Current save data, loading and limits.</span></a></div>
+<h2 id="tutorials">Tutorials</h2><div class="topic-grid"><a class="topic" href="tutorial-scene.html"><strong>Making a simple scene</strong><span>Build a room from the real dorm assets.</span></a><a class="topic" href="tutorial-dialogue.html"><strong>Creating and calling a dialogue</strong><span>Write a JSON file and run it from a GameObject.</span></a></div>
+<h2 id="project-layout">Project layout</h2>
+<figure class="code"><figcaption><span>Relevant Java packages</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="text">com.appengers.climatechangegameapp/
+  Game.java
+  GameView.java
+  Scene.java
+  Camera.java
+  SceneManager.java
+  SceneRegistry.java
+  Sprite.java
+  SpriteManager.java
+  SpriteHandler.java
+  AnimationClip.java
+  AnimationHandler.java
+  AnimationManager.java
+  CollisionManager.java
+  Direction.java
+  Player.java
+  gameplay/
+    GameObject.java
+    Empty.java
+    Collider.java
+    ColliderGroup.java
+    Collidable.java
+    Interactable.java
+    objects/
+      SceneObject.java
+      Chair.java
+      Bed.java
+      portal.java
+  scenes/
+    CollegeRoomScene.java
+    TestScene.java
+    TestScene2.java</code></pre></figure>
+<aside class="callout tip"><strong>About the examples</strong><div>The guide is based on the supplied <code>climatechangegameapp.zip</code> Java source. New sample classes are clearly marked as examples. Asset paths from the source are used where possible; when an example introduces new image files, add those files to your Android module first. This edition also uses your supplied <code>assets.zip</code>, including the dialogue JSON, actual background and portrait files. The supplied Java archive does not contain the complete Android build, so examples have not been run in the Android app.</div></aside>
+<div class="pager"><span></span><a href="gameobjects.html"><small>Next</small>GameObjects →</a></div>
+<footer>UM Climate Change Game · Developer guide</footer>
+</main>
+<aside class="toc" aria-label="On this page"><strong>On this page</strong><a href="#how-the-engine-fits-together">How the engine fits together</a><a href="#the-game-loop">The game loop</a><a href="#choose-a-topic">Choose a topic</a><a href="#gameplay-systems">Gameplay and engine systems</a><a href="#tutorials">Tutorials</a><a href="#project-layout">Project layout</a><a class="back-top" href="#content">Back to top ↑</a></aside>
+</div>
+<dialog id="search-dialog"><div class="search-head"><label for="search-input">Search documentation</label><button type="button" class="search-close">Close</button></div><input id="search-input" type="search" placeholder="e.g. collider, init, camera" autocomplete="off"><div id="search-results" aria-live="polite"></div></dialog>
+</body>
+</html>
