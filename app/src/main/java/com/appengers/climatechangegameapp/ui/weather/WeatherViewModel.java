@@ -21,6 +21,8 @@ import com.appengers.climatechangegameapp.services.location.LocationService;
  */
 public class WeatherViewModel extends ViewModel {
 
+    private static final String UNRESOLVED_GPS_LABEL = "Current Location (can't determine)";
+
     // states!
     private final MutableLiveData<WeatherOverviewModel> overview = new MutableLiveData<>();
     private final MutableLiveData<Boolean> loading = new MutableLiveData<>(false);
@@ -43,6 +45,14 @@ public class WeatherViewModel extends ViewModel {
     public LiveData<String> getDisplayLocation() { return displayLocation; }
     public boolean hasData() { return overview.getValue() != null; }
 
+    @Nullable
+    public CoordinateModel getSelectedCoordinates() {
+        if (selectedLat != 0.0 || selectedLng != 0.0) {
+            return new CoordinateModel(selectedLat, selectedLng);
+        }
+        return null;
+    }
+
     // livedata helper
 
     private <T> void updateLiveData(MutableLiveData<T> liveData, T value) {
@@ -63,7 +73,8 @@ public class WeatherViewModel extends ViewModel {
      * @param isFromGps
      */
     public void setSelectedLocation(@NonNull String state, @Nullable String district, double lat, double lng, boolean isFromGps) {
-        this.selectedState = state;
+        boolean isUnresolvedPlaceholder = UNRESOLVED_GPS_LABEL.equals(state);
+        this.selectedState = (isFromGps && isUnresolvedPlaceholder) ? null : state;
         this.selectedDistrict = district;
         this.selectedLat = lat;
         this.selectedLng = lng;
@@ -72,15 +83,15 @@ public class WeatherViewModel extends ViewModel {
         this.hasLocationProvided = true;
 
         // update the text
-        if (district != null && !district.isEmpty()) {
-            updateLiveData(displayLocation, district + ", " + state);
+        if (district != null && !district.isEmpty() && this.selectedState != null) {
+            updateLiveData(displayLocation, district + ", " + this.selectedState);
         } else {
             updateLiveData(displayLocation, state);
         }
 
         if (isFromGps) {
             loadByCoordinates(lat, lng);
-        } else if (state != null && !state.isEmpty()) {
+        } else if (state != null && !state.isEmpty() && !isUnresolvedPlaceholder) {
             loadByLocation(state, district);
         } else {
             loadByCoordinates(lat, lng);
@@ -130,17 +141,35 @@ public class WeatherViewModel extends ViewModel {
      * To force refresh, still with the same simple rule of: if user has location permission then hit the api, otherwise don't bother
      */
     public void forceRefresh() {
+        forceRefresh(null);
+    }
+
+    /**
+     * To force refresh, still with the same simple rule of: if user has location permission then hit the api, otherwise don't bother
+     */
+    public void forceRefresh(@Nullable Context context) {
         if (!hasLocationProvided && !manualLocation) {
-            updateLiveData(loading, false);
-            updateLiveData(displayLocation, "Location Access Needed");
+            if (context != null) {
+                loadFromGps(context);
+            } else {
+                updateLiveData(loading, false);
+                updateLiveData(displayLocation, "Location Access Needed");
+            }
             return;
         }
 
         if (isGpsLocation) {
-            loadByCoordinates(selectedLat, selectedLng);
-        } else if (selectedState != null && selectedDistrict != null && !selectedDistrict.isEmpty()) {
+            if (selectedLat == 0.0 && selectedLng == 0.0 && context != null) {
+                hasLocationProvided = false;
+                manualLocation = false;
+                loadFromGps(context);
+            } else {
+                loadByCoordinates(selectedLat, selectedLng);
+            }
+        } else if (selectedState != null && !UNRESOLVED_GPS_LABEL.equals(selectedState)
+                && selectedDistrict != null && !selectedDistrict.isEmpty()) {
             loadByLocation(selectedState, selectedDistrict);
-        } else if (selectedState != null) {
+        } else if (selectedState != null && !UNRESOLVED_GPS_LABEL.equals(selectedState)) {
             loadByLocation(selectedState, null);
         } else {
             loadByCoordinates(selectedLat, selectedLng);
@@ -170,6 +199,10 @@ public class WeatherViewModel extends ViewModel {
             if (result != null && result.getLocation() != null && result.getLocation().isFound()) {
                 String dist = result.getLocation().getDistrictName();
                 String st = result.getLocation().getStateName();
+                if (st != null && !st.isEmpty()) {
+                    selectedState = st;
+                    selectedDistrict = dist;
+                }
                 if (dist != null && !dist.isEmpty()) {
                     updateLiveData(displayLocation, dist + ", " + st);
                 } else if (st != null) {
