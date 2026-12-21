@@ -1,14 +1,14 @@
 package com.appengers.climatechangegameapp.gameplay;
 
 import com.appengers.climatechangegameapp.CollisionManager;
-import com.appengers.climatechangegameapp.Game;
 
 /**
  * The collider class will handle all collisions in the game. The Collider class will only handle box
  * collisions for now
  */
 public class Collider {
-    private GameObject parent; // the parent gameobject that owns the collider
+    private GameObject parentGameObject; // gameobject the collider belongs too
+    private ColliderGroup parent; // the ColliderGroup the collider belongs too
     // starting X position of the collider relative to the parent's X position
     private float offsetX;
     // starting Y position of the collider relative to the parent's Y position
@@ -37,7 +37,8 @@ public class Collider {
 
     public Collider(GameObject parent, float width, float height, float offsetX,
                     float offsetY, boolean isStatic, boolean isTrigger){
-        this.parent = parent;
+        this.parentGameObject = parent;
+        this.parent = parent.getColliderGroup();
         this.width = width;
         this.height = height;
         this.offsetX = offsetX;
@@ -57,11 +58,11 @@ public class Collider {
      */
     public boolean isCollidingWith(Collider c)
     {
-        float x = parent.getX() + offsetX;
-        float y = parent.getY() + offsetY;
+        float x = parentGameObject.getX() + offsetX;
+        float y = parentGameObject.getY() + offsetY;
 
-        float cx = c.getParent().getX() + c.getOffsetX();
-        float cy = c.getParent().getY() + c.getOffsetY();
+        float cx = c.getParentGameObject().getX() + c.getOffsetX();
+        float cy = c.getParentGameObject().getY() + c.getOffsetY();
 
         if (x + width >= cx && cx + c.getWidth() >= x){
             if (y + height >= cy && cy + c.getHeight() >= y){
@@ -72,7 +73,11 @@ public class Collider {
 
     }
 
-    public GameObject getParent() {
+    public GameObject getParentGameObject() {
+        return parentGameObject;
+    }
+
+    public ColliderGroup getParent() {
         return parent;
     }
 
@@ -85,11 +90,11 @@ public class Collider {
     }
 
     public float getX(){
-        return parent.getX() + offsetX;
+        return parentGameObject.getX() + offsetX;
     }
 
     public float getY(){
-        return parent.getY() + offsetY;
+        return parentGameObject.getY() + offsetY;
     }
 
     public float getWidth() {
