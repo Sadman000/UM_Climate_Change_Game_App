@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dialogue system | UM Game Engine Docs</title>
+<link rel="stylesheet" href="assets/style.css">
+<script defer src="assets/search-index.js"></script>
+<script defer src="assets/docs.js"></script>
+</head>
+<body data-page="dialogue">
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar"><div class="top-inner"><a href="index.html" class="brand"><span class="brand-mark" aria-hidden="true">UM</span><span>Climate Game <strong>Engine Docs</strong></span></a><nav class="header-tabs" aria-label="Sections"><a class="active" href="index.html">Guide</a><a class="" href="tutorials.html">Tutorials</a></nav><div class="top-actions"><button class="search-open" type="button">Search docs <kbd>Ctrl K</kbd></button><button class="menu-toggle" type="button" aria-expanded="false" aria-controls="sidebar">Menu</button></div></div></header>
+<div class="shell">
+<aside class="sidebar" id="sidebar" aria-label="Documentation navigation"><nav><div class="nav-label">Core guide</div><a class="nav-link" href="index.html"><span>Overview</span></a><a class="nav-link" href="gameobjects.html"><span>GameObjects</span></a><a class="nav-link" href="sprites.html"><span>Sprites</span></a><a class="nav-link" href="animations.html"><span>Animations</span></a><a class="nav-link" href="placement.html"><span>Placing objects</span></a><a class="nav-link" href="sceneobject.html"><span>SceneObject</span></a><a class="nav-link" href="colliders.html"><span>Colliders</span></a><a class="nav-link" href="scenes.html"><span>Scenes & lifecycle</span></a><a class="nav-link" href="transitions.html"><span>Switching scenes</span></a><div class="nav-label">Engine & gameplay</div><a class="nav-link active" href="dialogue.html" aria-current="page"><span>Dialogue system</span></a><a class="nav-link" href="interaction.html"><span>Interactable objects</span></a><a class="nav-link" href="camera.html"><span>Camera system</span></a><a class="nav-link" href="assets.html"><span>Asset management</span></a><a class="nav-link" href="input.html"><span>Joystick input</span></a><a class="nav-link" href="ui.html"><span>UI system</span><span class="wip-tag">WIP</span></a><a class="nav-link" href="weather.html"><span>Weather system</span><span class="wip-tag">WIP</span></a><a class="nav-link" href="audio.html"><span>Audio system</span><span class="wip-tag">WIP</span></a><a class="nav-link" href="save.html"><span>Save system</span><span class="wip-tag">WIP</span></a></nav><div class="source-note">Java · Android SurfaceView<br>Source snapshot: 21 Dec 2026</div></aside>
+<main id="content">
+<div class="breadcrumb"><a href="index.html">Documentation</a><span>/</span>Dialogue system</div>
+<h1>Dialogue system</h1>
+<p class="lead">Write conversations in JSON and start them from your GameObjects.</p>
+<h2 id="how-dialogue-works">How dialogue works</h2>
+<p>A <code>DialogueEvent</code> represents one conversation. The loader reads its JSON file from assets and builds a queue of <code>Dialogue</code> objects. DialogueManager allows one event at a time and posts it to the Android DialogueView. The view displays portraits, types the text, handles choice buttons and advances the queue.</p>
+<div class="pipeline"><span>GameObject</span><b>→</b><span>DialogueEvent</span><b>→</b><span>DialogueLoader</span><b>→</b><span>DialogueManager</span><b>→</b><span>DialogueView</span></div>
+<p>While a dialogue runs, Scene.update() returns before updating objects, collisions or animations. The camera and weather still update in Game. The dialogue overlay runs on Android’s UI thread, not on the game canvas.</p>
+<h2 id="create-the-json-file">Create the JSON file</h2>
+<p>Put each event in <code>app/src/main/assets/dialogue/</code>. For example, create <code>DormWelcome.json</code>. When starting it, pass only the file name, including .json. The loader adds the dialogue/ prefix itself.</p>
+<figure class="code"><figcaption><span>DormWelcome.json — complete linear conversation</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="json">{
+  &quot;backdrop&quot;: &quot;&quot;,
+  &quot;dialogue&quot;: [
+    {
+      &quot;character&quot;: &quot;JOHN&quot;,
+      &quot;text&quot;: &quot;Welcome to the college dorm.&quot;,
+      &quot;action&quot;: &quot;HAPPY&quot;,
+      &quot;responses&quot;: []
+    },
+    {
+      &quot;character&quot;: &quot;JOHN&quot;,
+      &quot;text&quot;: &quot;Remember to check the campus alerts.&quot;,
+      &quot;action&quot;: &quot;NEUTRAL&quot;,
+      &quot;responses&quot;: []
+    }
+  ]
+}</code></pre></figure>
+<div class="table-wrap"><table><thead><tr><th scope="col">Member / signature</th><th scope="col">What it does</th></tr></thead><tbody><tr><td><code>backdrop</code></td><td>Required string. An empty string shows no dialogue backdrop image; otherwise use a filename relative to images/backdrops/. No blur effect is implemented in the current view.</td></tr><tr><td><code>dialogue</code></td><td>Required array of top-level dialogue entries. Its order is the normal conversation order.</td></tr><tr><td><code>character</code></td><td>Required string matching Characters enum (currently JOHN). Loader converts to uppercase.</td></tr><tr><td><code>text</code></td><td>Required string shown in the text box. Use valid JSON escape sequences such as \n if needed.</td></tr><tr><td><code>action</code></td><td>Required string matching CharacterActions (NEUTRAL, HAPPY, SAD, WORRIED, SHOCKED). Chooses the portrait.</td></tr><tr><td><code>responses</code></td><td>Required array on each top-level dialogue. Use [] when the player should tap to continue.</td></tr></tbody></table></div>
+<h2 id="add-choices-and-replies">Add choices and replies</h2>
+<p>Each response needs text, responseType and reply. The current view has three response buttons, so keep at most three choices. Here is a complete example with two choices and a shared closing line. Save this in its own file, for example RainConversation.json.</p>
+<figure class="code"><figcaption><span>RainConversation.json</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="json">{
+  &quot;backdrop&quot;: &quot;&quot;,
+  &quot;dialogue&quot;: [
+    {
+      &quot;character&quot;: &quot;JOHN&quot;,
+      &quot;text&quot;: &quot;It looks like heavy rain today. Are you prepared?&quot;,
+      &quot;action&quot;: &quot;WORRIED&quot;,
+      &quot;responses&quot;: [
+        {
+          &quot;text&quot;: &quot;I will check the campus alerts.&quot;,
+          &quot;responseType&quot;: &quot;GOOD&quot;,
+          &quot;reply&quot;: [
+            {
+              &quot;character&quot;: &quot;JOHN&quot;,
+              &quot;text&quot;: &quot;Good idea. Keep up with official advice.&quot;,
+              &quot;action&quot;: &quot;HAPPY&quot;
+            }
+          ]
+        },
+        {
+          &quot;text&quot;: &quot;I have not checked yet.&quot;,
+          &quot;responseType&quot;: &quot;NEUTRAL&quot;,
+          &quot;reply&quot;: [
+            {
+              &quot;character&quot;: &quot;JOHN&quot;,
+              &quot;text&quot;: &quot;Let&#x27;s check before we go out.&quot;,
+              &quot;action&quot;: &quot;NEUTRAL&quot;
+            }
+          ]
+        }
+      ]
+    },
+    {
+      &quot;character&quot;: &quot;JOHN&quot;,
+      &quot;text&quot;: &quot;See you later!&quot;,
+      &quot;action&quot;: &quot;NEUTRAL&quot;,
+      &quot;responses&quot;: []
+    }
+  ]
+}</code></pre></figure>
+<div class="table-wrap"><table><thead><tr><th scope="col">Member / signature</th><th scope="col">What it does</th></tr></thead><tbody><tr><td><code>text (response)</code></td><td>Label printed on the choice button.</td></tr><tr><td><code>responseType</code></td><td>Required enum name GOOD, BAD or NEUTRAL. Currently stored in the Response object only; no score or automatic consequence is applied.</td></tr><tr><td><code>reply</code></td><td>Required array. Its entries need character, text and action. [] means no branch dialogue.</td></tr><tr><td><code>responses (inside reply)</code></td><td>Ignored by the current parser. Reply entries are loaded with null responses, so nested choices are not supported.</td></tr></tbody></table></div>
+<div class="branch-diagram"><div class="branch-first">Question</div><div class="branch-arrows">↙　　↘</div><div class="branch-row"><div>Choice A<br><small>Reply A</small></div><div>Choice B<br><small>Reply B</small></div></div><div class="branch-arrows">↘　　↙</div><div class="branch-first">Shared next line</div></div>
+<p>After selecting an answer the view inserts its reply lines at the front of the remaining queue, in the original order. Both choices then continue through the same remaining top-level dialogue array. An empty reply skips straight to the next queued line. The event ends when the queue is empty.</p>
+<aside class="callout warn"><strong>Current branching limit</strong><div>There is no jump-to-node field, conditional expression, dialogue ID or callback for a specific response. For different gameplay outcomes you need to extend the view/response handling. Do not invent extra JSON fields and expect the loader to use them.</div></aside>
+<h2 id="existing-project-example">Existing project example</h2>
+<p>The provided assets include the real <code>JohnDialogueEventDemo.json</code>. It has a village backdrop, an opening line, a question, and three responses with GOOD, NEUTRAL and BAD types. The bad choice has two consecutive reply lines.</p>
+<p><a class="primary" href="assets/examples/JohnDialogueEventDemo.json" download>Open or download actual demo JSON</a></p>
+<h2 id="characters-and-expressions">Characters and expressions</h2>
+<div class="asset-gallery"><figure><img class="doc-img " src="assets/examples/john_neutral.png" alt="John neutral portrait" loading="lazy"><figcaption>JOHN · NEUTRAL</figcaption></figure><figure><img class="doc-img " src="assets/examples/john_happy.png" alt="John happy portrait" loading="lazy"><figcaption>JOHN · HAPPY</figcaption></figure></div>
+<p>Dialogue.java constructs the image path from two enum values. John’s neutral image is <code>images/characters/john/actions/john_neutral.png</code>. Each enum action maps to the lowercase suffix. The uploaded assets contain all five John expressions. In-game sprites are separate from these dialogue portraits.</p>
+<figure class="code"><figcaption><span>For a new character, adapt both the enum and the asset folders</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="text">// In Characters.java — example addition:
+JOHN(&quot;John&quot;),
+AMIR(&quot;Amir&quot;);
+
+// Supply the actual portrait files before using AMIR:
+images/characters/amir/actions/amir_neutral.png
+images/characters/amir/actions/amir_happy.png</code></pre></figure>
+<p>The enum defines the display name (name), and the loader looks up the enum constant. Do not enter an arbitrary name in JSON unless that constant exists. Missing portrait assets cause SpriteManager to throw an exception.</p>
+<h2 id="start-an-event-from-a-gameobject">Start an event from a GameObject</h2>
+<p>The actual TestScene uses an anonymous Empty object to start the demo during its init(). This runs on the first scene visit, not every visit. To reproduce the pattern, insert this before Scene.super.init() runs, and import Empty and DialogueEvent.</p>
+<figure class="code"><figcaption><span>Inside a Scene constructor or init(), before super.init()</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">addGameObject(new Empty() {
+    @Override
+    public void init() {
+        DialogueEvent event = new DialogueEvent(&quot;JohnDialogueEventDemo.json&quot;);
+        event.onEventEnd(() -&gt; System.out.println(&quot;Dialogue finished&quot;));
+        event.startEvent();
+    }
+});</code></pre></figure>
+<p>To start it at a particular position rather than on entry, use a GameObject with a static trigger collider and implement Collidable. See the <a href="tutorial-dialogue.html">complete dialogue tutorial</a>. To show it on every scene entry, call the event from onEnter() instead, and guard against multiple active events.</p>
+<h2 id="handle-completion">Handle completion</h2>
+<figure class="code"><figcaption><span>Store event, set callback, then start</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">DialogueEvent event = new DialogueEvent(&quot;DormWelcome.json&quot;);
+event.onEventEnd(() -&gt; System.out.println(&quot;Conversation complete&quot;));
+boolean accepted = event.startEvent();
+
+if (!accepted) {
+    System.out.println(&quot;Dialogue is busy or the view is not ready&quot;);
+}</code></pre></figure>
+<p>startEvent() returns true when DialogueManager accepts the event. It returns false if a dialogue is already running or no view is attached. The callback runs from DialogueManager.finish(), normally on the UI thread, after the running flag becomes false. Set it before startEvent().</p>
+<aside class="callout tip"><strong>Thread safety</strong><div>For a gameplay change after dialogue, use a thread-safe flag (for example AtomicBoolean) in the callback; process it on the game thread in update(). Do not modify the scene map, collider lists or another dialogue directly from the UI callback. Starting an event synchronously inside onEventEnd can also overwrite the manager’s callback slot.</div></aside>
+<h2 id="api-reference">API reference</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col">Member / signature</th><th scope="col">What it does</th></tr></thead><tbody><tr><td><code>new DialogueEvent(String dialogueFilename)</code></td><td>Create an event referring to a file, including .json.</td></tr><tr><td><code>startEvent(): boolean</code></td><td>Load dialogue/backdrop, reset the queue and request playback.</td></tr><tr><td><code>onEventEnd(Runnable task)</code></td><td>Register a callback for completion, before starting.</td></tr><tr><td><code>getDialogueEventEndTask()</code></td><td>Read the callback (used by manager).</td></tr><tr><td><code>getDialogueQueue(); getBackdrop()</code></td><td>Read the queue or Bitmap (view consumes the queue).</td></tr><tr><td><code>DialogueManager.isDialogueRunning()</code></td><td>Atomic running flag; use to avoid overlapping dialogue.</td></tr><tr><td><code>DialogueManager.attach(DialogueView); detach(DialogueView)</code></td><td>Bind/unbind UI. GameActivity handles lifecycle.</td></tr><tr><td><code>DialogueManager.start(DialogueEvent); finish()</code></td><td>Manager’s playback lifecycle. Prefer event.startEvent().</td></tr><tr><td><code>DialogueLoader.init(Context)</code></td><td>Initialize assets once (Game.init()).</td></tr><tr><td><code>DialogueLoader.getDialogueFromJSON(String)</code></td><td>Parse to Dialogue[].</td></tr><tr><td><code>DialogueLoader.getBackdropFromJson(String)</code></td><td>Load backdrop Bitmap or null.</td></tr><tr><td><code>Dialogue.getText(); getResponses(); getCharacterSprite(); getCharacterName()</code></td><td>Read a line’s content.</td></tr><tr><td><code>Response.getText(); getResponseType(); getReply()</code></td><td>Read a choice’s content.</td></tr></tbody></table></div>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col">Problem</th><th scope="col">Check</th></tr></thead><tbody><tr><td>File does not load</td><td>Case-sensitive filename and dialogue/ folder. Do not include assets/ or dialogue/ in the constructor argument.</td></tr><tr><td>Crash in JSON loader</td><td>Required keys, commas, quotations and exact enum names. All top-level entries need responses; each choice needs reply and responseType.</td></tr><tr><td>Portrait not found</td><td>Check the lowercase path and action suffix.</td></tr><tr><td>Event does not start</td><td>View attached by GameActivity? Another event running? Check boolean return.</td></tr><tr><td>More than 3 choices</td><td>Only first three buttons are displayed.</td></tr><tr><td>Button choices do not award points</td><td>ResponseType is metadata; scoring is not implemented.</td></tr></tbody></table></div>
+<div class="pager"><a href="transitions.html"><small>Previous</small>Switching between scenes</a><a href="interaction.html"><small>Next</small>Interactable objects →</a></div>
+<footer>UM Climate Change Game · Developer guide</footer>
+</main>
+<aside class="toc" aria-label="On this page"><strong>On this page</strong><a href="#how-dialogue-works">How dialogue works</a><a href="#create-the-json-file">Create the JSON file</a><a href="#add-choices-and-replies">Add choices and replies</a><a href="#existing-project-example">Existing project example</a><a href="#characters-and-expressions">Characters and expressions</a><a href="#start-an-event-from-a-gameobject">Start an event from a GameObject</a><a href="#handle-completion">Handle completion</a><a href="#api-reference">API reference</a><a href="#troubleshooting">Troubleshooting</a><a class="back-top" href="#content">Back to top ↑</a></aside>
+</div>
+<dialog id="search-dialog"><div class="search-head"><label for="search-input">Search documentation</label><button type="button" class="search-close">Close</button></div><input id="search-input" type="search" placeholder="e.g. collider, init, camera" autocomplete="off"><div id="search-results" aria-live="polite"></div></dialog>
+</body>
+</html>

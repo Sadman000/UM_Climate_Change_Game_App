@@ -46,7 +46,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback{
     }
 
     // init method runs just once
-    public void init(Context context)
+    public void init(Context context, boolean loadSave)
     {
         if (game != null){
             return;
@@ -55,7 +55,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback{
         // to focus on a more pixel art aesthetic)
         paint.setFilterBitmap(true);
         game = new Game();
-        game.init(context);
+        game.init(context, loadSave);
     }
 
     // main game loop
@@ -113,7 +113,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback{
             if (canvas != null)
             {
                 // clear the previous frame
-                canvas.drawColor(Color.WHITE);
+                canvas.drawColor(Color.BLACK);
 
                 //playerY = (canvasHeight - playerSize) / 2f;
                 game.draw(canvas, paint);
@@ -173,6 +173,11 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback{
         stopLoop();
     }
 
+    public boolean isUserPaused()
+    {
+        return userPaused;
+    }
+
     // when pause button is pressed
     public boolean togglePause()
     {
@@ -203,9 +208,17 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback{
     public void surfaceChanged(SurfaceHolder holder, int format, int width, int height){
         canvasWidth = width;
         canvasHeight = height;
-        game.setCameraViewport(width/4, height/4);
-        PersistentData.viewportWidth = width;
-        PersistentData.viewportHeight = height;
+
+        int viewportHeight = 360;
+        float aspectRatio = (float) width / height;
+        int viewportWidth = Math.round(viewportHeight * aspectRatio);
+        SceneManager.setGameViewportSize(viewportWidth, viewportHeight);
+        //game.setCameraViewport(viewportWidth, viewportHeight);
+        //PersistentData.viewportWidth = width;
+        //PersistentData.viewportHeight = height;
+        if (userPaused && gameThread == null) {
+            drawGame();
+        }
 
     }
 }

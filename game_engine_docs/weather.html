@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weather system (WIP) | UM Game Engine Docs</title>
+<link rel="stylesheet" href="assets/style.css">
+<script defer src="assets/search-index.js"></script>
+<script defer src="assets/docs.js"></script>
+</head>
+<body data-page="weather">
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar"><div class="top-inner"><a href="index.html" class="brand"><span class="brand-mark" aria-hidden="true">UM</span><span>Climate Game <strong>Engine Docs</strong></span></a><nav class="header-tabs" aria-label="Sections"><a class="active" href="index.html">Guide</a><a class="" href="tutorials.html">Tutorials</a></nav><div class="top-actions"><button class="search-open" type="button">Search docs <kbd>Ctrl K</kbd></button><button class="menu-toggle" type="button" aria-expanded="false" aria-controls="sidebar">Menu</button></div></div></header>
+<div class="shell">
+<aside class="sidebar" id="sidebar" aria-label="Documentation navigation"><nav><div class="nav-label">Core guide</div><a class="nav-link" href="index.html"><span>Overview</span></a><a class="nav-link" href="gameobjects.html"><span>GameObjects</span></a><a class="nav-link" href="sprites.html"><span>Sprites</span></a><a class="nav-link" href="animations.html"><span>Animations</span></a><a class="nav-link" href="placement.html"><span>Placing objects</span></a><a class="nav-link" href="sceneobject.html"><span>SceneObject</span></a><a class="nav-link" href="colliders.html"><span>Colliders</span></a><a class="nav-link" href="scenes.html"><span>Scenes & lifecycle</span></a><a class="nav-link" href="transitions.html"><span>Switching scenes</span></a><div class="nav-label">Engine & gameplay</div><a class="nav-link" href="dialogue.html"><span>Dialogue system</span></a><a class="nav-link" href="interaction.html"><span>Interactable objects</span></a><a class="nav-link" href="camera.html"><span>Camera system</span></a><a class="nav-link" href="assets.html"><span>Asset management</span></a><a class="nav-link" href="input.html"><span>Joystick input</span></a><a class="nav-link" href="ui.html"><span>UI system</span><span class="wip-tag">WIP</span></a><a class="nav-link active" href="weather.html" aria-current="page"><span>Weather system</span><span class="wip-tag">WIP</span></a><a class="nav-link" href="audio.html"><span>Audio system</span><span class="wip-tag">WIP</span></a><a class="nav-link" href="save.html"><span>Save system</span><span class="wip-tag">WIP</span></a></nav><div class="source-note">Java · Android SurfaceView<br>Source snapshot: 21 Dec 2026</div></aside>
+<main id="content">
+<div class="breadcrumb"><a href="index.html">Documentation</a><span>/</span>Weather system (WIP)</div>
+<h1>Weather system (WIP)</h1>
+<p class="lead">Select scene-wide rain, storm or clear weather.</p>
+<aside class="callout warn"><strong>Work in progress</strong><div>Weather is a working visual effect in the supplied source. It is not a flood simulation, weather forecast, collision system or disaster gameplay system.</div></aside>
+<h2 id="available-weather-types">Available weather types</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col">Type</th><th scope="col">Visual effect</th></tr></thead><tbody><tr><td>WeatherType.CLEAR</td><td>No rain after the fade-out completes.</td></tr><tr><td>WeatherType.RAIN</td><td>Rain particles and a dark overlay.</td></tr><tr><td>WeatherType.STORM</td><td>Denser rain, stronger wind, darker overlay and random lightning flashes.</td></tr></tbody></table></div>
+<p>Each Scene has a volatile WeatherType field, clear by default. Game owns a single WeatherSystem. After each SceneManager.update(), Game reads the current scene’s type and advances the weather with the camera viewport dimensions. It draws weather after restoring the world translation, so rain is viewport-relative rather than tied to map coordinates.</p>
+<h2 id="set-the-weather-for-a-scene">Set the weather for a scene</h2>
+<figure class="code"><figcaption><span>In a scene constructor or init()</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">// import com.appengers.climatechangegameapp.weather.WeatherType;
+setWeather(WeatherType.RAIN);</code></pre></figure>
+<figure class="code"><figcaption><span>From a GameObject event or update logic</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">Scene scene = SceneManager.getCurrentScene();
+scene.setWeather(WeatherType.STORM);</code></pre></figure>
+<p>Do not construct a new WeatherSystem for every scene. Set the type on the existing scene so the Game-owned renderer can detect the change. The current renderer fades intensity at 0.5 units per second, so a full clear-to-rain or rain-to-clear fade takes about two game seconds. Switching between RAIN and STORM changes the visual style directly while intensity remains at its current value.</p>
+<h2 id="example-a-timed-weather-change">Example: a timed weather change</h2>
+<figure class="code"><figcaption><span>Inside a Scene subclass</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">private float timeInRoom;
+private boolean stormStarted;
+
+@Override
+public void update(float deltaTime) {
+    super.update(deltaTime);
+    if (DialogueManager.isDialogueRunning()) return;
+
+    timeInRoom += deltaTime;
+    if (!stormStarted &amp;&amp; timeInRoom &gt;= 15f) {
+        setWeather(WeatherType.STORM);
+        stormStarted = true;
+    }
+}</code></pre></figure>
+<p>Import DialogueManager and WeatherType. This example counts active scene updates, not wall clock time; leaving the scene preserves the timer and flag in memory. To reset them on every visit, do so in onEnter().</p>
+<h2 id="api-reference">API reference</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col">Member / signature</th><th scope="col">What it does</th></tr></thead><tbody><tr><td><code>Scene.setWeather(WeatherType weather)</code></td><td>Set the requested weather for that scene.</td></tr><tr><td><code>Scene.getWeather(): WeatherType</code></td><td>Read requested weather.</td></tr><tr><td><code>WeatherSystem.setWeather(WeatherType newType)</code></td><td>Internal renderer type setter; Game invokes it.</td></tr><tr><td><code>WeatherSystem.getWeather()</code></td><td>Return renderer’s target weather type.</td></tr><tr><td><code>WeatherSystem.update(float deltaTime, float viewportWidth, float viewportHeight)</code></td><td>Advance particles, fades and lightning.</td></tr><tr><td><code>WeatherSystem.draw(Canvas canvas)</code></td><td>Draw overlay relative to current viewport.</td></tr></tbody></table></div>
+<aside class="callout tip"><strong>For future flood gameplay</strong><div>Keep flood levels, water colliders, safety choices and damage rules in separate gameplay objects or scene state. WeatherType alone does not modify collisions, player speed, audio or save data.</div></aside>
+<div class="pager"><a href="ui.html"><small>Previous</small>UI system (WIP)</a><a href="audio.html"><small>Next</small>Audio system (WIP) →</a></div>
+<footer>UM Climate Change Game · Developer guide</footer>
+</main>
+<aside class="toc" aria-label="On this page"><strong>On this page</strong><a href="#available-weather-types">Available weather types</a><a href="#set-the-weather-for-a-scene">Set the weather for a scene</a><a href="#example-a-timed-weather-change">Example: a timed weather change</a><a href="#api-reference">API reference</a><a class="back-top" href="#content">Back to top ↑</a></aside>
+</div>
+<dialog id="search-dialog"><div class="search-head"><label for="search-input">Search documentation</label><button type="button" class="search-close">Close</button></div><input id="search-input" type="search" placeholder="e.g. collider, init, camera" autocomplete="off"><div id="search-results" aria-live="polite"></div></dialog>
+</body>
+</html>

@@ -5,12 +5,17 @@ import android.content.res.AssetManager;
 import android.content.res.Resources;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.util.Log;
 
 import com.appengers.climatechangegameapp.gameplay.GameObject;
 
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
+import java.util.Locale;
 
 /**
  * The SpriteManager allows for any class to access the resources folder regardless of whether
@@ -80,6 +85,44 @@ public class SpriteManager {
         }
 
         return sprite;
+    }
+
+    public static synchronized Sprite getSprite(String assetPath){
+        return new Sprite(get(assetPath));
+    }
+
+    public static synchronized Sprite[] getAnimationClip(String path){
+        ArrayList<Sprite> animationClipSprites = new ArrayList<>();
+        try {
+            String[] files = assetManager.list(path);
+
+            if (files == null || files.length == 0){
+                throw new IllegalArgumentException("Animation folder is empty: " + path);
+            }
+
+            // sort array so that the first sprite comes first
+            Arrays.sort(files);
+
+            for (String file : files){
+                // using locale.root to prevent language problems
+                String name = file.toLowerCase(Locale.ROOT);
+
+                // ignore files that are not images
+                if (name.endsWith(".png") || name.endsWith(".jpg") || name.endsWith(".jpeg") ||
+                        name.endsWith(".webp")){
+
+                    animationClipSprites.add(new Sprite(path + "/" + file));
+                }
+            }
+
+            return animationClipSprites.toArray(new Sprite[0]);
+
+        } catch (IOException e){
+            System.out.println("Failed to open animation clip folder");
+        }
+
+
+        return null;
     }
 
     public static synchronized void clear() {

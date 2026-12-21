@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Joystick input | UM Game Engine Docs</title>
+<link rel="stylesheet" href="assets/style.css">
+<script defer src="assets/search-index.js"></script>
+<script defer src="assets/docs.js"></script>
+</head>
+<body data-page="input">
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar"><div class="top-inner"><a href="index.html" class="brand"><span class="brand-mark" aria-hidden="true">UM</span><span>Climate Game <strong>Engine Docs</strong></span></a><nav class="header-tabs" aria-label="Sections"><a class="active" href="index.html">Guide</a><a class="" href="tutorials.html">Tutorials</a></nav><div class="top-actions"><button class="search-open" type="button">Search docs <kbd>Ctrl K</kbd></button><button class="menu-toggle" type="button" aria-expanded="false" aria-controls="sidebar">Menu</button></div></div></header>
+<div class="shell">
+<aside class="sidebar" id="sidebar" aria-label="Documentation navigation"><nav><div class="nav-label">Core guide</div><a class="nav-link" href="index.html"><span>Overview</span></a><a class="nav-link" href="gameobjects.html"><span>GameObjects</span></a><a class="nav-link" href="sprites.html"><span>Sprites</span></a><a class="nav-link" href="animations.html"><span>Animations</span></a><a class="nav-link" href="placement.html"><span>Placing objects</span></a><a class="nav-link" href="sceneobject.html"><span>SceneObject</span></a><a class="nav-link" href="colliders.html"><span>Colliders</span></a><a class="nav-link" href="scenes.html"><span>Scenes & lifecycle</span></a><a class="nav-link" href="transitions.html"><span>Switching scenes</span></a><div class="nav-label">Engine & gameplay</div><a class="nav-link" href="dialogue.html"><span>Dialogue system</span></a><a class="nav-link" href="interaction.html"><span>Interactable objects</span></a><a class="nav-link" href="camera.html"><span>Camera system</span></a><a class="nav-link" href="assets.html"><span>Asset management</span></a><a class="nav-link active" href="input.html" aria-current="page"><span>Joystick input</span></a><a class="nav-link" href="ui.html"><span>UI system</span><span class="wip-tag">WIP</span></a><a class="nav-link" href="weather.html"><span>Weather system</span><span class="wip-tag">WIP</span></a><a class="nav-link" href="audio.html"><span>Audio system</span><span class="wip-tag">WIP</span></a><a class="nav-link" href="save.html"><span>Save system</span><span class="wip-tag">WIP</span></a></nav><div class="source-note">Java · Android SurfaceView<br>Source snapshot: 21 Dec 2026</div></aside>
+<main id="content">
+<div class="breadcrumb"><a href="index.html">Documentation</a><span>/</span>Joystick input</div>
+<h1>Joystick input</h1>
+<p class="lead">Read the Android joystick on the game thread, and move GameObjects.</p>
+<h2 id="input-flow">Input flow</h2>
+<p>JoystickView is an Android View above the game SurfaceView. It converts touch movement into normalized X and Y values and reports them to a listener. GameActivity binds the listener to Input. Player.update() reads the stored input on the game thread.</p>
+<div class="pipeline"><span>Touch event</span><b>→</b><span>JoystickView</span><b>→</b><span>Input</span><b>→</b><span>Player.update()</span></div>
+<figure class="code"><figcaption><span>GameActivity.onCreate() — current binding</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">joystick.setOnMoveListener((x, y) -&gt; {
+    Input.setDirX(x);
+    Input.setDirY(y);
+});</code></pre></figure>
+<p>The joystick restricts the knob to its circular boundary. On release, cancellation or reset(), it reports 0,0. Its direction values are volatile in Input so the game thread can read changes from the UI thread. The two axes are stored separately; reading one pair is not an atomic snapshot.</p>
+<h2 id="directions-and-dead-zone">Directions and dead zone</h2>
+<div class="joystick-layout"><div class="joystick-diagram"><span class="jup">↑ · (0, −1)</span><span class="jleft">← · (−1, 0)</span><span class="jright">(1, 0) · →</span><span class="jdown">↓ · (0, 1)</span><span class="jknob"></span></div></div>
+<div class="table-wrap"><table><thead><tr><th scope="col">Direction</th><th scope="col">X</th><th scope="col">Y</th></tr></thead><tbody><tr><td>Idle</td><td>0</td><td>0</td></tr><tr><td>Left</td><td>-1</td><td>0</td></tr><tr><td>Right</td><td>1</td><td>0</td></tr><tr><td>Up</td><td>0</td><td>-1</td></tr><tr><td>Down</td><td>0</td><td>1</td></tr><tr><td>Down-right</td><td>1</td><td>1</td></tr></tbody></table></div>
+<p>Input.getJoystickInput() returns an int[2] with each component mapped to -1, 0 or 1. The threshold is 0.25; values between -0.25 and +0.25, including the boundaries, are treated as zero. The two axes are thresholded independently.</p>
+<h2 id="digital-movement-current-player-pattern">Digital movement (current Player pattern)</h2>
+<figure class="code"><figcaption><span>Inside update(float deltaTime)</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">int[] dir = Input.getJoystickInput();
+float speed = 80f;
+setPos(x + dir[0] * speed * deltaTime, y + dir[1] * speed * deltaTime);</code></pre></figure>
+<p>Speed is in game units per second. deltaTime is measured in seconds. At 60 FPS, 80 × (1/60) is about 1.33 game units each update. Both axes can be active, which means diagonal movement is about 1.414 times faster with the current Player code.</p>
+<figure class="code"><figcaption><span>Optional normalized digital movement</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">int[] dir = Input.getJoystickInput();
+float dx = dir[0];
+float dy = dir[1];
+float magnitude = (float) Math.hypot(dx, dy);
+
+if (magnitude &gt; 0f) {
+    setPos(x + dx / magnitude * 80f * deltaTime,
+            y + dy / magnitude * 80f * deltaTime);
+}</code></pre></figure>
+<h2 id="analog-movement">Analog movement</h2>
+<figure class="code"><figcaption><span>Read raw values for proportional speed</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">float[] dir = Input.getJoystickInputRaw();
+setPos(x + dir[0] * 80f * deltaTime, y + dir[1] * 80f * deltaTime);</code></pre></figure>
+<p>Raw values follow the joystick position and have no added dead zone. A half-deflected stick results in half speed. If you use them to switch animations, consider a small dead zone to avoid flickering at rest.</p>
+<h2 id="control-animations">Control animations</h2>
+<p>Player uses horizontal direction first; then vertical direction. If neither is active, it plays an idle clip matching the last facing direction. The engine already ignores repeated requests to play the same active clip with the same loop setting.</p>
+<figure class="code"><figcaption><span>Example — horizontal/vertical/idle choice inside update()</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">int[] dir = Input.getJoystickInput();
+
+if (dir[0] &gt; 0) {
+    animationHandler.playClip(&quot;walk_right&quot;, true);
+} else if (dir[0] &lt; 0) {
+    animationHandler.playClip(&quot;walk_left&quot;, true);
+} else if (dir[1] &gt; 0) {
+    animationHandler.playClip(&quot;walk_down&quot;, true);
+} else if (dir[1] &lt; 0) {
+    animationHandler.playClip(&quot;walk_up&quot;, true);
+} else {
+    animationHandler.playClip(&quot;idle_down&quot;, true);
+}</code></pre></figure>
+<p>This simplified example always idles facing down. Use the existing Player.Direction field to preserve the last direction, as Player.java already does. Clips must be registered before playback.</p>
+<h2 id="api-reference">API reference</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col">Member / signature</th><th scope="col">What it does</th></tr></thead><tbody><tr><td><code>Input.setDirX(float); setDirY(float)</code></td><td>Set each stored axis from UI; normally only the joystick listener calls them.</td></tr><tr><td><code>Input.getJoystickInput(): int[]</code></td><td>Digital values with 0.25 dead zone.</td></tr><tr><td><code>Input.getJoystickInputRaw(): float[]</code></td><td>Raw normalized values.</td></tr><tr><td><code>Input.setIsInteractKeyPressed(boolean)</code></td><td>Stores flag only. No getter or dispatch exists in the current source.</td></tr><tr><td><code>JoystickView.setOnMoveListener(OnMoveListener)</code></td><td>Attach callback accepting two floats.</td></tr><tr><td><code>JoystickView.reset()</code></td><td>Release active pointer, reset knob to centre and notify listener.</td></tr><tr><td><code>JoystickView.OnMoveListener.onMove(float x, float y)</code></td><td>Callback contract for movement.</td></tr></tbody></table></div>
+<aside class="callout tip"><strong>Pause and dialogue</strong><div>Scene updates stop during dialogue and transitions; GameActivity resets the joystick on pause. If you add custom input handling, clear pending input when entering a modal overlay. The Interact button needs additional wiring, described in <a href="interaction.html">Interactable objects</a>.</div></aside>
+<div class="pager"><a href="assets.html"><small>Previous</small>Asset management</a><a href="ui.html"><small>Next</small>UI system (WIP) →</a></div>
+<footer>UM Climate Change Game · Developer guide</footer>
+</main>
+<aside class="toc" aria-label="On this page"><strong>On this page</strong><a href="#input-flow">Input flow</a><a href="#directions-and-dead-zone">Directions and dead zone</a><a href="#digital-movement-current-player-pattern">Digital movement (current Player pattern)</a><a href="#analog-movement">Analog movement</a><a href="#control-animations">Control animations</a><a href="#api-reference">API reference</a><a class="back-top" href="#content">Back to top ↑</a></aside>
+</div>
+<dialog id="search-dialog"><div class="search-head"><label for="search-input">Search documentation</label><button type="button" class="search-close">Close</button></div><input id="search-input" type="search" placeholder="e.g. collider, init, camera" autocomplete="off"><div id="search-results" aria-live="polite"></div></dialog>
+</body>
+</html>
