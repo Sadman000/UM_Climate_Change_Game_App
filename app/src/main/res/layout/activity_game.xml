@@ -18,6 +18,31 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
+        <FrameLayout
+            android:id="@+id/sceneEnterBanner"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            android:layout_marginStart="20dp"
+            android:visibility="invisible">
+
+            <ImageView
+                android:id="@+id/sceneEnterBannerImage"
+                android:layout_width="196dp"
+                android:layout_height="48dp"
+                android:src="@drawable/sceneframe" />
+
+            <TextView
+                android:id="@+id/sceneEnterBannerText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:textSize="20sp"
+                android:text="test text"
+                android:textColor="@color/white"/>
+
+        </FrameLayout>
 
         <ImageButton
             android:id="@+id/pauseButton"

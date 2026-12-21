@@ -87,6 +87,10 @@ public class SpriteManager {
         return sprite;
     }
 
+    public static synchronized Sprite getSprite(String assetPath){
+        return new Sprite(get(assetPath));
+    }
+
     public static synchronized Sprite[] getAnimationClip(String path){
         ArrayList<Sprite> animationClipSprites = new ArrayList<>();
         try {

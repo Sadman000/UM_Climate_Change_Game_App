@@ -1,6 +1,7 @@
 package com.appengers.climatechangegameapp;
 
 import com.appengers.climatechangegameapp.scenes.TestScene;
+import com.appengers.climatechangegameapp.scenes.TestScene2;
 
 import java.util.HashMap;
 import java.util.concurrent.atomic.AtomicReference;
@@ -32,29 +33,45 @@ public class SceneManager {
     // all scenes must have a unique name to be referenced by
     public static HashMap<String,Scene> scenes = new HashMap<>();
     public static Scene currentScene;
+    private static String currentSceneName;
     private static State state = State.IDLE;
     private static String nextSceneName;
     private static float elapsed = 0;
     private static float fadeDuration = 0;
 
-    // scenes go here
+    // defaults for 16/9 aspect ratio
+    private static int gameViewportWidth = 640;
+    private static int gameViewportHeight = 360;
+
     public static void init()
     {
-        scenes.put("TestScene", new TestScene());
+        scenes = SceneRegistry.createScenes();
     }
     public static void setInitialScene(String name){
+        if (!scenes.containsKey(name)){
+            throw new IllegalArgumentException("Scene: " + name + " is not found!");
+        }
         currentScene = scenes.get(name);
-        currentScene.init();
+        currentSceneName = name;
+        currentScene.enter();
     }
 
     public static Scene getCurrentScene(){
         return currentScene;
     }
 
+    public static String getCurrentSceneName(){
+        return currentSceneName;
+    }
+
+    public static boolean hasScene(String name){
+        return name != null && scenes.containsKey(name);
+    }
+
     public static void switchScenes(String name, int fadeTime)
     {
 
-        if (fadeTime < 0){ // prevent negative fadeTime values
+        if (fadeTime < 0 || !scenes.containsKey(name)){ // prevent negative fadeTime values and invalid scenes
             return;
         }
         pending.set(new TransitionRequest(name, fadeTime));
@@ -91,11 +108,11 @@ public class SceneManager {
                 break;
 
             case LOAD:
-                // clear all current colliders in collision manager
-                CollisionManager.clearColliders();
-                AnimationManager.clearAnimations();
+                // exit the current scene and enter the new one
+                currentScene.exit();
                 currentScene = scenes.get(nextSceneName);
-                currentScene.init();
+                currentSceneName = nextSceneName;
+                currentScene.enter();
                 elapsed = 0;
                 state = State.FADE_IN;
                 break;
@@ -105,6 +122,8 @@ public class SceneManager {
                 if (elapsed >= fadeDuration){
                     elapsed = 0;
                     state = State.IDLE;
+                    // show the banner once the scene has been fully loaded
+                    UI.showSceneBanner(currentScene.getSceneName(), 2000, 300);
                 }
                 break;
 
@@ -137,5 +156,22 @@ public class SceneManager {
             default:
                 return 0;
         }
+    }
+
+    public static void setGameViewportSize(int width, int height){
+        if (width <= 0 || height <= 0){
+            throw new IllegalArgumentException("Width and Height cannot be less than or equal to zero!");
+        }
+
+        gameViewportWidth = width;
+        gameViewportHeight = height;
+    }
+
+    public static int getGameViewportWidth() {
+        return gameViewportWidth;
+    }
+
+    public static int getGameViewportHeight() {
+        return gameViewportHeight;
     }
 }
