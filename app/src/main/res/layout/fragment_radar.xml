@@ -1,14 +1,559 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/background"
     tools:context=".ui.radar.RadarFragment">
 
-    <!-- TODO: Update blank fragment layout -->
-    <TextView
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:text="@string/hello_blank_fragment" />
+        android:orientation="vertical">
+
+        <!-- top bar and the tabs -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@color/surface"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingHorizontal="20dp"
+                android:paddingTop="26dp"
+                android:paddingBottom="4dp">
+
+                <include
+                    android:id="@+id/top_app_bar"
+                    layout="@layout/top_bar"
+                    android:layout_width="match_parent"
+                    android:layout_height="56dp" />
+            </LinearLayout>
+
+            <com.google.android.material.tabs.TabLayout
+                android:id="@+id/tab_layout_radar"
+                style="@style/Widget.Material3.TabLayout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@color/surface"
+                app:tabIndicatorColor="@color/primary"
+                app:tabIndicatorFullWidth="false"
+                app:tabMode="fixed"
+                app:tabRippleColor="@color/primary_container"
+                app:tabSelectedTextColor="@color/primary"
+                app:tabTextColor="@color/on_surface_variant">
+
+                <com.google.android.material.tabs.TabItem
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Student Reports" />
+
+                <com.google.android.material.tabs.TabItem
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Quakes" />
+            </com.google.android.material.tabs.TabLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="@color/outline_variant" />
+        </LinearLayout>
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+            <androidx.coordinatorlayout.widget.CoordinatorLayout
+                android:id="@+id/layout_tab_flood_reporting"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:visibility="visible">
+
+                <org.osmdroid.views.MapView
+                    android:id="@+id/map_um_reports"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent" />
+
+                <!-- map ctrls !-->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="16dp"
+                    android:layout_marginTop="12dp"
+                    android:gravity="end|center_vertical"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_recenter_um"
+                        style="@style/Widget.Material3.Button.IconButton"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:layout_marginEnd="8dp"
+                        android:elevation="3dp"
+                        android:insetLeft="0dp"
+                        android:insetTop="0dp"
+                        android:insetRight="0dp"
+                        android:insetBottom="0dp"
+                        app:backgroundTint="@color/surface"
+                        app:icon="@drawable/ic_near_me"
+                        app:iconSize="18dp"
+                        app:iconTint="@color/primary"
+                        app:strokeColor="@color/outline_variant"
+                        app:strokeWidth="1dp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_refresh_map_reports"
+                        style="@style/Widget.Material3.Button.IconButton"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:elevation="3dp"
+                        android:insetLeft="0dp"
+                        android:insetTop="0dp"
+                        android:insetRight="0dp"
+                        android:insetBottom="0dp"
+                        app:backgroundTint="@color/surface"
+                        app:icon="@drawable/ic_refresh"
+                        app:iconSize="20dp"
+                        app:iconTint="@color/on_surface"
+                        app:strokeColor="@color/outline_variant"
+                        app:strokeWidth="1dp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/bottom_sheet_flood_reports"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@drawable/bg_sheet_rounded"
+                    android:backgroundTint="@color/surface"
+                    android:elevation="8dp"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="20dp"
+                    android:paddingTop="10dp"
+                    app:behavior_hideable="false"
+                    app:behavior_peekHeight="210dp"
+                    app:layout_behavior="com.google.android.material.bottomsheet.BottomSheetBehavior">
+
+                    <View
+                        android:layout_width="36dp"
+                        android:layout_height="4dp"
+                        android:layout_gravity="center_horizontal"
+                        android:layout_marginBottom="12dp"
+                        android:background="@drawable/bg_drag_handle" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:fontFamily="@font/jakartasans_bold"
+                            android:text="UM Campus Reports"
+                            android:textColor="@color/on_surface"
+                            android:textSize="17sp" />
+
+                        <TextView
+                            android:id="@+id/tv_flood_report_count"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/jakarta_sans_semi_bold"
+                            android:text="0 reports"
+                            android:textColor="@color/on_surface_variant"
+                            android:textSize="12.5sp" />
+                    </LinearLayout>
+
+                    <HorizontalScrollView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:layout_marginBottom="10dp"
+                        android:scrollbars="none">
+
+                        <com.google.android.material.chip.ChipGroup
+                            android:id="@+id/chip_group_report_submenu"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            app:checkedChip="@id/chip_reports_all"
+                            app:chipSpacingHorizontal="8dp"
+                            app:selectionRequired="true"
+                            app:singleLine="true"
+                            app:singleSelection="true">
+
+                            <com.google.android.material.chip.Chip
+                                android:id="@+id/chip_reports_all"
+                                style="@style/Widget.Material3.Chip.Filter"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/jakarta_sans_semi_bold"
+                                android:text="All Campus"
+                                android:textColor="@color/selector_chip_text"
+                                android:textSize="12.5sp"
+                                app:checkedIconVisible="false"
+                                app:chipBackgroundColor="@color/selector_chip_bg"
+                                app:chipCornerRadius="20dp"
+                                app:chipStrokeColor="@color/selector_chip_stroke"
+                                app:chipStrokeWidth="1dp"
+                                app:ensureMinTouchTargetSize="false" />
+
+                            <com.google.android.material.chip.Chip
+                                android:id="@+id/chip_reports_mine"
+                                style="@style/Widget.Material3.Chip.Filter"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/jakarta_sans_semi_bold"
+                                android:text="Your Reports"
+                                android:textColor="@color/selector_chip_text"
+                                android:textSize="12.5sp"
+                                app:checkedIconVisible="false"
+                                app:chipBackgroundColor="@color/selector_chip_bg"
+                                app:chipCornerRadius="20dp"
+                                app:chipStrokeColor="@color/selector_chip_stroke"
+                                app:chipStrokeWidth="1dp"
+                                app:ensureMinTouchTargetSize="false" />
+
+                            <com.google.android.material.chip.Chip
+                                android:id="@+id/chip_reports_reviews"
+                                style="@style/Widget.Material3.Chip.Filter"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/jakarta_sans_semi_bold"
+                                android:text="Reviews"
+                                android:textColor="@color/selector_chip_text"
+                                android:textSize="12.5sp"
+                                android:visibility="gone"
+                                app:checkedIconVisible="false"
+                                app:chipBackgroundColor="@color/selector_chip_bg"
+                                app:chipCornerRadius="20dp"
+                                app:chipStrokeColor="@color/selector_chip_stroke"
+                                app:chipStrokeWidth="1dp"
+                                app:ensureMinTouchTargetSize="false"
+                                tools:visibility="visible" />
+                        </com.google.android.material.chip.ChipGroup>
+                    </HorizontalScrollView>
+
+                    <androidx.recyclerview.widget.RecyclerView
+                        android:id="@+id/rv_flood_reports"
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="1"
+                        android:clipToPadding="false"
+                        android:nestedScrollingEnabled="true"
+                        android:paddingBottom="96dp"
+                        android:visibility="gone"
+                        tools:itemCount="2"
+                        tools:listitem="@layout/item_flood_report" />
+
+                    <LinearLayout
+                        android:id="@+id/layout_empty_flood_reports"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:orientation="vertical"
+                        android:paddingVertical="24dp">
+
+                        <FrameLayout
+                            android:layout_width="52dp"
+                            android:layout_height="52dp"
+                            android:background="@drawable/bg_icon_badge"
+                            android:backgroundTint="@color/primary_container">
+
+                            <ImageView
+                                android:layout_width="24dp"
+                                android:layout_height="24dp"
+                                android:layout_gravity="center"
+                                android:importantForAccessibility="no"
+                                android:src="@drawable/ic_radar"
+                                app:tint="@color/primary" />
+                        </FrameLayout>
+
+                        <TextView
+                            android:id="@+id/tv_empty_reports_title"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:fontFamily="@font/jakarta_sans_semi_bold"
+                            android:text="No Campus Hazard Reports"
+                            android:textColor="@color/on_surface"
+                            android:textSize="14.5sp" />
+
+                        <TextView
+                            android:id="@+id/tv_empty_reports_desc"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:fontFamily="@font/jakartasans_regular"
+                            android:text="Report flash floods, blocked routes, or fallen trees around UM to alert the campus community!!"
+                            android:textAlignment="center"
+                            android:textColor="@color/on_surface_variant"
+                            android:textSize="12.5sp" />
+                    </LinearLayout>
+                </LinearLayout>
+            </androidx.coordinatorlayout.widget.CoordinatorLayout>
+
+            <!-- quakes tab -->
+            <androidx.coordinatorlayout.widget.CoordinatorLayout
+                android:id="@+id/layout_tab_quakes"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:visibility="gone">
+
+                <org.osmdroid.views.MapView
+                    android:id="@+id/map_quakes"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="16dp"
+                    android:layout_marginTop="12dp"
+                    android:gravity="end|center_vertical"
+                    android:orientation="horizontal">
+
+                    <ProgressBar
+                        android:id="@+id/progress_quakes_loading"
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:layout_marginEnd="10dp"
+                        android:indeterminateTint="@color/primary"
+                        android:visibility="gone" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_recenter_quakes"
+                        style="@style/Widget.Material3.Button.IconButton"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:layout_marginEnd="8dp"
+                        android:elevation="3dp"
+                        android:insetLeft="0dp"
+                        android:insetTop="0dp"
+                        android:insetRight="0dp"
+                        android:insetBottom="0dp"
+                        app:backgroundTint="@color/surface"
+                        app:icon="@drawable/ic_near_me"
+                        app:iconSize="18dp"
+                        app:iconTint="@color/primary"
+                        app:strokeColor="@color/outline_variant"
+                        app:strokeWidth="1dp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_refresh_quakes"
+                        style="@style/Widget.Material3.Button.IconButton"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:elevation="3dp"
+                        android:insetLeft="0dp"
+                        android:insetTop="0dp"
+                        android:insetRight="0dp"
+                        android:insetBottom="0dp"
+                        app:backgroundTint="@color/surface"
+                        app:icon="@drawable/ic_refresh"
+                        app:iconSize="20dp"
+                        app:iconTint="@color/on_surface"
+                        app:strokeColor="@color/outline_variant"
+                        app:strokeWidth="1dp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/bottom_sheet_quakes"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@drawable/bg_sheet_rounded"
+                    android:backgroundTint="@color/surface"
+                    android:elevation="8dp"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="20dp"
+                    android:paddingTop="10dp"
+                    app:behavior_hideable="false"
+                    app:behavior_peekHeight="210dp"
+                    app:layout_behavior="com.google.android.material.bottomsheet.BottomSheetBehavior">
+
+                    <View
+                        android:layout_width="36dp"
+                        android:layout_height="4dp"
+                        android:layout_gravity="center_horizontal"
+                        android:layout_marginBottom="12dp"
+                        android:background="@drawable/bg_drag_handle" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:fontFamily="@font/jakartasans_bold"
+                            android:text="Recent Earthquakes"
+                            android:textColor="@color/on_surface"
+                            android:textSize="17sp" />
+
+                        <TextView
+                            android:id="@+id/tv_quake_count"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/jakarta_sans_semi_bold"
+                            android:text="0 events"
+                            android:textColor="@color/on_surface_variant"
+                            android:textSize="12.5sp" />
+                    </LinearLayout>
+
+                    <com.google.android.material.chip.ChipGroup
+                        android:id="@+id/chip_group_quake_scope"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:layout_marginBottom="10dp"
+                        app:checkedChip="@id/chip_scope_regional"
+                        app:chipSpacingHorizontal="8dp"
+                        app:selectionRequired="true"
+                        app:singleLine="true"
+                        app:singleSelection="true">
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chip_scope_regional"
+                            style="@style/Widget.Material3.Chip.Filter"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/jakarta_sans_semi_bold"
+                            android:text="Regional"
+                            android:textColor="@color/selector_chip_text"
+                            android:textSize="12.5sp"
+                            app:checkedIconVisible="false"
+                            app:chipBackgroundColor="@color/selector_chip_bg"
+                            app:chipCornerRadius="20dp"
+                            app:chipStrokeColor="@color/selector_chip_stroke"
+                            app:chipStrokeWidth="1dp"
+                            app:ensureMinTouchTargetSize="false" />
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chip_scope_all"
+                            style="@style/Widget.Material3.Chip.Filter"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/jakarta_sans_semi_bold"
+                            android:text="All"
+                            android:textColor="@color/selector_chip_text"
+                            android:textSize="12.5sp"
+                            app:checkedIconVisible="false"
+                            app:chipBackgroundColor="@color/selector_chip_bg"
+                            app:chipCornerRadius="20dp"
+                            app:chipStrokeColor="@color/selector_chip_stroke"
+                            app:chipStrokeWidth="1dp"
+                            app:ensureMinTouchTargetSize="false" />
+
+                    </com.google.android.material.chip.ChipGroup>
+
+                    <TextView
+                        android:id="@+id/tv_quake_error"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="10dp"
+                        android:background="@drawable/bg_dialog_rounded"
+                        android:backgroundTint="#FEE2E2"
+                        android:fontFamily="@font/jakarta_sans_semi_bold"
+                        android:padding="12dp"
+                        android:textColor="#991B1B"
+                        android:textSize="12.5sp"
+                        android:visibility="gone"
+                        tools:text="Failed to load earthquakes" />
+
+                    <androidx.recyclerview.widget.RecyclerView
+                        android:id="@+id/rv_quakes"
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="1"
+                        android:clipToPadding="false"
+                        android:nestedScrollingEnabled="true"
+                        android:paddingBottom="24dp"
+                        android:visibility="gone"
+                        tools:itemCount="2"
+                        tools:listitem="@layout/item_quake_event" />
+
+                    <LinearLayout
+                        android:id="@+id/layout_empty_quakes"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:orientation="vertical"
+                        android:paddingVertical="24dp"
+                        android:visibility="gone">
+
+                        <FrameLayout
+                            android:layout_width="52dp"
+                            android:layout_height="52dp"
+                            android:background="@drawable/bg_icon_badge"
+                            android:backgroundTint="@color/primary_container">
+
+                            <ImageView
+                                android:layout_width="24dp"
+                                android:layout_height="24dp"
+                                android:layout_gravity="center"
+                                android:importantForAccessibility="no"
+                                android:src="@drawable/ic_radar"
+                                app:tint="@color/primary" />
+                        </FrameLayout>
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:fontFamily="@font/jakarta_sans_semi_bold"
+                            android:text="No Earthquakes Found"
+                            android:textColor="@color/on_surface"
+                            android:textSize="14.5sp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:fontFamily="@font/jakartasans_regular"
+                            android:text="Try switching the scope or refreshing."
+                            android:textAlignment="center"
+                            android:textColor="@color/on_surface_variant"
+                            android:textSize="12.5sp" />
+                    </LinearLayout>
+                </LinearLayout>
+            </androidx.coordinatorlayout.widget.CoordinatorLayout>
+        </FrameLayout>
+
+    </LinearLayout>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btn_radar_action"
+        style="@style/Widget.Material3.Button"
+        android:layout_width="wrap_content"
+        android:layout_height="52dp"
+        android:layout_gravity="bottom|end"
+        android:layout_marginEnd="20dp"
+        android:layout_marginBottom="20dp"
+        android:elevation="10dp"
+        android:translationZ="10dp"
+        android:fontFamily="@font/jakarta_sans_semi_bold"
+        android:insetTop="0dp"
+        android:insetBottom="0dp"
+        android:letterSpacing="0"
+        android:paddingHorizontal="20dp"
+        android:text="Report Hazard"
+        android:textAllCaps="false"
+        android:textColor="@color/on_primary"
+        android:textSize="14sp"
+        app:backgroundTint="@color/primary"
+        app:cornerRadius="26dp"
+        app:icon="@drawable/ic_add"
+        app:iconGravity="textStart"
+        app:iconPadding="8dp"
+        app:iconSize="20dp"
+        app:iconTint="@color/on_primary" />
 
 </FrameLayout>
