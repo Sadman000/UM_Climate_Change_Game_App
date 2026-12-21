@@ -36,8 +36,9 @@ public class Player extends GameObject {
         animationHandler.playClip("idle_down", true);
         width = 32;
         height = 48;
-        setCollider();
-        collider.setDrawOutline(true);
+        // add collider just for players feet
+        addCollider(width * 0.625f, height * 0.25f, width * 0.1875f, height * 0.75f, false, false);
+        colliderGroup.setDrawOutline(true);
     }
 
     @Override
