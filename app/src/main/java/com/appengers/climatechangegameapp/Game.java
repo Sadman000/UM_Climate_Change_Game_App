@@ -18,8 +18,9 @@ import com.appengers.climatechangegameapp.gameplay.GameObject;
 public class Game {
 
     //Camera camera = new Camera(210*3,90*3);
-    Camera camera = new Camera(PersistentData.viewportWidth/4, PersistentData.viewportHeight/4);
+    //Camera camera = new Camera(PersistentData.viewportWidth/4, PersistentData.viewportHeight/4);
     private final WeatherSystem weatherSystem = new WeatherSystem();
+
 
     public Game(){
 
@@ -39,7 +40,7 @@ public class Game {
                 player.setPos(save.playerX, save.playerY);
             }
         } else {
-            SceneManager.setInitialScene("TestScene");
+            SceneManager.setInitialScene("CollegeRoomScene");
         }
     }
 
@@ -47,14 +48,18 @@ public class Game {
     public void update(float deltaTime){
         SceneManager.update(deltaTime);
         Scene currentScene = SceneManager.getCurrentScene();
-        camera.follow(PersistentData.playerX, PersistentData.playerY, currentScene.getSceneWidth(),
-                currentScene.getSceneHeight());
+        Camera camera = currentScene.getCamera();
+        camera.update();
+        /*camera.follow(PersistentData.playerX, PersistentData.playerY, currentScene.getSceneWidth(),
+                currentScene.getSceneHeight());*/
 
         weatherSystem.setWeather(currentScene.getWeather());
         weatherSystem.update(deltaTime, camera.getViewportWidth(), camera.getViewportHeight());
     }
 
     public void draw(Canvas canvas, Paint paint){
+
+        Camera camera = SceneManager.getCurrentScene().getCamera();
 
         float viewportWidth = camera.getViewportWidth();
         float viewportHeight = camera.getViewportHeight();
@@ -91,8 +96,9 @@ public class Game {
     }
 
 
-    public void setCameraViewport(int width, int height)
+    /*public void setCameraViewport(int width, int height)
     {
-        camera.setViewportSize(width, height);
-    }
+
+        SceneManager.getCurrentScene().getCamera().setViewportSize(width, height);
+    }*/
 }
