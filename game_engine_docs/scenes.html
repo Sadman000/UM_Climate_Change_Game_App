@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scenes and their lifecycle | UM Game Engine Docs</title>
+<link rel="stylesheet" href="assets/style.css">
+<script defer src="assets/search-index.js"></script>
+<script defer src="assets/docs.js"></script>
+</head>
+<body data-page="scenes">
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar"><div class="top-inner"><a href="index.html" class="brand"><span class="brand-mark" aria-hidden="true">UM</span><span>Climate Game <strong>Engine Docs</strong></span></a><nav class="header-tabs" aria-label="Sections"><a class="active" href="index.html">Guide</a><a class="" href="tutorials.html">Tutorials</a></nav><div class="top-actions"><button class="search-open" type="button">Search docs <kbd>Ctrl K</kbd></button><button class="menu-toggle" type="button" aria-expanded="false" aria-controls="sidebar">Menu</button></div></div></header>
+<div class="shell">
+<aside class="sidebar" id="sidebar" aria-label="Documentation navigation"><nav><div class="nav-label">Core guide</div><a class="nav-link" href="index.html"><span>Overview</span></a><a class="nav-link" href="gameobjects.html"><span>GameObjects</span></a><a class="nav-link" href="sprites.html"><span>Sprites</span></a><a class="nav-link" href="animations.html"><span>Animations</span></a><a class="nav-link" href="placement.html"><span>Placing objects</span></a><a class="nav-link" href="sceneobject.html"><span>SceneObject</span></a><a class="nav-link" href="colliders.html"><span>Colliders</span></a><a class="nav-link active" href="scenes.html" aria-current="page"><span>Scenes & lifecycle</span></a><a class="nav-link" href="transitions.html"><span>Switching scenes</span></a><div class="nav-label">Engine & gameplay</div><a class="nav-link" href="dialogue.html"><span>Dialogue system</span></a><a class="nav-link" href="interaction.html"><span>Interactable objects</span></a><a class="nav-link" href="camera.html"><span>Camera system</span></a><a class="nav-link" href="assets.html"><span>Asset management</span></a><a class="nav-link" href="input.html"><span>Joystick input</span></a><a class="nav-link" href="ui.html"><span>UI system</span><span class="wip-tag">WIP</span></a><a class="nav-link" href="weather.html"><span>Weather system</span><span class="wip-tag">WIP</span></a><a class="nav-link" href="audio.html"><span>Audio system</span><span class="wip-tag">WIP</span></a><a class="nav-link" href="save.html"><span>Save system</span><span class="wip-tag">WIP</span></a></nav><div class="source-note">Java · Android SurfaceView<br>Source snapshot: 21 Dec 2026</div></aside>
+<main id="content">
+<div class="breadcrumb"><a href="index.html">Documentation</a><span>/</span>Scenes and their lifecycle</div>
+<h1>Scenes and their lifecycle</h1>
+<p class="lead">Create new locations, register them and choose a camera mode that matches the room.</p>
+<h2 id="scene-dimensions-and-id">Scene dimensions and ID</h2>
+<p>A Scene is a world with fixed width and height, optional backdrop, a camera, a map of GameObjects and weather. The name passed to the Scene constructor is a display name (the title that can appear in the UI). The registry key is a separate, unique ID used by SceneManager.</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">Value</th><th scope="col">Example</th><th scope="col">Purpose</th></tr></thead><tbody><tr><td>Display name</td><td>College Dorm</td><td>User-facing banner.</td></tr><tr><td>Registry key</td><td>CollegeRoomScene</td><td>Switching and saving scenes.</td></tr><tr><td>Dimensions</td><td>640 × 360</td><td>World-space drawing and collision coordinates.</td></tr><tr><td>Camera viewport</td><td>640 × 360 or dynamic</td><td>Defines the area of the world visible on the screen.</td></tr></tbody></table></div>
+<h2 id="example-1-create-a-fixed-camera-room">Example 1: create a fixed-camera room</h2>
+<p>Create the class in the scenes package. This example uses the existing dorm backdrop and Chair assets. Keep the scene dimensions stable across devices.</p>
+<figure class="code"><figcaption><span>StudyRoomScene.java</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">package com.appengers.climatechangegameapp.scenes;
+
+import com.appengers.climatechangegameapp.Direction;
+import com.appengers.climatechangegameapp.Player;
+import com.appengers.climatechangegameapp.Scene;
+import com.appengers.climatechangegameapp.SpriteManager;
+import com.appengers.climatechangegameapp.gameplay.objects.Chair;
+import com.appengers.climatechangegameapp.gameplay.objects.StudyDesk;
+
+public class StudyRoomScene extends Scene {
+    public StudyRoomScene() {
+        super(&quot;Study Room&quot;, 640, 360);
+    }
+
+    @Override
+    public void init() {
+        backdrop = SpriteManager.getSprite(&quot;images/backdrops/college_campus_dorm.png&quot;);
+        addGameObject(&quot;Player&quot;, new Player(300, 245));
+        addGameObject(&quot;Desk&quot;, new StudyDesk(Direction.DOWN, 110, 72));
+        addGameObject(&quot;Chair&quot;, new Chair(Direction.UP, 146, 166));
+        super.init();
+        camera.fitToScene();
+    }
+
+    @Override
+    public void onEnter() {
+        findGameObjectById(&quot;Player&quot;).setPos(300, 245);
+    }
+}</code></pre></figure>
+<p>This demo room has no boundary colliders; add the four RoomWalls boxes from the Collider guide before super.init() if the player must stay inside. The onEnter method resets the player to a safe spawn on every visit. Leave it out if you want the saved in-memory position retained.</p>
+<h2 id="register-the-scene">Register the scene</h2>
+<p>Add an import for your new class and one entry to <code>SceneRegistry.createScenes()</code>. The current registry already contains TestScene, TestScene2 and CollegeRoomScene.</p>
+<figure class="code"><figcaption><span>SceneRegistry.java — example with the new entry</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">package com.appengers.climatechangegameapp;
+
+import com.appengers.climatechangegameapp.scenes.CollegeRoomScene;
+import com.appengers.climatechangegameapp.scenes.StudyRoomScene;
+import com.appengers.climatechangegameapp.scenes.TestScene;
+import com.appengers.climatechangegameapp.scenes.TestScene2;
+import java.util.HashMap;
+
+public class SceneRegistry {
+    public static HashMap&lt;String, Scene&gt; createScenes() {
+        HashMap&lt;String, Scene&gt; scenes = new HashMap&lt;&gt;();
+        scenes.put(&quot;TestScene&quot;, new TestScene());
+        scenes.put(&quot;TestScene2&quot;, new TestScene2());
+        scenes.put(&quot;CollegeRoomScene&quot;, new CollegeRoomScene());
+        scenes.put(&quot;StudyRoomScene&quot;, new StudyRoomScene());
+        return scenes;
+    }
+}</code></pre></figure>
+<p>Game.init() calls SceneManager.init(), which calls createScenes(). The scene instances are constructed once per engine initialization. To change the initial new-game location, change the fallback <code>SceneManager.setInitialScene("CollegeRoomScene")</code> in Game.init(). If loading a valid save, its registry key takes precedence.</p>
+<h2 id="scene-lifecycle">Scene lifecycle</h2>
+<div class="life"><div><strong>First visit</strong><span>enter()</span><i>↓</i><span>init() → GameObject.init()</span><i>↓</i><span>onEnter()</span><i>↓</i><span>update() + draw()</span></div><div><strong>Leave</strong><span>exit()</span><i>↓</i><span>onExit()</span><i>↓</i><span>Clear manager registrations</span></div><div><strong>Return</strong><span>enter()</span><i>↓</i><span>Re-register colliders and handlers</span><i>↓</i><span>onEnter()</span><i>↓</i><span>update() + draw()</span></div></div>
+<div class="table-wrap"><table><thead><tr><th scope="col">Method</th><th scope="col">When it runs / what to do</th></tr></thead><tbody><tr><td><code>Scene(name, width, height)</code></td><td>Construct scene (positive dimensions, nonblank name), create camera. Keep one-time configuration here.</td></tr><tr><td><code>init()</code></td><td>First enter only. Set up backdrop, add objects, call super.init() to initialize objects and mark the scene initialized.</td></tr><tr><td><code>enter()</code></td><td>Final wrapper called by manager, not overridden. First visit calls init(); revisit registers retained collider/animation objects; then calls onEnter().</td></tr><tr><td><code>onEnter()</code></td><td>Every visit, including first. Reset spawn, refresh transient state, or resume scene-specific logic.</td></tr><tr><td><code>update(float deltaTime)</code></td><td>Normal active frames. super.update() updates objects, runs collisions and manager animations; returns early during dialogue.</td></tr><tr><td><code>draw(Canvas canvas, Paint paint)</code></td><td>Draws cropped backdrop, updates cached draw membership, sorts by layer and bottom Y, draws objects.</td></tr><tr><td><code>exit()</code></td><td>Final wrapper called by manager. Calls onExit(), then clears active AnimationManager and CollisionManager lists.</td></tr><tr><td><code>onExit()</code></td><td>Every departure. Use for custom cleanup or state changes before the manager unregisters the scene's objects.</td></tr></tbody></table></div>
+<aside class="callout tip"><strong>What persists</strong><div>Leaving a scene does not destroy its GameObjects or reset their positions, sprites, clip counters or fields. When revisited, only the active manager registrations are restored. This is session memory, not a full save system. The supplied SaveManager stores active scene and player coordinates, not all object state. Do not add duplicate furniture each onEnter().</div></aside>
+<h2 id="protected-fields-and-getters">Protected fields and getters</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col">Member / signature</th><th scope="col">What it does</th></tr></thead><tbody><tr><td><code>protected int sceneWidth, sceneHeight</code></td><td>World dimensions; normally fixed after construction.</td></tr><tr><td><code>protected Camera camera</code></td><td>Scene-owned camera.</td></tr><tr><td><code>protected HashMap&lt;String, GameObject&gt; gameObjects</code></td><td>Object map; add through the supplied methods rather than mutating it during iteration.</td></tr><tr><td><code>protected boolean renderOrderNeedChanging</code></td><td>Marks cached render membership dirty. addGameObject() sets it.</td></tr><tr><td><code>protected Sprite backdrop</code></td><td>Optional background Sprite, drawn with top-left anchored cover crop.</td></tr><tr><td><code>protected volatile WeatherType weather = WeatherType.CLEAR</code></td><td>Current weather: CLEAR, RAIN or STORM.</td></tr><tr><td><code>getSceneWidth(); getSceneHeight()</code></td><td>Return world width/height.</td></tr><tr><td><code>getCamera()</code></td><td>Return the owned camera.</td></tr><tr><td><code>getSceneName()</code></td><td>Return display name.</td></tr><tr><td><code>isInitialized()</code></td><td>True after super.init() finishes.</td></tr><tr><td><code>getWeather(); setWeather(WeatherType weather)</code></td><td>Read/set scene weather, picked up by Game.update().</td></tr><tr><td><code>findGameObjectById(String id)</code></td><td>Return matching GameObject or null.</td></tr><tr><td><code>addGameObject(...)</code></td><td>Five overloads covered in the Placing Objects guide.</td></tr></tbody></table></div>
+<h2 id="example-2-a-scrolling-outdoor-scene">Example 2: a scrolling outdoor scene</h2>
+<p>This example reuses the existing map drawable. A large scene has a dynamic camera viewport centred on the player and clamped to its bounds.</p>
+<figure class="code"><figcaption><span>CampusScene.java</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">package com.appengers.climatechangegameapp.scenes;
+
+import com.appengers.climatechangegameapp.Player;
+import com.appengers.climatechangegameapp.R;
+import com.appengers.climatechangegameapp.Scene;
+import com.appengers.climatechangegameapp.Sprite;
+import com.appengers.climatechangegameapp.SpriteManager;
+import com.appengers.climatechangegameapp.weather.WeatherType;
+
+public class CampusScene extends Scene {
+    public CampusScene() {
+        super(&quot;UM Campus&quot;, 1920, 1080);
+    }
+
+    @Override
+    public void init() {
+        backdrop = new Sprite(SpriteManager.get(R.drawable.map));
+        addGameObject(&quot;Player&quot;, new Player(200, 200));
+        super.init();
+        camera.resetViewportSize();
+        camera.setTarget(findGameObjectById(&quot;Player&quot;));
+        setWeather(WeatherType.RAIN);
+    }
+}</code></pre></figure>
+<p>Add CampusScene to SceneRegistry just as you did with StudyRoomScene. The map should have a matching aspect ratio or be designed for the top-left cover crop. For outdoor play, define physical boundaries and obstacles in world coordinates.</p>
+<h2 id="fixed-versus-dynamic-viewports">Fixed versus dynamic viewports</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col">Camera setup</th><th scope="col">Behaviour</th></tr></thead><tbody><tr><td><code>camera.fitToScene()</code></td><td>Custom viewport same size as scene, clears target and sets position to (0,0). The whole room is visible, with black bars if the screen ratio differs.</td></tr><tr><td><code>camera.resetViewportSize()</code> + <code>setTarget(player)</code></td><td>Follow the default dynamic viewport (height 360, width based on surface aspect ratio) and move with the player.</td></tr><tr><td><code>camera.setViewportSize(480, 270)</code></td><td>Custom smaller viewport, giving a zoomed view. The target stays set unless explicitly cleared.</td></tr><tr><td><code>camera.setTarget(null); camera.setPos(0, 0)</code></td><td>Manually position a camera; camera.update() still clamps it to scene bounds.</td></tr></tbody></table></div>
+<div class="compare"><div><div class="viewport-demo"><div class="room-small"></div></div><strong>Fixed room</strong><p>16:9 world inside a wider surface, with bars.</p></div><div><div class="viewport-demo scrolling"><div></div></div><strong>Scrolling scene</strong><p>Viewport shows part of a larger world.</p></div></div>
+<p>GameView calculates default viewport width as round(360 × surface width / surface height). Game.draw() fits the camera viewport to the surface using Math.min and centers it. GameView clears the canvas black. The source Scene constructor copies only its supplied world dimensions; do not copy changing default viewport values into those dimensions if you want consistent furniture/collider positions.</p>
+<h2 id="camera-reference">Camera reference</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col">Member / signature</th><th scope="col">What it does</th></tr></thead><tbody><tr><td><code>new Camera(int viewportWidth, int viewportHeight, Scene parentScene)</code></td><td>Public custom-viewport constructor; Scene already creates its standard camera.</td></tr><tr><td><code>update()</code></td><td>Refresh default viewport if not custom, centre on target, then clamp position. Game.update() calls it.</td></tr><tr><td><code>getX(); getY(); getViewportWidth(); getViewportHeight()</code></td><td>Current camera top-left and visible world dimensions.</td></tr><tr><td><code>setViewportSize(int width, int height)</code></td><td>Validate positive dimensions and set usingCustomViewport to true.</td></tr><tr><td><code>setTarget(GameObject target)</code></td><td>Follow target; null disables following.</td></tr><tr><td><code>setPos(float x, float y)</code></td><td>Set manual position, which is clamped on update.</td></tr><tr><td><code>resetViewportSize()</code></td><td>Use SceneManager's current default width/height again.</td></tr><tr><td><code>fitToScene()</code></td><td>Show entire scene; clear target and position at origin.</td></tr></tbody></table></div>
+<aside class="callout tip"><strong>Drawing and update overrides</strong><div>Call super.draw(canvas, paint) to retain default scene rendering. Call super.update(deltaTime) to retain object, collision and animation processing. If overriding update to do gameplay work, remember the base method's dialogue early return does not automatically return from your override.</div></aside><p>For a full camera walkthrough with fixed rooms, zoom and viewport calculations, see <a href="camera.html">Camera system</a>.</p>
+<div class="pager"><a href="colliders.html"><small>Previous</small>Colliders and triggers</a><a href="transitions.html"><small>Next</small>Switching between scenes →</a></div>
+<footer>UM Climate Change Game · Developer guide</footer>
+</main>
+<aside class="toc" aria-label="On this page"><strong>On this page</strong><a href="#scene-dimensions-and-id">Scene dimensions and ID</a><a href="#example-1-create-a-fixed-camera-room">Example 1: create a fixed-camera room</a><a href="#register-the-scene">Register the scene</a><a href="#scene-lifecycle">Scene lifecycle</a><a href="#protected-fields-and-getters">Protected fields and getters</a><a href="#example-2-a-scrolling-outdoor-scene">Example 2: a scrolling outdoor scene</a><a href="#fixed-versus-dynamic-viewports">Fixed versus dynamic viewports</a><a href="#camera-reference">Camera reference</a><a class="back-top" href="#content">Back to top ↑</a></aside>
+</div>
+<dialog id="search-dialog"><div class="search-head"><label for="search-input">Search documentation</label><button type="button" class="search-close">Close</button></div><input id="search-input" type="search" placeholder="e.g. collider, init, camera" autocomplete="off"><div id="search-results" aria-live="polite"></div></dialog>
+</body>
+</html>

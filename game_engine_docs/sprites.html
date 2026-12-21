@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Working with sprites | UM Game Engine Docs</title>
+<link rel="stylesheet" href="assets/style.css">
+<script defer src="assets/search-index.js"></script>
+<script defer src="assets/docs.js"></script>
+</head>
+<body data-page="sprites">
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar"><div class="top-inner"><a href="index.html" class="brand"><span class="brand-mark" aria-hidden="true">UM</span><span>Climate Game <strong>Engine Docs</strong></span></a><nav class="header-tabs" aria-label="Sections"><a class="active" href="index.html">Guide</a><a class="" href="tutorials.html">Tutorials</a></nav><div class="top-actions"><button class="search-open" type="button">Search docs <kbd>Ctrl K</kbd></button><button class="menu-toggle" type="button" aria-expanded="false" aria-controls="sidebar">Menu</button></div></div></header>
+<div class="shell">
+<aside class="sidebar" id="sidebar" aria-label="Documentation navigation"><nav><div class="nav-label">Core guide</div><a class="nav-link" href="index.html"><span>Overview</span></a><a class="nav-link" href="gameobjects.html"><span>GameObjects</span></a><a class="nav-link active" href="sprites.html" aria-current="page"><span>Sprites</span></a><a class="nav-link" href="animations.html"><span>Animations</span></a><a class="nav-link" href="placement.html"><span>Placing objects</span></a><a class="nav-link" href="sceneobject.html"><span>SceneObject</span></a><a class="nav-link" href="colliders.html"><span>Colliders</span></a><a class="nav-link" href="scenes.html"><span>Scenes & lifecycle</span></a><a class="nav-link" href="transitions.html"><span>Switching scenes</span></a><div class="nav-label">Engine & gameplay</div><a class="nav-link" href="dialogue.html"><span>Dialogue system</span></a><a class="nav-link" href="interaction.html"><span>Interactable objects</span></a><a class="nav-link" href="camera.html"><span>Camera system</span></a><a class="nav-link" href="assets.html"><span>Asset management</span></a><a class="nav-link" href="input.html"><span>Joystick input</span></a><a class="nav-link" href="ui.html"><span>UI system</span><span class="wip-tag">WIP</span></a><a class="nav-link" href="weather.html"><span>Weather system</span><span class="wip-tag">WIP</span></a><a class="nav-link" href="audio.html"><span>Audio system</span><span class="wip-tag">WIP</span></a><a class="nav-link" href="save.html"><span>Save system</span><span class="wip-tag">WIP</span></a></nav><div class="source-note">Java · Android SurfaceView<br>Source snapshot: 21 Dec 2026</div></aside>
+<main id="content">
+<div class="breadcrumb"><a href="index.html">Documentation</a><span>/</span>Working with sprites</div>
+<h1>Working with sprites</h1>
+<p class="lead">Load images, switch variants and choose how a sprite fits its GameObject.</p>
+<h2 id="three-parts-of-the-sprite-system">Three parts of the sprite system</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col">Class</th><th scope="col">Responsibility</th></tr></thead><tbody><tr><td><code>SpriteManager</code></td><td>Loads and caches Android Bitmap objects by asset path or drawable resource ID.</td></tr><tr><td><code>Sprite</code></td><td>Wraps a Bitmap with its pixel width and height.</td></tr><tr><td><code>SpriteHandler</code></td><td>Per-GameObject map from String IDs to Sprites; stores the current sprite and crop option.</td></tr></tbody></table></div>
+<h2 id="load-an-image-from-assets">Load an image from assets</h2>
+<p>Place the image under <code>app/src/main/assets/</code>. Pass the relative path without the assets prefix. Paths and filenames must match exactly. PNG is useful for transparent furniture.</p>
+<figure class="code"><figcaption><span>Folder example</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="text">app/src/main/assets/
+  default_sprite_32.png
+  images/
+    sprites/
+      furniture/
+        chair/
+          desk_chair_down.png
+          desk_chair_up.png
+          desk_chair_left.png
+          desk_chair_right.png
+    backdrops/
+      college_campus_dorm.png</code></pre></figure>
+<figure class="code"><figcaption><span>Inside GameObject.init()</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">spriteHandler.addSprite(&quot;chair_down&quot;, SpriteManager.getSprite(
+        &quot;images/sprites/furniture/chair/desk_chair_down.png&quot;));
+spriteHandler.setCurrentSprite(&quot;chair_down&quot;);</code></pre></figure>
+<p>The ID <code>chair_down</code> is local to this handler. It is not the asset path, not the object's scene ID, and not a key shared by all objects. Reusing the same ID on a different object is fine.</p>
+<h2 id="load-from-drawable-resources">Load from drawable resources</h2>
+<figure class="code"><figcaption><span>Alternative image source</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">spriteHandler.addSprite(&quot;player&quot;, new Sprite(SpriteManager.get(R.drawable.player)));
+spriteHandler.setCurrentSprite(&quot;player&quot;);</code></pre></figure>
+<p>Import <code>com.appengers.climatechangegameapp.R</code> when in a different package. <code>SpriteManager.get()</code> returns a Bitmap; use <code>new Sprite(bitmap)</code> to wrap it. <code>getSprite(String)</code> wraps an asset Bitmap for you.</p>
+<h2 id="switch-sprites-at-runtime">Switch sprites at runtime</h2>
+<p>This example keeps two chair views and changes the selected sprite. For a permanent direction, use SceneObject to load only the view you need.</p>
+<figure class="code"><figcaption><span>In init()</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">spriteHandler.addSprite(&quot;down&quot;, SpriteManager.getSprite(
+        &quot;images/sprites/furniture/chair/desk_chair_down.png&quot;));
+spriteHandler.addSprite(&quot;up&quot;, SpriteManager.getSprite(
+        &quot;images/sprites/furniture/chair/desk_chair_up.png&quot;));
+spriteHandler.setCurrentSprite(&quot;down&quot;);</code></pre></figure>
+<figure class="code"><figcaption><span>In a method such as faceUp()</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">spriteHandler.setCurrentSprite(&quot;up&quot;);</code></pre></figure>
+<aside class="callout warn"><strong>Check IDs</strong><div>setCurrentSprite(id) assigns the result of get(id). An unknown ID sets currentSprite to null, so the next draw may crash. The handler has an initial default sprite, but selecting a nonexistent ID bypasses it.</div></aside>
+<h2 id="fit-versus-crop">Fit versus crop</h2>
+<div class="compare"><div><div class="fit-demo"><span class="tall-sprite"></span></div><strong>Fit · false (default)</strong><p>Math.min: entire image fits. Any extra space is to the right or bottom.</p></div><div><div class="fit-demo crop"><span class="tall-sprite"></span></div><strong>Crop · true</strong><p>Math.max: fills the bounds, preserving shape; excess is clipped on the right or bottom.</p></div></div>
+<figure class="code"><figcaption><span>Choose a mode</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">spriteHandler.setCropSprite(false); // Fit the entire image, top-left anchored.
+spriteHandler.setCropSprite(true);  // Fill the box and clip the excess.</code></pre></figure>
+<p>Example: a 100 × 200 sprite drawn into 150 × 150 world-unit bounds fits at 75 × 150, or covers at 150 × 300 and crops the bottom half. Neither mode stretches the image. Colliders still use explicit world-unit geometry; they do not shrink when a sprite fits into smaller bounds.</p>
+<p>The same mode is used for animation frames. Keep frames at consistent dimensions and anchors to avoid visual jumps.</p>
+<h2 id="spritehandler-method-reference">SpriteHandler method reference</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col">Member / signature</th><th scope="col">What it does</th></tr></thead><tbody><tr><td><code>addSprite(String id, Sprite sprite)</code></td><td>Insert a sprite into the local map. Reusing an ID replaces its entry, but does not automatically update the selected reference.</td></tr><tr><td><code>removeSprite(String id)</code></td><td>Remove a map entry. Does not clear or change currentSprite if the removed entry was selected.</td></tr><tr><td><code>replaceSprite(String id, Sprite sprite)</code></td><td>Replace an ID's image and update the selected reference if it matched the old image.</td></tr><tr><td><code>replaceSprite(String oldId, String newID, Sprite sprite)</code></td><td>Replace and optionally rename the local ID. Selection follows when appropriate.</td></tr><tr><td><code>get(String id)</code></td><td>Return the sprite registered under this ID, or null.</td></tr><tr><td><code>getCurrentSprite(); setCurrentSprite(String id)</code></td><td>Read/select the current static Sprite.</td></tr><tr><td><code>listSpriteNames()</code></td><td>Return an array of registered IDs; map order is not guaranteed.</td></tr><tr><td><code>setCropSprite(boolean cropSprite); getCropSprite()</code></td><td>Set/query cover versus fit behaviour.</td></tr><tr><td><code>getSpriteHandler()</code></td><td>Returns this handler itself; generally call GameObject.getSpriteHandler() instead.</td></tr></tbody></table></div>
+<figure class="code"><figcaption><span>Example: update an existing sprite ID</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">spriteHandler.replaceSprite(&quot;down&quot;, SpriteManager.getSprite(
+        &quot;images/sprites/furniture/chair/desk_chair_up.png&quot;));
+String[] names = spriteHandler.listSpriteNames();
+Sprite selected = spriteHandler.getCurrentSprite();</code></pre></figure>
+<h2 id="sprite-and-spritemanager-method-reference">Sprite and SpriteManager method reference</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col">Member / signature</th><th scope="col">What it does</th></tr></thead><tbody><tr><td><code>new Sprite(String path); new Sprite(Bitmap bitmap)</code></td><td>Create a sprite from an asset path or an existing Bitmap.</td></tr><tr><td><code>Sprite.getBitmap(); getWidth(); getHeight()</code></td><td>Read the Bitmap and dimensions in image pixels.</td></tr><tr><td><code>SpriteManager.init(Context context)</code></td><td>Set application Resources and AssetManager. Called by Game.init().</td></tr><tr><td><code>SpriteManager.get(int resourceId); get(String assetPath)</code></td><td>Get a cached or newly decoded Bitmap. Both are synchronized.</td></tr><tr><td><code>SpriteManager.getSprite(String assetPath)</code></td><td>Make a Sprite wrapper for the cached Bitmap.</td></tr><tr><td><code>SpriteManager.getAnimationClip(String path)</code></td><td>Get an array of Sprites from a folder, sorted by filenames. Used by AnimationClip.</td></tr><tr><td><code>SpriteManager.clear()</code></td><td>Clear the Bitmap caches; it does not explicitly recycle Bitmaps still held by existing sprites.</td></tr></tbody></table></div>
+<aside class="callout tip"><strong>Avoid loading every frame</strong><div>Register assets in init(), then switch IDs. SpriteManager caches decoded Bitmaps and its asset-loading InputStream uses try-with-resources. Loading new wrappers in update() is unnecessary work. Do not clear the global sprite cache on each scene exit.</div></aside><p>See <a href="assets.html">Asset management</a> for the full asset folder layout and SpriteManager API.</p>
+<div class="pager"><a href="gameobjects.html"><small>Previous</small>GameObjects</a><a href="animations.html"><small>Next</small>Working with animations →</a></div>
+<footer>UM Climate Change Game · Developer guide</footer>
+</main>
+<aside class="toc" aria-label="On this page"><strong>On this page</strong><a href="#three-parts-of-the-sprite-system">Three parts of the sprite system</a><a href="#load-an-image-from-assets">Load an image from assets</a><a href="#load-from-drawable-resources">Load from drawable resources</a><a href="#switch-sprites-at-runtime">Switch sprites at runtime</a><a href="#fit-versus-crop">Fit versus crop</a><a href="#spritehandler-method-reference">SpriteHandler method reference</a><a href="#sprite-and-spritemanager-method-reference">Sprite and SpriteManager method reference</a><a class="back-top" href="#content">Back to top ↑</a></aside>
+</div>
+<dialog id="search-dialog"><div class="search-head"><label for="search-input">Search documentation</label><button type="button" class="search-close">Close</button></div><input id="search-input" type="search" placeholder="e.g. collider, init, camera" autocomplete="off"><div id="search-results" aria-live="polite"></div></dialog>
+</body>
+</html>
