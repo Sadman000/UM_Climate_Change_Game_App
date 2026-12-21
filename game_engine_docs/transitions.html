@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Switching between scenes | UM Game Engine Docs</title>
+<link rel="stylesheet" href="assets/style.css">
+<script defer src="assets/search-index.js"></script>
+<script defer src="assets/docs.js"></script>
+</head>
+<body data-page="transitions">
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar"><div class="top-inner"><a href="index.html" class="brand"><span class="brand-mark" aria-hidden="true">UM</span><span>Climate Game <strong>Engine Docs</strong></span></a><nav class="header-tabs" aria-label="Sections"><a class="active" href="index.html">Guide</a><a class="" href="tutorials.html">Tutorials</a></nav><div class="top-actions"><button class="search-open" type="button">Search docs <kbd>Ctrl K</kbd></button><button class="menu-toggle" type="button" aria-expanded="false" aria-controls="sidebar">Menu</button></div></div></header>
+<div class="shell">
+<aside class="sidebar" id="sidebar" aria-label="Documentation navigation"><nav><div class="nav-label">Core guide</div><a class="nav-link" href="index.html"><span>Overview</span></a><a class="nav-link" href="gameobjects.html"><span>GameObjects</span></a><a class="nav-link" href="sprites.html"><span>Sprites</span></a><a class="nav-link" href="animations.html"><span>Animations</span></a><a class="nav-link" href="placement.html"><span>Placing objects</span></a><a class="nav-link" href="sceneobject.html"><span>SceneObject</span></a><a class="nav-link" href="colliders.html"><span>Colliders</span></a><a class="nav-link" href="scenes.html"><span>Scenes & lifecycle</span></a><a class="nav-link active" href="transitions.html" aria-current="page"><span>Switching scenes</span></a><div class="nav-label">Engine & gameplay</div><a class="nav-link" href="dialogue.html"><span>Dialogue system</span></a><a class="nav-link" href="interaction.html"><span>Interactable objects</span></a><a class="nav-link" href="camera.html"><span>Camera system</span></a><a class="nav-link" href="assets.html"><span>Asset management</span></a><a class="nav-link" href="input.html"><span>Joystick input</span></a><a class="nav-link" href="ui.html"><span>UI system</span><span class="wip-tag">WIP</span></a><a class="nav-link" href="weather.html"><span>Weather system</span><span class="wip-tag">WIP</span></a><a class="nav-link" href="audio.html"><span>Audio system</span><span class="wip-tag">WIP</span></a><a class="nav-link" href="save.html"><span>Save system</span><span class="wip-tag">WIP</span></a></nav><div class="source-note">Java · Android SurfaceView<br>Source snapshot: 21 Dec 2026</div></aside>
+<main id="content">
+<div class="breadcrumb"><a href="index.html">Documentation</a><span>/</span>Switching between scenes</div>
+<h1>Switching between scenes</h1>
+<p class="lead">Request transitions, build a portal and prevent re-entry loops.</p>
+<h2 id="request-a-scene-change">Request a scene change</h2>
+<p>SceneManager.switchScenes() accepts the registry ID, not the user-facing scene name. Its fadeTime argument is a non-negative integer in seconds per fade phase.</p>
+<figure class="code"><figcaption><span>Go to a registered scene</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">SceneManager.switchScenes(&quot;TestScene2&quot;, 2);</code></pre></figure>
+<p>This requests a 2-second fade to black, swaps scenes, then a 2-second fade back in (about four seconds in total). Use 0 for no timed fade; the state machine still goes through its load and fade states over updates.</p>
+<figure class="code"><figcaption><span>Validate a target before requesting it</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">String destination = &quot;CollegeRoomScene&quot;;
+if (SceneManager.hasScene(destination)) {
+    SceneManager.switchScenes(destination, 1);
+}</code></pre></figure>
+<aside class="callout tip"><strong>Do not use setInitialScene() for travel</strong><div>setInitialScene() selects and enters a scene directly and does not exit the existing scene. Use it at startup only. Use switchScenes() during gameplay so the old scene's managers are cleared correctly.</div></aside>
+<h2 id="what-happens-during-the-transition">What happens during the transition</h2>
+<div class="pipeline fade-pipe"><span>IDLE</span><b>→</b><span>FADE_OUT</span><b>→</b><span>LOAD</span><b>→</b><span>FADE_IN</span><b>→</b><span>IDLE</span></div>
+<ol><li>switchScenes stores a request in an AtomicReference. The next idle update consumes it.</li><li>FADE_OUT increases the black overlay alpha to 255. Gameplay updates stop during the transition.</li><li>LOAD calls the old scene's exit(), selects the target and calls its enter(). If new, the target initializes; otherwise it re-registers its objects' managers.</li><li>FADE_IN reduces the black overlay alpha back to zero. At completion the scene name banner is requested via UI.showSceneBanner(), then gameplay resumes.</li></ol>
+<p>Invalid destination IDs or negative fade durations are silently ignored by switchScenes(). There is no public transition-active or cancel API. Requests can overwrite another pending request, and a request received during a fade is held until the manager returns to IDLE. Avoid calling switchScenes() repeatedly from overlapping colliders.</p>
+<h2 id="example-a-safer-reusable-portal">Example: a safer reusable portal</h2>
+<p>The uploaded project already has a lowercase <code>portal</code> class using the hard-coded labels 'Scene 1' and 'Scene 2'. The sample below is a separate replacement class that accepts any valid registry key, checks the collision is with the Player, and prevents repeated requests from the same portal.</p>
+<figure class="code"><figcaption><span>ScenePortal.java (new example class)</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">package com.appengers.climatechangegameapp.gameplay.objects;
+
+import com.appengers.climatechangegameapp.Player;
+import com.appengers.climatechangegameapp.SceneManager;
+import com.appengers.climatechangegameapp.gameplay.Collidable;
+import com.appengers.climatechangegameapp.gameplay.GameObject;
+
+public class ScenePortal extends GameObject implements Collidable {
+    private final String destination;
+    private boolean requested;
+
+    public ScenePortal(String destination, float x, float y) {
+        this.destination = destination;
+        setPos(x, y);
+        width = 32;
+        height = 32;
+    }
+
+    @Override
+    public void init() {
+        setVisible(false);
+        addCollider(true, true);
+    }
+
+    @Override
+    public void onCollision(GameObject other) {
+        if (requested || !(other instanceof Player)) {
+            return;
+        }
+        if (!SceneManager.hasScene(destination)) {
+            return;
+        }
+        requested = true;
+        SceneManager.switchScenes(destination, 1);
+    }
+
+    public void reset() {
+        requested = false;
+    }
+}</code></pre></figure>
+<figure class="code"><figcaption><span>Inside CollegeRoomScene.init(), before super.init()</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">addGameObject(&quot;ExitPortal&quot;, new ScenePortal(&quot;TestScene&quot;, 200, 312));</code></pre></figure>
+<p>The 32 × 32 trigger is inside the room, immediately above the solid bottom wall. It does not physically block the player. Import the new class in your scene. You may use the existing portal class instead, but it expects its two alias strings and lacks the player/one-shot guards.</p>
+<h2 id="avoid-bouncing-between-scenes">Avoid bouncing between scenes</h2>
+<p>Because Scene.enter() does not reset initialized GameObjects, the Player in a scene can still be standing inside the portal they used to leave it. On return, the trigger detects the overlap and requests another transition.</p>
+<div class="compare"><div><div class="portal-demo bad"><span class="portal-zone">Exit</span><span class="dot"></span></div><strong>Bad spawn</strong><p>Player overlaps the exit and immediately leaves.</p></div><div><div class="portal-demo good"><span class="portal-zone">Exit</span><span class="dot"></span></div><strong>Safe spawn</strong><p>Player begins outside the exit footprint.</p></div></div>
+<figure class="code"><figcaption><span>Inside CollegeRoomScene: spawn and rearm on every visit</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">@Override
+public void onEnter() {
+    GameObject player = findGameObjectById(&quot;Player&quot;);
+    player.setPos(300, 245);
+
+    ScenePortal exit = (ScenePortal) findGameObjectById(&quot;ExitPortal&quot;);
+    exit.reset();
+}</code></pre></figure>
+<p>Call reset() on each of your ScenePortal instances on entry after placing the Player outside them. The names must match the exact IDs you registered. This example assumes both objects exist because init() added them before super.init(). If loading a save, Game.init() restores player coordinates after onEnter(); a save made inside a portal may still need an arrival-position guard.</p>
+<h2 id="different-doors-different-arrivals">Different doors, different arrivals</h2>
+<p>The current switchScenes API only carries a target scene ID and fade duration. It does not tell the new scene which door was used or provide spawn coordinates. If the same location connects to multiple locations, keep a small arrival record that contains destination ID and an entrance ID. Set it when entering a portal; consume it in the destination scene's onEnter() and look up the local position. Do not assume SceneManager.getCurrentSceneName() returns the previous scene in onEnter(): the manager sets it to the destination before calling enter().</p>
+<figure class="code"><figcaption><span>Simple destination-side convention (example)</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">// In a destination scene&#x27;s onEnter(), after receiving an entrance ID:
+GameObject player = findGameObjectById(&quot;Player&quot;);
+switch (entranceId) {
+    case &quot;north&quot;:
+        player.setPos(300, 112);
+        break;
+    case &quot;south&quot;:
+        player.setPos(300, 245);
+        break;
+    default:
+        player.setPos(300, 245);
+}</code></pre></figure>
+<p>This snippet illustrates the destination-side branch. entranceId is a variable you must define and populate in your own arrival context; there is no built-in entranceId field.</p>
+<h2 id="scenemanager-reference">SceneManager reference</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col">Member / signature</th><th scope="col">What it does</th></tr></thead><tbody><tr><td><code>init()</code></td><td>Replace scene registry with SceneRegistry.createScenes(). Called during Game.init().</td></tr><tr><td><code>setInitialScene(String name)</code></td><td>Select and enter registered scene at startup. Throws for unknown name.</td></tr><tr><td><code>hasScene(String name)</code></td><td>Check for a non-null registry key.</td></tr><tr><td><code>getCurrentScene(); getCurrentSceneName()</code></td><td>Read current Scene and registry key.</td></tr><tr><td><code>switchScenes(String name, int fadeTime)</code></td><td>Queue a transition. Integer seconds per fade phase; invalid names/durations ignored.</td></tr><tr><td><code>update(float deltaTime)</code></td><td>Process pending request/transition state or normal scene update. Called by Game.</td></tr><tr><td><code>getFadeAlpha()</code></td><td>Current black overlay opacity as an int between 0 and 255.</td></tr><tr><td><code>setGameViewportSize(int width, int height)</code></td><td>Set default viewport dimensions; rejects non-positive values.</td></tr><tr><td><code>getGameViewportWidth(); getGameViewportHeight()</code></td><td>Return current default dimensions; 640 × 360 until adjusted by GameView.</td></tr><tr><td><code>public static HashMap&lt;String, Scene&gt; scenes; public static Scene currentScene</code></td><td>Exposed fields in the source. Prefer registry/getter/transition methods over direct mutation.</td></tr></tbody></table></div>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col">Symptom</th><th scope="col">Check</th></tr></thead><tbody><tr><td>Scene does not change</td><td>Make sure the registry key exists and the fade time is nonnegative. Verify the trigger is reached by a non-static collider.</td></tr><tr><td>Instant scene bounce</td><td>Spawn outside the incoming portal; guard repeated requests and reset portal only after arranging a safe arrival.</td></tr><tr><td>Objects from old scene still collide</td><td>Switch via SceneManager, not setInitialScene. On exit the manager clears both collision queues and the active list.</td></tr><tr><td>Object not visible after switch</td><td>Check visibility, correct sprite ID, asset paths, camera bounds and render layer. Confirm super.init() was called on first load.</td></tr><tr><td>Animation not advancing</td><td>Ensure setAnimationHandler() was called and clip is playing. Dialogue and transitions pause normal scene updates.</td></tr></tbody></table></div>
+<aside class="callout tip"><strong>Testing checklist</strong><div>Visit each scene, leave and return twice. Test both directions of every portal, approach stationary triggers from all sides, check the black transition and make sure no old scene objects remain in active collision checks.</div></aside>
+<div class="pager"><a href="scenes.html"><small>Previous</small>Scenes and their lifecycle</a><a href="dialogue.html"><small>Next</small>Dialogue system →</a></div>
+<footer>UM Climate Change Game · Developer guide</footer>
+</main>
+<aside class="toc" aria-label="On this page"><strong>On this page</strong><a href="#request-a-scene-change">Request a scene change</a><a href="#what-happens-during-the-transition">What happens during the transition</a><a href="#example-a-safer-reusable-portal">Example: a safer reusable portal</a><a href="#avoid-bouncing-between-scenes">Avoid bouncing between scenes</a><a href="#different-doors-different-arrivals">Different doors, different arrivals</a><a href="#scenemanager-reference">SceneManager reference</a><a href="#troubleshooting">Troubleshooting</a><a class="back-top" href="#content">Back to top ↑</a></aside>
+</div>
+<dialog id="search-dialog"><div class="search-head"><label for="search-input">Search documentation</label><button type="button" class="search-close">Close</button></div><input id="search-input" type="search" placeholder="e.g. collider, init, camera" autocomplete="off"><div id="search-results" aria-live="polite"></div></dialog>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adding GameObjects to a Scene | UM Game Engine Docs</title>
+<link rel="stylesheet" href="assets/style.css">
+<script defer src="assets/search-index.js"></script>
+<script defer src="assets/docs.js"></script>
+</head>
+<body data-page="placement">
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar"><div class="top-inner"><a href="index.html" class="brand"><span class="brand-mark" aria-hidden="true">UM</span><span>Climate Game <strong>Engine Docs</strong></span></a><nav class="header-tabs" aria-label="Sections"><a class="active" href="index.html">Guide</a><a class="" href="tutorials.html">Tutorials</a></nav><div class="top-actions"><button class="search-open" type="button">Search docs <kbd>Ctrl K</kbd></button><button class="menu-toggle" type="button" aria-expanded="false" aria-controls="sidebar">Menu</button></div></div></header>
+<div class="shell">
+<aside class="sidebar" id="sidebar" aria-label="Documentation navigation"><nav><div class="nav-label">Core guide</div><a class="nav-link" href="index.html"><span>Overview</span></a><a class="nav-link" href="gameobjects.html"><span>GameObjects</span></a><a class="nav-link" href="sprites.html"><span>Sprites</span></a><a class="nav-link" href="animations.html"><span>Animations</span></a><a class="nav-link active" href="placement.html" aria-current="page"><span>Placing objects</span></a><a class="nav-link" href="sceneobject.html"><span>SceneObject</span></a><a class="nav-link" href="colliders.html"><span>Colliders</span></a><a class="nav-link" href="scenes.html"><span>Scenes & lifecycle</span></a><a class="nav-link" href="transitions.html"><span>Switching scenes</span></a><div class="nav-label">Engine & gameplay</div><a class="nav-link" href="dialogue.html"><span>Dialogue system</span></a><a class="nav-link" href="interaction.html"><span>Interactable objects</span></a><a class="nav-link" href="camera.html"><span>Camera system</span></a><a class="nav-link" href="assets.html"><span>Asset management</span></a><a class="nav-link" href="input.html"><span>Joystick input</span></a><a class="nav-link" href="ui.html"><span>UI system</span><span class="wip-tag">WIP</span></a><a class="nav-link" href="weather.html"><span>Weather system</span><span class="wip-tag">WIP</span></a><a class="nav-link" href="audio.html"><span>Audio system</span><span class="wip-tag">WIP</span></a><a class="nav-link" href="save.html"><span>Save system</span><span class="wip-tag">WIP</span></a></nav><div class="source-note">Java · Android SurfaceView<br>Source snapshot: 21 Dec 2026</div></aside>
+<main id="content">
+<div class="breadcrumb"><a href="index.html">Documentation</a><span>/</span>Adding GameObjects to a Scene</div>
+<h1>Adding GameObjects to a Scene</h1>
+<p class="lead">Place objects by ID or position, look them up and control their render order.</p>
+<h2 id="where-to-add-objects">Where to add objects</h2>
+<p>The scene stores GameObjects in a HashMap. For new scenes, put the scene's dimensions in its constructor, then construct and add objects inside its init() before calling super.init(). This avoids creating furniture for unvisited locations.</p>
+<figure class="code"><figcaption><span>Recommended pattern inside a Scene subclass</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">@Override
+public void init() {
+    backdrop = SpriteManager.getSprite(&quot;images/backdrops/college_campus_dorm.png&quot;);
+    addGameObject(&quot;Player&quot;, new Player(300, 245));
+    addGameObject(&quot;LeftChair&quot;, new Chair(Direction.UP, 148, 145));
+    addGameObject(&quot;LeftBed&quot;, new Bed(Direction.RIGHT, 16, 202));
+    super.init();
+    camera.fitToScene();
+}</code></pre></figure>
+<aside class="callout tip"><strong>Constructor placement also works</strong><div>Existing TestScene constructs its objects in the constructor, then calls super.init() later. That is supported because Game initializes SpriteManager first. Keep collider/animation registration in each object's init(), not in its constructor.</div></aside>
+<h2 id="all-addgameobject-overloads">All addGameObject overloads</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col">Member / signature</th><th scope="col">What it does</th></tr></thead><tbody><tr><td><code>addGameObject(String id, GameObject gameObject)</code></td><td>Give the object a stable ID; keep its own position and layer.</td></tr><tr><td><code>addGameObject(String id, GameObject gameObject, int layer)</code></td><td>Set a custom render layer while adding it.</td></tr><tr><td><code>addGameObject(String id, GameObject gameObject, float startX, float startY)</code></td><td>Set the object's position before adding it.</td></tr><tr><td><code>addGameObject(String id, GameObject gameObject, float startX, float startY, int layer)</code></td><td>Set position and layer before adding it.</td></tr><tr><td><code>addGameObject(GameObject gameObject)</code></td><td>Generate an ID from the object's class name and a duplicate suffix.</td></tr></tbody></table></div>
+<figure class="code"><figcaption><span>Examples inside init()</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">addGameObject(&quot;Desk&quot;, new StudyDesk(Direction.DOWN, 105, 70));
+addGameObject(&quot;Foreground&quot;, new Chair(Direction.DOWN, 200, 250), 1);
+addGameObject(&quot;Fridge&quot;, new MiniFridge(Direction.DOWN, 0, 0), 280, 80);
+addGameObject(&quot;Cabinet&quot;, new BedsideCabinet(Direction.DOWN, 0, 0), 25, 150, 1);
+addGameObject(new WasteBin(Direction.DOWN, 225, 132));</code></pre></figure>
+<p>Each addition sets the internal render-order dirty flag. The next scene draw rebuilds its cached list from the map. Use stable unique IDs for objects you plan to access later. Adding two objects with the same ID replaces the map value; the old object's manager registrations are not automatically removed.</p>
+<h2 id="find-and-manipulate-objects">Find and manipulate objects</h2>
+<figure class="code"><figcaption><span>Inside scene code</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">GameObject chair = findGameObjectById(&quot;LeftChair&quot;);
+if (chair != null) {
+    chair.setPos(160, 145);
+    chair.setRenderLayer(0);
+    chair.setVisible(true);
+}</code></pre></figure>
+<figure class="code"><figcaption><span>From another GameObject or system</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">Scene scene = SceneManager.getCurrentScene();
+GameObject player = scene.findGameObjectById(&quot;Player&quot;);
+if (player != null) {
+    player.setPos(300, 245);
+}</code></pre></figure>
+<p>Lookup uses the ID supplied to addGameObject, is case-sensitive and returns null when no exact ID exists. It does not look up class names or sprite IDs.</p>
+<h2 id="layers-and-y-sorting">Layers and Y-sorting</h2>
+<div class="compare sorting"><div><div class="sorting-picture"><span class="person behind"></span><span class="wardrobe"></span></div><strong>Player behind</strong><p>Player bottom Y is smaller.</p></div><div><div class="sorting-picture"><span class="wardrobe"></span><span class="person front"></span></div><strong>Player in front</strong><p>Player bottom Y is larger.</p></div></div>
+<p>Scene.draw() sorts by renderLayer first, then by the object's bottom Y (<code>getY() + getHeight()</code>). Lower layers draw first. Within the same layer, objects closer to the bottom of the screen draw later. The current code sorts each frame, even when membership has not changed.</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">Layer example</th><th scope="col">Use</th></tr></thead><tbody><tr><td><code>-1</code></td><td>Floor rugs and nonblocking ground decals.</td></tr><tr><td><code>0</code></td><td>Player, furniture, NPCs; allow Y-sorting to determine depth.</td></tr><tr><td><code>1</code></td><td>Objects that must always cover layer 0, for example a foreground canopy.</td></tr></tbody></table></div>
+<p>These numbers are conventions, not special engine constants. The backdrop is drawn before all GameObjects, regardless of their layer. Equal layer and bottom Y values have no explicit tie-breaker.</p>
+<h2 id="adding-objects-at-runtime">Adding objects at runtime</h2>
+<p>The engine's addGameObject methods only insert the object into the map, not call its init(). Adding after Scene.init() therefore needs explicit initialization. Do it at a safe point on the game thread before normal object iteration—for example from a scene's onEnter() with a guard, not inside GameObject.update() or an onCollision callback.</p>
+<figure class="code"><figcaption><span>Inside onEnter(): one-time dynamic placement</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">@Override
+public void onEnter() {
+    if (findGameObjectById(&quot;ExtraChair&quot;) == null) {
+        Chair chair = new Chair(Direction.DOWN, 320, 175);
+        addGameObject(&quot;ExtraChair&quot;, chair);
+        chair.init();
+    }
+}</code></pre></figure>
+<aside class="callout warn"><strong>No public removeGameObject API</strong><div>The supplied Scene has no public removal or deferred object-creation queue. Do not modify gameObjects while Scene.update() or Scene.draw() iterates it. Direct map removals also need to unregister colliders and animation handlers and refresh the render list. For now, hide/deactivate objects carefully or implement a deferred remove API.</div></aside>
+<div class="pager"><a href="animations.html"><small>Previous</small>Working with animations</a><a href="sceneobject.html"><small>Next</small>SceneObject →</a></div>
+<footer>UM Climate Change Game · Developer guide</footer>
+</main>
+<aside class="toc" aria-label="On this page"><strong>On this page</strong><a href="#where-to-add-objects">Where to add objects</a><a href="#all-addgameobject-overloads">All addGameObject overloads</a><a href="#find-and-manipulate-objects">Find and manipulate objects</a><a href="#layers-and-y-sorting">Layers and Y-sorting</a><a href="#adding-objects-at-runtime">Adding objects at runtime</a><a class="back-top" href="#content">Back to top ↑</a></aside>
+</div>
+<dialog id="search-dialog"><div class="search-head"><label for="search-input">Search documentation</label><button type="button" class="search-close">Close</button></div><input id="search-input" type="search" placeholder="e.g. collider, init, camera" autocomplete="off"><div id="search-results" aria-live="polite"></div></dialog>
+</body>
+</html>
