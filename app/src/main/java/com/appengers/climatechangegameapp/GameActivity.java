@@ -59,6 +59,7 @@ public class GameActivity extends AppCompatActivity {
 
         dialogueView = findViewById(R.id.dialogueView);
         DialogueManager.attach(dialogueView);
+        UI.attach(findViewById(R.id.gameUI));
 
         pauseButton.setOnClickListener(v -> {
             playClickSound();
@@ -268,6 +269,7 @@ public class GameActivity extends AppCompatActivity {
         if (pauseDialog != null) pauseDialog.dismiss();
         if (optionsDialog != null) optionsDialog.dismiss();
         DialogueManager.detach(dialogueView);
+        UI.detach(findViewById(R.id.gameUI));
         super.onDestroy();
     }
 }

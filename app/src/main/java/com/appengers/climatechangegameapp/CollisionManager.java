@@ -1,10 +1,10 @@
 package com.appengers.climatechangegameapp;
 
-import java.util.ArrayDeque;
 import java.util.ArrayList;
 
 import com.appengers.climatechangegameapp.gameplay.Collidable;
 import com.appengers.climatechangegameapp.gameplay.Collider;
+import com.appengers.climatechangegameapp.gameplay.ColliderGroup;
 import com.appengers.climatechangegameapp.gameplay.GameObject;
 
 /**
@@ -29,6 +29,18 @@ public class CollisionManager {
         }
     }
 
+    public static void addColliderGroup(ColliderGroup colliderGroup){
+        for (Collider collider : colliderGroup.getColliders()){
+            addCollider(collider);
+        }
+    }
+
+    public static void removeColliderGroup(ColliderGroup colliderGroup){
+        for (Collider collider : colliderGroup.getColliders()){
+            removeCollider(collider);
+        }
+    }
+
     public static void removeCollider(Collider collider){
         if (collider != null){
             removeQueue.add(collider);
@@ -45,6 +57,7 @@ public class CollisionManager {
     public static void clearColliders(){
         colliders.clear();
         removeQueue.clear();
+        addQueue.clear();
     }
 
     /**
@@ -69,24 +82,24 @@ public class CollisionManager {
             }
             for (Collider collider2 : colliders)
             {
-                // prevent self collisions
-                if (collider1 == collider2){
+                // prevent self collisions by checking if the colliders belong to the same collider group
+                if (collider1.getParentGameObject() == collider2.getParentGameObject()){
                     continue;
                 }
                 if (collider1.isCollidingWith(collider2)){
                     // push the object out only if both are not triggers
                     // though the moving collider should technically never be a trigger
                     if (!collider1.isTrigger() && !collider2.isTrigger()){
-                        pushObjectOutOfCollider(collider1.getParent(), collider2);
+                        pushObjectOutOfCollider(collider1, collider2);
                     }
 
-                    if (collider1.getParent() instanceof Collidable){
+                    if (collider1.getParentGameObject() instanceof Collidable){
                         // call the onCollision method of collider1 with collider2's gameobject as
                         // the argument. Do the same for collider2 (if instanceof Collider as well)
-                        ((Collidable) collider1.getParent()).onCollision(collider2.getParent());
+                        ((Collidable) collider1.getParentGameObject()).onCollision(collider2.getParentGameObject());
                     }
-                    if (collider2.getParent() instanceof Collidable){
-                        ((Collidable) collider2.getParent()).onCollision(collider1.getParent());
+                    if (collider2.getParentGameObject() instanceof Collidable){
+                        ((Collidable) collider2.getParentGameObject()).onCollision(collider1.getParentGameObject());
                     }
                 }
             }
@@ -100,18 +113,18 @@ public class CollisionManager {
      * Calculate how far the gameobject has to move in each direction to get out of the
      * collider, then move in the direction with the minimum distance
      *
-     * @param gameObject the {@link GameObject} currently inside the {@link Collider}
-     * @param collider the collider overlapping with the gameobject's collider
+     * @param c1 the {@link GameObject}'s collider currently inside another {@link Collider}
+     * @param c2 the collider overlapping with the gameobject's collider
      */
-    private static void pushObjectOutOfCollider(GameObject gameObject, Collider collider)
+    private static void pushObjectOutOfCollider(Collider c1, Collider c2)
     {
-        Collider c1 = gameObject.getCollider();
+        GameObject gameObject = c1.getParentGameObject();
 
         // calculate the distance required to escape in each direction
-        float left = c1.getX() + c1.getWidth() - collider.getX();
-        float right = collider.getX() + collider.getWidth() - c1.getX();
-        float up = c1.getY() + c1.getHeight() - collider.getY();
-        float down = collider.getY() + collider.getHeight() - c1.getY();
+        float left = c1.getX() + c1.getWidth() - c2.getX();
+        float right = c2.getX() + c2.getWidth() - c1.getX();
+        float up = c1.getY() + c1.getHeight() - c2.getY();
+        float down = c2.getY() + c2.getHeight() - c1.getY();
 
         // find the smallest distance
         float min = Math.min(Math.min(left, right), Math.min(up, down));
