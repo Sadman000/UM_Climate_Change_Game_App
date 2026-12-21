@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audio system (WIP) | UM Game Engine Docs</title>
+<link rel="stylesheet" href="assets/style.css">
+<script defer src="assets/search-index.js"></script>
+<script defer src="assets/docs.js"></script>
+</head>
+<body data-page="audio">
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar"><div class="top-inner"><a href="index.html" class="brand"><span class="brand-mark" aria-hidden="true">UM</span><span>Climate Game <strong>Engine Docs</strong></span></a><nav class="header-tabs" aria-label="Sections"><a class="active" href="index.html">Guide</a><a class="" href="tutorials.html">Tutorials</a></nav><div class="top-actions"><button class="search-open" type="button">Search docs <kbd>Ctrl K</kbd></button><button class="menu-toggle" type="button" aria-expanded="false" aria-controls="sidebar">Menu</button></div></div></header>
+<div class="shell">
+<aside class="sidebar" id="sidebar" aria-label="Documentation navigation"><nav><div class="nav-label">Core guide</div><a class="nav-link" href="index.html"><span>Overview</span></a><a class="nav-link" href="gameobjects.html"><span>GameObjects</span></a><a class="nav-link" href="sprites.html"><span>Sprites</span></a><a class="nav-link" href="animations.html"><span>Animations</span></a><a class="nav-link" href="placement.html"><span>Placing objects</span></a><a class="nav-link" href="sceneobject.html"><span>SceneObject</span></a><a class="nav-link" href="colliders.html"><span>Colliders</span></a><a class="nav-link" href="scenes.html"><span>Scenes & lifecycle</span></a><a class="nav-link" href="transitions.html"><span>Switching scenes</span></a><div class="nav-label">Engine & gameplay</div><a class="nav-link" href="dialogue.html"><span>Dialogue system</span></a><a class="nav-link" href="interaction.html"><span>Interactable objects</span></a><a class="nav-link" href="camera.html"><span>Camera system</span></a><a class="nav-link" href="assets.html"><span>Asset management</span></a><a class="nav-link" href="input.html"><span>Joystick input</span></a><a class="nav-link" href="ui.html"><span>UI system</span><span class="wip-tag">WIP</span></a><a class="nav-link" href="weather.html"><span>Weather system</span><span class="wip-tag">WIP</span></a><a class="nav-link active" href="audio.html" aria-current="page"><span>Audio system</span><span class="wip-tag">WIP</span></a><a class="nav-link" href="save.html"><span>Save system</span><span class="wip-tag">WIP</span></a></nav><div class="source-note">Java · Android SurfaceView<br>Source snapshot: 21 Dec 2026</div></aside>
+<main id="content">
+<div class="breadcrumb"><a href="index.html">Documentation</a><span>/</span>Audio system (WIP)</div>
+<h1>Audio system (WIP)</h1>
+<p class="lead">Document the verified audio integration without assuming missing implementation details.</p>
+<aside class="callout warn"><strong>Work in progress</strong><div>GameActivity and MainMenuActivity import audio.GameAudio, but the GameAudio.java class and Android raw audio resources are not included in the supplied source or assets ZIP. The following methods are verified from call sites only. Implementation, sound storage, looping and release behavior may differ in your teammates’ current branch.</div></aside>
+<h2 id="current-audio-integration">Current audio integration</h2>
+<p>Both activities acquire a GameAudio instance using GameAudio.get(this). The menu plays MENU_MUSIC, the game plays GAME_MUSIC, click sounds are played for buttons, and music pauses on Activity.onPause(). Both activities provide music and sound volume sliders.</p>
+<figure class="code"><figcaption><span>Activity audio lifecycle (pattern from GameActivity)</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">// import com.appengers.climatechangegameapp.audio.GameAudio;
+private GameAudio audio;
+
+// In onCreate():
+audio = GameAudio.get(this);
+
+// In onResume():
+audio.playMusic(GameAudio.GAME_MUSIC);
+
+// In onPause():
+audio.pauseMusic();</code></pre></figure>
+<p>This illustrates the existing lifecycle calls. Do not paste these snippets as complete methods without preserving the Activity’s existing super.onResume()/super.onPause() and game pause handling.</p>
+<h2 id="sound-and-sliders">Sound and sliders</h2>
+<figure class="code"><figcaption><span>Play button click and read/change volume</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">audio.playClick();
+int musicVolume = audio.getMusicVolume();
+int soundVolume = audio.getSoundVolume();
+
+audio.setMusicVolume(60);
+audio.setSoundVolume(80);</code></pre></figure>
+<p>The sample values are integer slider values. Their accepted range, clamping, persistence and actual loudness mapping need to be confirmed in GameAudio.java and the slider XML; do not assume the setters take normalized floats.</p>
+<h2 id="verified-call-site-api">Verified call-site API</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col">Member / signature</th><th scope="col">What it does</th></tr></thead><tbody><tr><td><code>GameAudio.get(Context-compatible Activity)</code></td><td>Returns the audio controller in the existing Activity call sites; exact declaration not supplied.</td></tr><tr><td><code>GameAudio.MENU_MUSIC; GameAudio.GAME_MUSIC</code></td><td>Constants passed to playMusic().</td></tr><tr><td><code>audio.playMusic(GameAudio.GAME_MUSIC)</code></td><td>Request game music.</td></tr><tr><td><code>audio.playMusic(GameAudio.MENU_MUSIC)</code></td><td>Request menu music.</td></tr><tr><td><code>audio.pauseMusic()</code></td><td>Pause music on activity pause.</td></tr><tr><td><code>audio.playClick()</code></td><td>Play the button-click sound.</td></tr><tr><td><code>audio.getMusicVolume(); getSoundVolume()</code></td><td>Get values passed to SeekBar.setProgress().</td></tr><tr><td><code>audio.setMusicVolume(int); setSoundVolume(int)</code></td><td>Set volume from SeekBar progress values.</td></tr></tbody></table></div>
+<h2 id="future-work">Future work</h2>
+<p>Once the actual audio source is available, document how to register music and sound effects, play an arbitrary effect from a GameObject, stop and release audio, and handle weather or scene-specific music. No such arbitrary-sound API is verified in this snapshot.</p>
+<div class="pager"><a href="weather.html"><small>Previous</small>Weather system (WIP)</a><a href="save.html"><small>Next</small>Save system (WIP) →</a></div>
+<footer>UM Climate Change Game · Developer guide</footer>
+</main>
+<aside class="toc" aria-label="On this page"><strong>On this page</strong><a href="#current-audio-integration">Current audio integration</a><a href="#sound-and-sliders">Sound and sliders</a><a href="#verified-call-site-api">Verified call-site API</a><a href="#future-work">Future work</a><a class="back-top" href="#content">Back to top ↑</a></aside>
+</div>
+<dialog id="search-dialog"><div class="search-head"><label for="search-input">Search documentation</label><button type="button" class="search-close">Close</button></div><input id="search-input" type="search" placeholder="e.g. collider, init, camera" autocomplete="off"><div id="search-results" aria-live="polite"></div></dialog>
+</body>
+</html>

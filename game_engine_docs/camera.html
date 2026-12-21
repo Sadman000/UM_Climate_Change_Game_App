@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Camera system | UM Game Engine Docs</title>
+<link rel="stylesheet" href="assets/style.css">
+<script defer src="assets/search-index.js"></script>
+<script defer src="assets/docs.js"></script>
+</head>
+<body data-page="camera">
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar"><div class="top-inner"><a href="index.html" class="brand"><span class="brand-mark" aria-hidden="true">UM</span><span>Climate Game <strong>Engine Docs</strong></span></a><nav class="header-tabs" aria-label="Sections"><a class="active" href="index.html">Guide</a><a class="" href="tutorials.html">Tutorials</a></nav><div class="top-actions"><button class="search-open" type="button">Search docs <kbd>Ctrl K</kbd></button><button class="menu-toggle" type="button" aria-expanded="false" aria-controls="sidebar">Menu</button></div></div></header>
+<div class="shell">
+<aside class="sidebar" id="sidebar" aria-label="Documentation navigation"><nav><div class="nav-label">Core guide</div><a class="nav-link" href="index.html"><span>Overview</span></a><a class="nav-link" href="gameobjects.html"><span>GameObjects</span></a><a class="nav-link" href="sprites.html"><span>Sprites</span></a><a class="nav-link" href="animations.html"><span>Animations</span></a><a class="nav-link" href="placement.html"><span>Placing objects</span></a><a class="nav-link" href="sceneobject.html"><span>SceneObject</span></a><a class="nav-link" href="colliders.html"><span>Colliders</span></a><a class="nav-link" href="scenes.html"><span>Scenes & lifecycle</span></a><a class="nav-link" href="transitions.html"><span>Switching scenes</span></a><div class="nav-label">Engine & gameplay</div><a class="nav-link" href="dialogue.html"><span>Dialogue system</span></a><a class="nav-link" href="interaction.html"><span>Interactable objects</span></a><a class="nav-link active" href="camera.html" aria-current="page"><span>Camera system</span></a><a class="nav-link" href="assets.html"><span>Asset management</span></a><a class="nav-link" href="input.html"><span>Joystick input</span></a><a class="nav-link" href="ui.html"><span>UI system</span><span class="wip-tag">WIP</span></a><a class="nav-link" href="weather.html"><span>Weather system</span><span class="wip-tag">WIP</span></a><a class="nav-link" href="audio.html"><span>Audio system</span><span class="wip-tag">WIP</span></a><a class="nav-link" href="save.html"><span>Save system</span><span class="wip-tag">WIP</span></a></nav><div class="source-note">Java · Android SurfaceView<br>Source snapshot: 21 Dec 2026</div></aside>
+<main id="content">
+<div class="breadcrumb"><a href="index.html">Documentation</a><span>/</span>Camera system</div>
+<h1>Camera system</h1>
+<p class="lead">Control what part of the scene is visible, and how it maps onto the phone.</p>
+<h2 id="world-viewport-and-surface">World, viewport and surface</h2>
+<p>The Scene is the world. Its dimensions define the backdrop and object coordinate space. Its Camera has a position (top-left of the visible world area) and a viewport width and height. The physical SurfaceView may have a different resolution and aspect ratio.</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">Measurement</th><th scope="col">Example</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td>World</td><td>1920 × 1080</td><td>Map size in game units.</td></tr><tr><td>Viewport</td><td>640 × 360</td><td>Area of that map visible to the player.</td></tr><tr><td>Surface</td><td>2400 × 1080</td><td>Actual size of the game drawing surface in device pixels.</td></tr></tbody></table></div>
+<div class="camera-visual"><div class="camera-map"><span class="map-label">Scene (world)</span><div class="camera-window"><span>Viewport</span><span class="camera-player">Player</span></div></div><div class="camera-screen"><span>Phone surface</span><div class="camera-picture">Scaled viewport</div></div></div>
+<p>GameView.surfaceChanged() fixes the default viewport height to 360 game units and sets its width to round(360 × surfaceWidth / surfaceHeight). A 16:9 display gives 640 × 360; a 20:9 display gives 800 × 360. It stores these values in SceneManager. The default camera reads them on every update. The initial fallback before surfaceChanged is 640 × 360.</p>
+<p>Game.draw() uses the smaller of the surface-to-viewport X and Y scales, centres the result, clips the viewport, and translates by minus camera.x and camera.y. Black bars are the uncovered canvas. The backdrop is drawn by Scene.draw(), not by the camera.</p>
+<h2 id="fixed-camera-for-an-indoor-room">Fixed camera for an indoor room</h2>
+<p>A fixed 640 × 360 room should use a fixed viewport of the same size, independent of the device. For a 2400 × 1080 surface, the scale is 3, content is 1920 × 1080, and each side has a 240-pixel black bar.</p>
+<figure class="code"><figcaption><span>Inside a 640 × 360 scene init()</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">backdrop = SpriteManager.getSprite(&quot;images/backdrops/college_campus_dorm.png&quot;);
+camera.fitToScene();</code></pre></figure>
+<p>fitToScene() sets the viewport to the world dimensions, clears the target and resets the camera position to (0, 0). This is how CollegeRoomScene works. The whole world is visible. For much larger maps this makes everything look small, so prefer a following camera.</p>
+<h2 id="scrolling-camera">Scrolling camera</h2>
+<figure class="code"><figcaption><span>Inside a large scene init(), after objects are added and initialized</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">camera.resetViewportSize();
+camera.setTarget(findGameObjectById(&quot;Player&quot;));</code></pre></figure>
+<p>Every frame, Camera.update() centres on the target’s bounding box centre, then clamps x and y to the map edges. The player is not always at the centre near an edge because the camera cannot move beyond the world. A custom viewport can be paired with a target. Set a target only after that GameObject exists.</p>
+<figure class="code"><figcaption><span>Fixed coverage on all phones, with scrolling</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">camera.setViewportSize(640, 360);
+camera.setTarget(findGameObjectById(&quot;Player&quot;));</code></pre></figure>
+<h2 id="manual-position-and-zoom">Manual position and zoom</h2>
+<figure class="code"><figcaption><span>Manual camera position</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">camera.setTarget(null);
+camera.setViewportSize(640, 360);
+camera.setPos(200, 100);</code></pre></figure>
+<p>setPos() places the top-left in world coordinates, but the next update clamps it to the scene boundaries. If you leave a target attached, follow logic overwrites the position at the next update.</p>
+<figure class="code"><figcaption><span>Zoom in around the player (same aspect ratio)</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">camera.setViewportSize(320, 180);
+camera.setTarget(findGameObjectById(&quot;Player&quot;));</code></pre></figure>
+<p>A smaller viewport makes the same objects fill more of the screen. A larger viewport zooms out. Keep the aspect ratio if you want the black bars to remain the same. There is no smooth zoom or follow interpolation in this implementation.</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">Camera mode</th><th scope="col">Use when</th></tr></thead><tbody><tr><td>fitToScene()</td><td>Small static room, menu or fixed image background.</td></tr><tr><td>resetViewportSize() + setTarget(player)</td><td>Large map, adapt coverage to device aspect ratio.</td></tr><tr><td>setViewportSize(640, 360) + setTarget(player)</td><td>Large map, same view for everyone.</td></tr><tr><td>setTarget(null) + setPos(x,y)</td><td>Manual cutscene camera or a fixed part of a larger map.</td></tr></tbody></table></div>
+<h2 id="api-reference">API reference</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col">Member / signature</th><th scope="col">What it does</th></tr></thead><tbody><tr><td><code>Camera(int viewportWidth, int viewportHeight, Scene parentScene)</code></td><td>Public constructor for a custom viewport; prefer the existing scene.camera. Supply positive dimensions.</td></tr><tr><td><code>update()</code></td><td>Read defaults if needed, centre on target, clamp to world.</td></tr><tr><td><code>getX(); getY()</code></td><td>Top-left camera origin in world units.</td></tr><tr><td><code>getViewportWidth(); getViewportHeight()</code></td><td>Return visible world dimensions as floats.</td></tr><tr><td><code>setViewportSize(int width, int height)</code></td><td>Positive integer sizes; switches into custom mode.</td></tr><tr><td><code>setTarget(GameObject target)</code></td><td>Follow object centre; null stops following.</td></tr><tr><td><code>setPos(float x, float y)</code></td><td>Position manually, subject to clamping on update.</td></tr><tr><td><code>resetViewportSize()</code></td><td>Return to dynamic default viewport; does not clear follow target.</td></tr><tr><td><code>fitToScene()</code></td><td>Viewport = map dimensions, target removed, position reset.</td></tr><tr><td><code>Scene.getCamera()</code></td><td>Return the camera owned by this scene.</td></tr><tr><td><code>SceneManager.setGameViewportSize(int width, int height)</code></td><td>Set the shared default, not all custom camera sizes.</td></tr></tbody></table></div>
+<aside class="callout tip"><strong>World boundaries and phone aspect ratio</strong><div>Camera clamping does not prevent player movement out of the world. Add solid wall colliders. If viewport dimensions exceed the map dimensions, the camera is clamped to zero on that axis; extra world area may be blank. Use fitToScene for static rooms.</div></aside>
+<div class="pager"><a href="interaction.html"><small>Previous</small>Interactable objects</a><a href="assets.html"><small>Next</small>Asset management →</a></div>
+<footer>UM Climate Change Game · Developer guide</footer>
+</main>
+<aside class="toc" aria-label="On this page"><strong>On this page</strong><a href="#world-viewport-and-surface">World, viewport and surface</a><a href="#fixed-camera-for-an-indoor-room">Fixed camera for an indoor room</a><a href="#scrolling-camera">Scrolling camera</a><a href="#manual-position-and-zoom">Manual position and zoom</a><a href="#api-reference">API reference</a><a class="back-top" href="#content">Back to top ↑</a></aside>
+</div>
+<dialog id="search-dialog"><div class="search-head"><label for="search-input">Search documentation</label><button type="button" class="search-close">Close</button></div><input id="search-input" type="search" placeholder="e.g. collider, init, camera" autocomplete="off"><div id="search-results" aria-live="polite"></div></dialog>
+</body>
+</html>

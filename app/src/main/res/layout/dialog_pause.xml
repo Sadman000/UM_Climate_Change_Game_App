@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://android.com"
+    android:layout_width="360dp"
+    android:layout_height="300dp"
+    android:background="@drawable/options_menu_popup"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:paddingStart="32dp"
+    android:paddingTop="85dp"
+    android:paddingEnd="32dp"
+    android:paddingBottom="24dp">
+
+    <ImageButton
+        android:id="@+id/btn_resume_game"
+        android:layout_width="220dp"
+        android:layout_height="52dp"
+        android:background="@null"
+        android:contentDescription="Resume"
+        android:padding="0dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/resume_button" />
+
+    <ImageButton
+        android:id="@+id/btn_pause_options"
+        android:layout_width="220dp"
+        android:layout_height="52dp"
+        android:layout_marginTop="8dp"
+        android:background="@null"
+        android:contentDescription="Options"
+        android:padding="0dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/options2_button" />
+
+    <ImageButton
+        android:id="@+id/btn_return_main_menu"
+        android:layout_width="220dp"
+        android:layout_height="52dp"
+        android:layout_marginTop="8dp"
+        android:background="@null"
+        android:contentDescription="Return to Main Menu"
+        android:padding="0dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/returnmainmenu_button" />
+
+</LinearLayout>

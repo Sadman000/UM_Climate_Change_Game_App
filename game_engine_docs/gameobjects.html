@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GameObjects | UM Game Engine Docs</title>
+<link rel="stylesheet" href="assets/style.css">
+<script defer src="assets/search-index.js"></script>
+<script defer src="assets/docs.js"></script>
+</head>
+<body data-page="gameobjects">
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar"><div class="top-inner"><a href="index.html" class="brand"><span class="brand-mark" aria-hidden="true">UM</span><span>Climate Game <strong>Engine Docs</strong></span></a><nav class="header-tabs" aria-label="Sections"><a class="active" href="index.html">Guide</a><a class="" href="tutorials.html">Tutorials</a></nav><div class="top-actions"><button class="search-open" type="button">Search docs <kbd>Ctrl K</kbd></button><button class="menu-toggle" type="button" aria-expanded="false" aria-controls="sidebar">Menu</button></div></div></header>
+<div class="shell">
+<aside class="sidebar" id="sidebar" aria-label="Documentation navigation"><nav><div class="nav-label">Core guide</div><a class="nav-link" href="index.html"><span>Overview</span></a><a class="nav-link active" href="gameobjects.html" aria-current="page"><span>GameObjects</span></a><a class="nav-link" href="sprites.html"><span>Sprites</span></a><a class="nav-link" href="animations.html"><span>Animations</span></a><a class="nav-link" href="placement.html"><span>Placing objects</span></a><a class="nav-link" href="sceneobject.html"><span>SceneObject</span></a><a class="nav-link" href="colliders.html"><span>Colliders</span></a><a class="nav-link" href="scenes.html"><span>Scenes & lifecycle</span></a><a class="nav-link" href="transitions.html"><span>Switching scenes</span></a><div class="nav-label">Engine & gameplay</div><a class="nav-link" href="dialogue.html"><span>Dialogue system</span></a><a class="nav-link" href="interaction.html"><span>Interactable objects</span></a><a class="nav-link" href="camera.html"><span>Camera system</span></a><a class="nav-link" href="assets.html"><span>Asset management</span></a><a class="nav-link" href="input.html"><span>Joystick input</span></a><a class="nav-link" href="ui.html"><span>UI system</span><span class="wip-tag">WIP</span></a><a class="nav-link" href="weather.html"><span>Weather system</span><span class="wip-tag">WIP</span></a><a class="nav-link" href="audio.html"><span>Audio system</span><span class="wip-tag">WIP</span></a><a class="nav-link" href="save.html"><span>Save system</span><span class="wip-tag">WIP</span></a></nav><div class="source-note">Java · Android SurfaceView<br>Source snapshot: 21 Dec 2026</div></aside>
+<main id="content">
+<div class="breadcrumb"><a href="index.html">Documentation</a><span>/</span>GameObjects</div>
+<h1>GameObjects</h1>
+<p class="lead">Create your own objects, control their appearance and write frame-based behaviours.</p>
+<h2 id="what-a-gameobject-is">What a GameObject is</h2>
+<p><code>GameObject</code> is an abstract class in <code>gameplay</code>. A concrete subclass represents an object in a scene. It may have a sprite, an animation, one or more colliders, custom state and a behaviour. It does not have to be visible; invisible walls and triggers are GameObjects too.</p>
+<div class="diagram two"><div class="object-icon"><div class="object-body">Sprite / frame</div><div class="footprint">Collider</div><span class="origin">(x, y)</span></div><div><h3>World coordinates</h3><p>The origin is the top-left of the object. X increases right; Y increases down. Width and height are world units, not phone pixels. Collider offsets are relative to the object origin.</p><p><code>renderLayer</code> controls the broad draw order; objects on the same layer are sorted by <code>y + height</code>.</p></div></div>
+<h2 id="fields-inherited-by-subclasses">Fields inherited by subclasses</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col">Member / signature</th><th scope="col">What it does</th></tr></thead><tbody><tr><td><code>protected float x, y</code></td><td>Position of the object's top-left corner.</td></tr><tr><td><code>protected float width, height</code></td><td>Drawing bounds. A sprite is fitted or cropped to these bounds; dimensions do not set the bitmap resolution.</td></tr><tr><td><code>protected SpriteHandler spriteHandler</code></td><td>Already created for every object. Stores named sprites and the selected sprite.</td></tr><tr><td><code>protected AnimationHandler animationHandler</code></td><td>Initially null. Use setAnimationHandler() before accessing it.</td></tr><tr><td><code>protected ColliderGroup colliderGroup</code></td><td>Initially null. Created by the first call to addCollider().</td></tr><tr><td><code>protected boolean isVisible = true</code></td><td>Draws the object's image when true. Turning this off does not disable update or collision.</td></tr><tr><td><code>protected int renderLayer = 0</code></td><td>Primary draw-order key. Higher values are drawn later, over lower ones.</td></tr><tr><td><code>protected float opacity = 1f</code></td><td>Intended alpha in the range 0–1. See the current rendering issue below.</td></tr></tbody></table></div>
+<h2 id="lifecycle-constructor-init-and-update">Lifecycle: constructor, init and update</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col">Method</th><th scope="col">When to use it</th></tr></thead><tbody><tr><td><code>Constructor</code></td><td>Record position, dimensions and simple configuration. Avoid registering colliders or loading extra assets for a scene that is not active.</td></tr><tr><td><code>init()</code></td><td>Called by Scene.init() on first load. Register sprites, clips and colliders here.</td></tr><tr><td><code>update(float deltaTime)</code></td><td>Called once per normal scene update. Move objects, read input, update state and choose clips. Use deltaTime for elapsed time.</td></tr><tr><td><code>draw(Canvas canvas, Paint paint)</code></td><td>The engine calls this each draw. Usually inherit it unchanged. Override only for custom rendering.</td></tr></tbody></table></div>
+<aside class="callout tip"><strong>Initialization order</strong><div>Every GameObject creates a SpriteHandler immediately. That handler loads <code>default_sprite_32.png</code>. Construct GameObjects only after <code>SpriteManager.init(context)</code> has run. Game.init() already does this before creating the scene registry.</div></aside>
+<h2 id="example-1-a-basic-static-object">Example 1: a basic static object</h2>
+<p>Create <code>NoticeBoard.java</code> in <code>gameplay/objects</code>. Add the example image to your assets at the indicated path, or change the path to an existing image.</p>
+<figure class="code"><figcaption><span>NoticeBoard.java</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">package com.appengers.climatechangegameapp.gameplay.objects;
+
+import com.appengers.climatechangegameapp.SpriteManager;
+import com.appengers.climatechangegameapp.gameplay.GameObject;
+
+public class NoticeBoard extends GameObject {
+    public NoticeBoard(float x, float y) {
+        setPos(x, y);
+        width = 60;
+        height = 72;
+    }
+
+    @Override
+    public void init() {
+        spriteHandler.addSprite(&quot;board&quot;, SpriteManager.getSprite(&quot;images/sprites/notice_board.png&quot;));
+        spriteHandler.setCurrentSprite(&quot;board&quot;);
+        addCollider(54, 14, 3, 56, true, false);
+    }
+}</code></pre></figure>
+<figure class="code"><figcaption><span>Inside Scene.init(), before super.init()</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">addGameObject(&quot;NoticeBoard&quot;, new NoticeBoard(120, 85));</code></pre></figure>
+<h2 id="example-2-movement-with-update">Example 2: movement with update</h2>
+<p>The following sample moves an example sign back and forth. Set speed in world units per second and multiply by deltaTime; do not move a constant distance per update.</p>
+<figure class="code"><figcaption><span>MovingSign.java</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">package com.appengers.climatechangegameapp.gameplay.objects;
+
+import com.appengers.climatechangegameapp.SpriteManager;
+import com.appengers.climatechangegameapp.gameplay.GameObject;
+
+public class MovingSign extends GameObject {
+    private final float startX;
+    private float speed = 40f;
+
+    public MovingSign(float x, float y) {
+        setPos(x, y);
+        startX = x;
+        width = 32;
+        height = 32;
+    }
+
+    @Override
+    public void init() {
+        spriteHandler.addSprite(&quot;sign&quot;, SpriteManager.getSprite(&quot;images/sprites/notice_board.png&quot;));
+        spriteHandler.setCurrentSprite(&quot;sign&quot;);
+    }
+
+    @Override
+    public void update(float deltaTime) {
+        float next = x + speed * deltaTime;
+        if (next &gt;= startX + 100) {
+            next = startX + 100;
+            speed = -40f;
+        } else if (next &lt;= startX) {
+            next = startX;
+            speed = 40f;
+        }
+        setX(next);
+    }
+}</code></pre></figure>
+<aside class="callout tip"><strong>Movement and time</strong><div>At 40 units per second a frame with deltaTime = 0.016 moves the object by 0.64 world units. Because the scene handles collisions after object updates, a moving solid object can be pushed out of other boxes.</div></aside>
+<h2 id="example-3-input-driven-movement">Example 3: input-driven movement</h2>
+<p>This is the core idea used by <code>Player.update()</code>. The joystick returns two integers, each −1, 0 or 1. This snippet belongs in a GameObject subclass with the Input import.</p>
+<figure class="code"><figcaption><span>Inside a player-like object&#x27;s update()</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">@Override
+public void update(float deltaTime) {
+    int[] dir = Input.getJoystickInput();
+    setPos(x + dir[0] * 80f * deltaTime, y + dir[1] * 80f * deltaTime);
+}</code></pre></figure>
+<p>The current Player can move diagonally faster than along one axis because both components may be 1 at once. Normalize the vector if equal diagonal speed matters. The engine does not constrain all objects to the scene automatically; add physical boundaries or clamp position.</p>
+<h2 id="public-method-reference">Public method reference</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col">Member / signature</th><th scope="col">What it does</th></tr></thead><tbody><tr><td><code>init(); update(float deltaTime)</code></td><td>Override as needed in a concrete subclass.</td></tr><tr><td><code>draw(Canvas canvas, Paint paint)</code></td><td>Renders the current image or active clip and any enabled collider outlines.</td></tr><tr><td><code>getX(); getY(); getWidth(); getHeight()</code></td><td>Return position and drawing bounds as float values.</td></tr><tr><td><code>setX(float x); setY(float y); setPos(float x, float y)</code></td><td>Move the object. Colliders follow because their coordinates are computed from the parent.</td></tr><tr><td><code>getSprite(); getSpriteHandler()</code></td><td>Get the currently rendered Sprite (animation frame when playing) or access the local handler.</td></tr><tr><td><code>isVisible(); setVisible(boolean visible)</code></td><td>Control sprite visibility only.</td></tr><tr><td><code>getOpacity(); setOpacity(float opacity)</code></td><td>Read/set alpha, clamped to 0–1.</td></tr><tr><td><code>getRenderLayer(); setRenderLayer(int renderLayer)</code></td><td>Read/set the primary draw layer.</td></tr><tr><td><code>addCollider(); addCollider(boolean isStatic, boolean isTrigger)</code></td><td>Add a collider using the current width and height, zero offset; return Collider.</td></tr><tr><td><code>addCollider(float width, float height, float offsetX, float offsetY, boolean isStatic, boolean isTrigger)</code></td><td>Add a new box; return Collider.</td></tr><tr><td><code>getColliderGroup(); removeColliders()</code></td><td>Retrieve the group (may be null); remove the group locally. See collider removal limitation.</td></tr><tr><td><code>setAnimationHandler(); getAnimationHandler(); removeAnimationHandler()</code></td><td>Create/register, retrieve, or unregister/clear the animation handler. The set/remove methods return boolean results.</td></tr></tbody></table></div>
+<h2 id="visibility-draw-order-and-opacity">Visibility, draw order and opacity</h2>
+<figure class="code"><figcaption><span>Example calls inside init() or from a scene</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">setVisible(false);           // No sprite; update and colliders still work.
+setRenderLayer(2);           // Draw later than objects on layer 0.
+setOpacity(0.5f);            // Intended 50% opacity.</code></pre></figure>
+<aside class="callout warn"><strong>Current opacity bug</strong><div>In this source, <code>paint.setAlpha((int) opacity * 255)</code> casts before multiplying. Any opacity below 1 becomes zero. To enable true fades, change it to <code>paint.setAlpha(Math.round(opacity * 255f))</code> in GameObject.draw(). This is a suggested fix, not an existing feature change.</div></aside>
+<h2 id="invisible-objects-and-custom-rendering">Invisible objects and custom rendering</h2>
+<p>Use <code>new Empty()</code> or an anonymous GameObject with <code>setVisible(false)</code> for invisible objects. Empty is an existing subclass that starts invisible. You can still add colliders, attach state or override init/update. If overriding draw, call <code>super.draw(canvas, paint)</code> to retain normal sprites and outlines, and restore any Canvas transform or Paint attributes you modify.</p>
+<aside class="callout tip"><strong>Interaction interface</strong><div><code>Interactable</code> defines <code>void onInteract()</code>, but the supplied code does not dispatch it from the game loop or CollisionManager. Do not assume that implementing it alone makes the Interact button work. <code>Collidable.onCollision(GameObject)</code>, in contrast, is dispatched by CollisionManager.</div></aside><p>To make a GameObject react to a player, see <a href="interaction.html">Interactable objects</a> and <a href="dialogue.html">Dialogue system</a>.</p>
+<div class="pager"><a href="index.html"><small>Previous</small>Engine documentation</a><a href="sprites.html"><small>Next</small>Working with sprites →</a></div>
+<footer>UM Climate Change Game · Developer guide</footer>
+</main>
+<aside class="toc" aria-label="On this page"><strong>On this page</strong><a href="#what-a-gameobject-is">What a GameObject is</a><a href="#fields-inherited-by-subclasses">Fields inherited by subclasses</a><a href="#lifecycle-constructor-init-and-update">Lifecycle: constructor, init and update</a><a href="#example-1-a-basic-static-object">Example 1: a basic static object</a><a href="#example-2-movement-with-update">Example 2: movement with update</a><a href="#example-3-input-driven-movement">Example 3: input-driven movement</a><a href="#public-method-reference">Public method reference</a><a href="#visibility-draw-order-and-opacity">Visibility, draw order and opacity</a><a href="#invisible-objects-and-custom-rendering">Invisible objects and custom rendering</a><a class="back-top" href="#content">Back to top ↑</a></aside>
+</div>
+<dialog id="search-dialog"><div class="search-head"><label for="search-input">Search documentation</label><button type="button" class="search-close">Close</button></div><input id="search-input" type="search" placeholder="e.g. collider, init, camera" autocomplete="off"><div id="search-results" aria-live="polite"></div></dialog>
+</body>
+</html>

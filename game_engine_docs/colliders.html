@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Colliders and triggers | UM Game Engine Docs</title>
+<link rel="stylesheet" href="assets/style.css">
+<script defer src="assets/search-index.js"></script>
+<script defer src="assets/docs.js"></script>
+</head>
+<body data-page="colliders">
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar"><div class="top-inner"><a href="index.html" class="brand"><span class="brand-mark" aria-hidden="true">UM</span><span>Climate Game <strong>Engine Docs</strong></span></a><nav class="header-tabs" aria-label="Sections"><a class="active" href="index.html">Guide</a><a class="" href="tutorials.html">Tutorials</a></nav><div class="top-actions"><button class="search-open" type="button">Search docs <kbd>Ctrl K</kbd></button><button class="menu-toggle" type="button" aria-expanded="false" aria-controls="sidebar">Menu</button></div></div></header>
+<div class="shell">
+<aside class="sidebar" id="sidebar" aria-label="Documentation navigation"><nav><div class="nav-label">Core guide</div><a class="nav-link" href="index.html"><span>Overview</span></a><a class="nav-link" href="gameobjects.html"><span>GameObjects</span></a><a class="nav-link" href="sprites.html"><span>Sprites</span></a><a class="nav-link" href="animations.html"><span>Animations</span></a><a class="nav-link" href="placement.html"><span>Placing objects</span></a><a class="nav-link" href="sceneobject.html"><span>SceneObject</span></a><a class="nav-link active" href="colliders.html" aria-current="page"><span>Colliders</span></a><a class="nav-link" href="scenes.html"><span>Scenes & lifecycle</span></a><a class="nav-link" href="transitions.html"><span>Switching scenes</span></a><div class="nav-label">Engine & gameplay</div><a class="nav-link" href="dialogue.html"><span>Dialogue system</span></a><a class="nav-link" href="interaction.html"><span>Interactable objects</span></a><a class="nav-link" href="camera.html"><span>Camera system</span></a><a class="nav-link" href="assets.html"><span>Asset management</span></a><a class="nav-link" href="input.html"><span>Joystick input</span></a><a class="nav-link" href="ui.html"><span>UI system</span><span class="wip-tag">WIP</span></a><a class="nav-link" href="weather.html"><span>Weather system</span><span class="wip-tag">WIP</span></a><a class="nav-link" href="audio.html"><span>Audio system</span><span class="wip-tag">WIP</span></a><a class="nav-link" href="save.html"><span>Save system</span><span class="wip-tag">WIP</span></a></nav><div class="source-note">Java · Android SurfaceView<br>Source snapshot: 21 Dec 2026</div></aside>
+<main id="content">
+<div class="breadcrumb"><a href="index.html">Documentation</a><span>/</span>Colliders and triggers</div>
+<h1>Colliders and triggers</h1>
+<p class="lead">Understand collision boxes, compound shapes, flags, callbacks and safe registration.</p>
+<h2 id="how-collision-works">How collision works</h2>
+<p>The engine uses axis-aligned bounding boxes (AABB). Each collider is a rectangle with width, height and offsets relative to its parent GameObject. It does not follow sprite transparency or rotate with an image. CollisionManager compares active rectangles after object movement.</p>
+<div class="collision-diagram"><div class="collision-box a">A</div><div class="collision-box b">B</div><div class="overlap">Overlap</div><span class="axis-x">X →</span><span class="axis-y">Y ↓</span></div>
+<p>Two colliders count as colliding when their horizontal intervals and vertical intervals overlap or touch. For two solid colliders, the manager moves the first non-static parent along the smallest overlap distance. Touching edges can trigger onCollision even when no push-out is needed.</p>
+<h2 id="collidergroup-and-ownership">ColliderGroup and ownership</h2>
+<div class="inheritance"><span>GameObject</span><b>↓ owns</b><span class="accent">ColliderGroup</span><b>↓ contains</b><div><span>Box A</span><span>Box B</span><span>Trigger C</span></div></div>
+<p>A GameObject gets a ColliderGroup on its first addCollider() call. Each collider retains both its GameObject and group. CollisionManager flattens the group into a list of individual colliders; it skips pairs with the same parent GameObject. Moving a parent moves all its boxes.</p>
+<h2 id="the-addcollider-arguments">The addCollider arguments</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col">Member / signature</th><th scope="col">What it does</th></tr></thead><tbody><tr><td><code>addCollider()</code></td><td>Full object bounds, offset (0,0), dynamic and solid.</td></tr><tr><td><code>addCollider(boolean isStatic, boolean isTrigger)</code></td><td>Full bounds with custom flags.</td></tr><tr><td><code>addCollider(float width, float height, float offsetX, float offsetY, boolean isStatic, boolean isTrigger)</code></td><td>A custom rectangular box. Returns the Collider instance.</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th scope="col">isStatic</th><th scope="col">isTrigger</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td>false</td><td>false</td><td>Moving solid (e.g. player). Checks other boxes and can be pushed out.</td></tr><tr><td>true</td><td>false</td><td>Stationary obstacle (wall, furniture). Moving solid objects check against it.</td></tr><tr><td>true</td><td>true</td><td>Stationary nonblocking trigger (door/portal).</td></tr><tr><td>false</td><td>true</td><td>Moving trigger. Checks overlaps but never physically pushes. Not restricted by the API.</td></tr></tbody></table></div>
+<p>Always set the drawing dimensions first if using a full-bounds overload. Use explicit positive dimensions; the constructor does not validate them. The collider's world position is <code>parent.x + offsetX</code> and <code>parent.y + offsetY</code>.</p>
+<h2 id="example-1-a-player-footprint">Example 1: a player footprint</h2>
+<div class="diagram two"><div class="object-icon player"><div class="object-body">32 × 48<br>player</div><div class="footprint">20 × 12</div><span class="origin">(0, 0)</span></div><div><h3>Only the feet collide</h3><p>A smaller footprint lets the top half of the player overlap tall furniture while walking behind it. It pairs with Y-sorting on the same render layer.</p></div></div>
+<figure class="code"><figcaption><span>Inside Player.init()</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">width = 32;
+height = 48;
+
+Collider foot = addCollider(20, 12, 6, 36, false, false);
+foot.setDrawOutline(true);</code></pre></figure>
+<p>The same footprint can be derived from the dimensions. Your current Player uses this proportional form.</p>
+<figure class="code"><figcaption><span>Proportional version (use this OR the fixed version)</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">addCollider(width * 0.625f, height * 0.25f, width * 0.1875f, height * 0.75f, false, false);
+colliderGroup.setDrawOutline(true);</code></pre></figure>
+<h2 id="example-2-compound-room-walls">Example 2: compound room walls</h2>
+<p>This matches the room's existing layout: top wall occupies Y 0–100, side and bottom boundaries are 8 units thick. Add this inside CollegeRoomScene.init(), before super.init().</p>
+<figure class="code"><figcaption><span>Invisible RoomWalls GameObject</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">addGameObject(&quot;RoomWalls&quot;, new GameObject() {
+    @Override
+    public void init() {
+        setVisible(false);
+        setPos(0, 0);
+        addCollider(640, 100, 0, 0, true, false);    // Back
+        addCollider(8, 252, 0, 100, true, false);    // Left
+        addCollider(8, 252, 632, 100, true, false);  // Right
+        addCollider(640, 8, 0, 352, true, false);   // Bottom
+        getColliderGroup().setDrawOutline(true);
+    }
+});</code></pre></figure>
+<p>All four boxes belong to one invisible GameObject. The player can enter the room only through unblocked areas; a doorway can be created by splitting a wall into two rectangles with a gap.</p>
+<h2 id="example-3-an-invisible-trigger">Example 3: an invisible trigger</h2>
+<figure class="code"><figcaption><span>WaterWarningZone.java</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">package com.appengers.climatechangegameapp.gameplay.objects;
+
+import com.appengers.climatechangegameapp.Player;
+import com.appengers.climatechangegameapp.gameplay.Collidable;
+import com.appengers.climatechangegameapp.gameplay.GameObject;
+
+public class WaterWarningZone extends GameObject implements Collidable {
+    private boolean warned;
+
+    public WaterWarningZone(float x, float y) {
+        setPos(x, y);
+        width = 60;
+        height = 40;
+    }
+
+    @Override
+    public void init() {
+        setVisible(false);
+        addCollider(true, true);
+    }
+
+    @Override
+    public void onCollision(GameObject other) {
+        if (!warned &amp;&amp; other instanceof Player) {
+            warned = true;
+            System.out.println(&quot;Flood warning zone reached&quot;);
+        }
+    }
+
+    public void resetWarning() {
+        warned = false;
+    }
+}</code></pre></figure>
+<p>Implement Collidable to get onCollision(GameObject other). Solid or trigger pairs can invoke it. The engine calls both parents if they implement Collidable. It does not provide enter/stay/exit events, or pass the particular Collider to the callback. If two objects have several colliders, multiple callbacks may occur in one update. Both static colliders are never checked against each other.</p>
+<h2 id="inspect-and-configure-colliders">Inspect and configure colliders</h2>
+<figure class="code"><figcaption><span>Outside the object: inspect its group and toggle outlines</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">ColliderGroup group = object.getColliderGroup();
+if (group != null) {
+    group.setDrawOutline(true);
+    for (Collider box : group.getColliders()) {
+        System.out.println(box.getX() + &quot;, &quot; + box.getY());
+    }
+}</code></pre></figure>
+<figure class="code"><figcaption><span>Inside init(): keep a reference for later use</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">Collider sensor = addCollider(30, 20, 0, 0, true, true);
+sensor.setDrawOutline(true);
+sensor.setTrigger(false);
+sensor.setStatic(true);</code></pre></figure>
+<figure class="code"><figcaption><span>Check a particular pair of colliders</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">if (a.isCollidingWith(b)) {
+    GameObject owner = b.getParentGameObject();
+    System.out.println(owner.getClass().getSimpleName());
+}</code></pre></figure>
+<h2 id="remove-colliders-safely">Remove colliders safely</h2>
+<aside class="callout warn"><strong>Important source limitation</strong><div>ColliderGroup.removeCollider() and removeColliders() only mutate the group's local list. They do not unregister the boxes from CollisionManager. GameObject.removeColliders() also dereferences a null group if there is none. Queue unregistering before removing any boxes from the group.</div></aside>
+<figure class="code"><figcaption><span>Remove one known Collider</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">ColliderGroup group = box.getParent();
+CollisionManager.removeCollider(box);
+group.removeCollider(box);</code></pre></figure>
+<figure class="code"><figcaption><span>Remove an object&#x27;s entire group safely</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">ColliderGroup group = object.getColliderGroup();
+if (group != null) {
+    CollisionManager.removeColliderGroup(group);
+    object.removeColliders();
+}</code></pre></figure>
+<p>Manager changes are deferred until the end of checkCollisions(). A pending new collider will not participate until the next check. A queued removal may still be encountered as the second collider during the current pass, so guard one-off events rather than assuming the removal prevents all remaining callbacks. Add via GameObject.addCollider() only; directly calling new Collider() registers it with the manager but may leave it absent from its owning group. Also avoid double registration because addCollider() checks the active list, not the add queue.</p>
+<h2 id="collider-reference">Collider reference</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col">Member / signature</th><th scope="col">What it does</th></tr></thead><tbody><tr><td><code>new Collider(GameObject parent)</code></td><td>Full-bounds dynamic solid constructor; prefer GameObject.addCollider().</td></tr><tr><td><code>new Collider(GameObject parent, boolean isStatic, boolean isTrigger)</code></td><td>Full-bounds constructor with flags.</td></tr><tr><td><code>new Collider(GameObject parent, float width, float height, float offsetX, float offsetY, boolean isStatic, boolean isTrigger)</code></td><td>Custom box constructor. Registers itself with CollisionManager.</td></tr><tr><td><code>isCollidingWith(Collider c)</code></td><td>AABB test, including touching edges.</td></tr><tr><td><code>getParentGameObject(); getParent()</code></td><td>Owner GameObject and ColliderGroup respectively.</td></tr><tr><td><code>getX(); getY(); getOffsetX(); getOffsetY()</code></td><td>World box position and local offsets.</td></tr><tr><td><code>getWidth(); getHeight()</code></td><td>Box dimensions.</td></tr><tr><td><code>isStatic(); setStatic(boolean isStatic)</code></td><td>Read/set static flag.</td></tr><tr><td><code>isTrigger(); setTrigger(boolean trigger)</code></td><td>Read/set trigger flag.</td></tr><tr><td><code>getDrawOutline(); setDrawOutline(boolean drawOutline)</code></td><td>Read/set visual debug outline.</td></tr></tbody></table></div>
+<h2 id="collidergroup-reference">ColliderGroup reference</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col">Member / signature</th><th scope="col">What it does</th></tr></thead><tbody><tr><td><code>new ColliderGroup(GameObject parent)</code></td><td>Creates a group; GameObject handles this automatically.</td></tr><tr><td><code>addCollider(GameObject parent, float width, float height, float offsetX, float offsetY, boolean isStatic, boolean isTrigger)</code></td><td>Add and return a box. The same parent must own it.</td></tr><tr><td><code>removeCollider(Collider collider); removeColliders()</code></td><td>Remove from group only; unregister from manager first.</td></tr><tr><td><code>getParent()</code></td><td>Group's parent GameObject.</td></tr><tr><td><code>getColliders()</code></td><td>Unmodifiable view of the contained collider list.</td></tr><tr><td><code>getDrawOutline(); setDrawOutline(boolean drawOutline)</code></td><td>Toggle outlines for all current group members. Newly added boxes start with their own default outline flag.</td></tr></tbody></table></div>
+<h2 id="collisionmanager-reference">CollisionManager reference</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col">Member / signature</th><th scope="col">What it does</th></tr></thead><tbody><tr><td><code>addCollider(Collider collider); addColliderGroup(ColliderGroup colliderGroup)</code></td><td>Queue collider or group's boxes for registration; normally done by constructors and scene re-entry.</td></tr><tr><td><code>removeCollider(Collider collider); removeColliderGroup(ColliderGroup colliderGroup)</code></td><td>Queue boxes for unregistration.</td></tr><tr><td><code>clearColliders()</code></td><td>Clear active list and both pending queues. Used on scene exit.</td></tr><tr><td><code>checkCollisions()</code></td><td>Resolve overlaps, invoke callbacks, then process queued additions/removals. Called by Scene.update().</td></tr></tbody></table></div>
+<aside class="callout tip"><strong>Collision limitations</strong><div>This is a discrete AABB system, not a physics solver. It does not support circles, rotated boxes, polygons, swept collision or collision layers. Fast motion may tunnel through walls; several dynamic/compound boxes may need more than one pass to resolve. Keep speed reasonable and use debug outlines.</div></aside><h2 id="collidable-interface">Collidable interface and onCollision</h2><p>The interface is named <code>Collidable</code>, not Collider. A Collider is the shape; a Collidable GameObject can react when another object overlaps or touches that shape.</p><figure class="code"><figcaption><span>Collidable.java (actual source)</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">package com.appengers.climatechangegameapp.gameplay;
+
+public interface Collidable {
+
+    public void onCollision(GameObject gameObject);
+}</code></pre></figure><p>Implement the interface in the GameObject class, not in its ColliderGroup. The collision manager invokes the callback after checking a pair (and after solid push-out, if required). Check the other object type and use a guard when an action must occur once. See the <a href="tutorial-dialogue.html">dialogue trigger tutorial</a> for a complete example. A button-triggered interaction uses a separate <a href="interaction.html">Interactable interface</a>.</p>
+<div class="pager"><a href="sceneobject.html"><small>Previous</small>SceneObject</a><a href="scenes.html"><small>Next</small>Scenes and their lifecycle →</a></div>
+<footer>UM Climate Change Game · Developer guide</footer>
+</main>
+<aside class="toc" aria-label="On this page"><strong>On this page</strong><a href="#how-collision-works">How collision works</a><a href="#collidergroup-and-ownership">ColliderGroup and ownership</a><a href="#the-addcollider-arguments">The addCollider arguments</a><a href="#example-1-a-player-footprint">Example 1: a player footprint</a><a href="#example-2-compound-room-walls">Example 2: compound room walls</a><a href="#example-3-an-invisible-trigger">Example 3: an invisible trigger</a><a href="#inspect-and-configure-colliders">Inspect and configure colliders</a><a href="#remove-colliders-safely">Remove colliders safely</a><a href="#collider-reference">Collider reference</a><a href="#collidergroup-reference">ColliderGroup reference</a><a href="#collisionmanager-reference">CollisionManager reference</a><a href="#collidable-interface">Collidable interface and onCollision</a><a class="back-top" href="#content">Back to top ↑</a></aside>
+</div>
+<dialog id="search-dialog"><div class="search-head"><label for="search-input">Search documentation</label><button type="button" class="search-close">Close</button></div><input id="search-input" type="search" placeholder="e.g. collider, init, camera" autocomplete="off"><div id="search-results" aria-live="polite"></div></dialog>
+</body>
+</html>

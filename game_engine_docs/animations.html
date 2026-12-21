@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Working with animations | UM Game Engine Docs</title>
+<link rel="stylesheet" href="assets/style.css">
+<script defer src="assets/search-index.js"></script>
+<script defer src="assets/docs.js"></script>
+</head>
+<body data-page="animations">
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar"><div class="top-inner"><a href="index.html" class="brand"><span class="brand-mark" aria-hidden="true">UM</span><span>Climate Game <strong>Engine Docs</strong></span></a><nav class="header-tabs" aria-label="Sections"><a class="active" href="index.html">Guide</a><a class="" href="tutorials.html">Tutorials</a></nav><div class="top-actions"><button class="search-open" type="button">Search docs <kbd>Ctrl K</kbd></button><button class="menu-toggle" type="button" aria-expanded="false" aria-controls="sidebar">Menu</button></div></div></header>
+<div class="shell">
+<aside class="sidebar" id="sidebar" aria-label="Documentation navigation"><nav><div class="nav-label">Core guide</div><a class="nav-link" href="index.html"><span>Overview</span></a><a class="nav-link" href="gameobjects.html"><span>GameObjects</span></a><a class="nav-link" href="sprites.html"><span>Sprites</span></a><a class="nav-link active" href="animations.html" aria-current="page"><span>Animations</span></a><a class="nav-link" href="placement.html"><span>Placing objects</span></a><a class="nav-link" href="sceneobject.html"><span>SceneObject</span></a><a class="nav-link" href="colliders.html"><span>Colliders</span></a><a class="nav-link" href="scenes.html"><span>Scenes & lifecycle</span></a><a class="nav-link" href="transitions.html"><span>Switching scenes</span></a><div class="nav-label">Engine & gameplay</div><a class="nav-link" href="dialogue.html"><span>Dialogue system</span></a><a class="nav-link" href="interaction.html"><span>Interactable objects</span></a><a class="nav-link" href="camera.html"><span>Camera system</span></a><a class="nav-link" href="assets.html"><span>Asset management</span></a><a class="nav-link" href="input.html"><span>Joystick input</span></a><a class="nav-link" href="ui.html"><span>UI system</span><span class="wip-tag">WIP</span></a><a class="nav-link" href="weather.html"><span>Weather system</span><span class="wip-tag">WIP</span></a><a class="nav-link" href="audio.html"><span>Audio system</span><span class="wip-tag">WIP</span></a><a class="nav-link" href="save.html"><span>Save system</span><span class="wip-tag">WIP</span></a></nav><div class="source-note">Java · Android SurfaceView<br>Source snapshot: 21 Dec 2026</div></aside>
+<main id="content">
+<div class="breadcrumb"><a href="index.html">Documentation</a><span>/</span>Working with animations</div>
+<h1>Working with animations</h1>
+<p class="lead">Create frame sequences, control playback and combine animations with movement.</p>
+<h2 id="how-animation-works">How animation works</h2>
+<p>An <code>AnimationClip</code> is a sequence of Sprite frames with a frame rate. An <code>AnimationHandler</code> stores named clips and keeps track of the current frame, elapsed time and speed. <code>AnimationManager</code> advances registered handlers after collisions in each active scene update.</p>
+<div class="frame-demo"><span class="frame f1">01</span><span class="frame f2">02</span><span class="frame f3">03</span><span class="frame f4">04</span><b>↻</b><div><strong>8 FPS</strong><p>One frame lasts 0.125 s. Four frames take 0.5 s, at normal speed.</p></div></div>
+<h2 id="prepare-frame-images">Prepare frame images</h2>
+<p>The loader reads image files from a folder and sorts their names lexicographically. Use zero-padded filenames such as 01.png, 02.png, 10.png to avoid incorrect frame order. PNG, JPG, JPEG and WebP files are accepted; a sprite sheet must be split into frame files first.</p>
+<figure class="code"><figcaption><span>Existing player asset folder pattern</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="text">app/src/main/assets/animations/test/
+  idle_down/
+    01.png
+    02.png
+  walk_down/
+    01.png
+    02.png
+    03.png
+  walk_right/
+  walk_left/
+  walk_up/
+  idle_up/
+  idle_left/
+  idle_right/</code></pre></figure>
+<aside class="callout tip"><strong>Folder validation</strong><div>An empty folder, missing folder or folder with no supported image frames cannot produce a valid clip. A frame rate of zero or less is rejected. Ensure all frames are present.</div></aside>
+<h2 id="example-1-looping-animation">Example 1: looping animation</h2>
+<p>This example uses the player's existing animation folders. Create a non-moving animated NPC as a practice object; register a fallback sprite in case the animation is stopped.</p>
+<figure class="code"><figcaption><span>IdleNpc.java</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">package com.appengers.climatechangegameapp.gameplay.objects;
+
+import com.appengers.climatechangegameapp.AnimationClip;
+import com.appengers.climatechangegameapp.R;
+import com.appengers.climatechangegameapp.Sprite;
+import com.appengers.climatechangegameapp.SpriteManager;
+import com.appengers.climatechangegameapp.gameplay.GameObject;
+
+public class IdleNpc extends GameObject {
+    public IdleNpc(float x, float y) {
+        setPos(x, y);
+        width = 32;
+        height = 48;
+    }
+
+    @Override
+    public void init() {
+        spriteHandler.addSprite(&quot;idle&quot;, new Sprite(SpriteManager.get(R.drawable.player)));
+        spriteHandler.setCurrentSprite(&quot;idle&quot;);
+
+        setAnimationHandler();
+        animationHandler.addAnimationClip(&quot;idle_down&quot;, new AnimationClip(&quot;animations/test/idle_down&quot;, 8));
+        animationHandler.playClip(&quot;idle_down&quot;, true);
+    }
+}</code></pre></figure>
+<p>Use <code>setAnimationHandler()</code> before referencing animationHandler. It creates the handler if needed, registers it and returns whether the manager added it. Do not manually call animationHandler.update() too, or the animation may advance twice.</p>
+<h2 id="example-2-switch-animations-when-moving">Example 2: switch animations when moving</h2>
+<figure class="code"><figcaption><span>In init(): register clips and start an idle clip</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">setAnimationHandler();
+animationHandler.addAnimationClip(&quot;idle_down&quot;, new AnimationClip(&quot;animations/test/idle_down&quot;, 8));
+animationHandler.addAnimationClip(&quot;walk_down&quot;, new AnimationClip(&quot;animations/test/walk_down&quot;, 8));
+animationHandler.playClip(&quot;idle_down&quot;, true);</code></pre></figure>
+<figure class="code"><figcaption><span>In an example NPC class: a walking / idle state</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">private boolean walking;
+
+public void setWalking(boolean walking) {
+    this.walking = walking;
+}
+
+@Override
+public void update(float deltaTime) {
+    if (walking) {
+        setY(y + 40f * deltaTime);
+        animationHandler.playClip(&quot;walk_down&quot;, true);
+    } else {
+        animationHandler.playClip(&quot;idle_down&quot;, true);
+    }
+}</code></pre></figure>
+<p>The current handler ignores a repeated playClip() call when the same clip is already playing with the same loop setting. Changing clip or loop setting restarts at frame 0. The code above therefore does not restart a walk animation every frame.</p>
+<h2 id="example-3-one-shot-clip-and-playback-speed">Example 3: one-shot clip and playback speed</h2>
+<figure class="code"><figcaption><span>One-shot playback</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">animationHandler.playClip(&quot;walk_down&quot;, false);
+animationHandler.setPlaybackSpeed(1.5f);</code></pre></figure>
+<p>For a non-looping clip, the last frame remains until its frame duration ends; the handler then stops, clears the current animation frame, and GameObject.draw() falls back to the selected static sprite. To play once, call playClip() in response to an event rather than unconditionally every update.</p>
+<figure class="code"><figcaption><span>Control animation state</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">if (animationHandler.isPlaying()) {
+    Sprite frame = animationHandler.getCurrentAnimationFrame();
+}
+
+animationHandler.setPlaybackSpeed(0.5f); // Half speed.
+animationHandler.setPlaybackSpeed(0f);   // Pause frame advancement.
+animationHandler.setPlaybackSpeed(1f);   // Normal speed.
+animationHandler.stopClip();            // Reset and show static sprite.</code></pre></figure>
+<aside class="callout tip"><strong>Playback speed</strong><div>Negative speed is not validated by this version of the handler and does not implement reverse playback. Use zero or a positive speed. The engine has no completion callback, frame seek method or automatic animation transitions; implement state changes in your own update logic.</div></aside>
+<h2 id="animationclip-reference">AnimationClip reference</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col">Member / signature</th><th scope="col">What it does</th></tr></thead><tbody><tr><td><code>new AnimationClip(String folderPath)</code></td><td>Load frames using 24 FPS by default.</td></tr><tr><td><code>new AnimationClip(String folderPath, int fps)</code></td><td>Load frames at the supplied positive frame rate.</td></tr><tr><td><code>getFrame(int index)</code></td><td>Get a frame by zero-based index; index must be valid.</td></tr><tr><td><code>getFrameCount()</code></td><td>Number of frames.</td></tr><tr><td><code>getFrameDuration()</code></td><td>Seconds per frame, 1 / FPS.</td></tr><tr><td><code>getFps()</code></td><td>Clip frame rate.</td></tr></tbody></table></div>
+<h2 id="animationhandler-reference">AnimationHandler reference</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col">Member / signature</th><th scope="col">What it does</th></tr></thead><tbody><tr><td><code>addAnimationClip(String id, AnimationClip animationClip)</code></td><td>Register a named clip in the local map.</td></tr><tr><td><code>removeAnimationClip(String id)</code></td><td>Remove the map entry. Stop an active clip first if you want it to cease playing.</td></tr><tr><td><code>playClip(String id, boolean looped)</code></td><td>Start a registered clip or keep playing if the same clip/loop flag is already active; unknown IDs throw IllegalArgumentException.</td></tr><tr><td><code>stopClip()</code></td><td>Clear the active clip/frame and reset elapsed time and frame index.</td></tr><tr><td><code>getCurrentAnimationFrame(); isPlaying()</code></td><td>Read the frame (null when stopped) and playback state.</td></tr><tr><td><code>setPlaybackSpeed(float playbackSpeed); getPlaybackSpeed()</code></td><td>Adjust/read a multiplier (default 1).</td></tr><tr><td><code>update(float deltatime)</code></td><td>Advance frames using elapsed time; normally managed by AnimationManager.</td></tr></tbody></table></div>
+<h2 id="animationmanager-reference">AnimationManager reference</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col">Member / signature</th><th scope="col">What it does</th></tr></thead><tbody><tr><td><code>addAnimationHandler(AnimationHandler handler)</code></td><td>Register only if not already present; returns boolean.</td></tr><tr><td><code>removeAnimationHandler(AnimationHandler handler)</code></td><td>Unregister a handler; returns boolean. GameObject.removeAnimationHandler() also clears the object's field.</td></tr><tr><td><code>clearAnimations()</code></td><td>Clear active handlers. Scene.exit() uses it, retaining the handler objects in their GameObjects.</td></tr><tr><td><code>update(float deltatime)</code></td><td>Advance each registered handler once; called by Scene.update().</td></tr></tbody></table></div>
+<aside class="callout tip"><strong>On scene re-entry</strong><div>Scene.enter() re-registers retained handlers when revisiting an initialized scene. The clips, frame counters and playback state persist in memory; they are not automatically restarted.</div></aside>
+<div class="pager"><a href="sprites.html"><small>Previous</small>Working with sprites</a><a href="placement.html"><small>Next</small>Adding GameObjects to a Scene →</a></div>
+<footer>UM Climate Change Game · Developer guide</footer>
+</main>
+<aside class="toc" aria-label="On this page"><strong>On this page</strong><a href="#how-animation-works">How animation works</a><a href="#prepare-frame-images">Prepare frame images</a><a href="#example-1-looping-animation">Example 1: looping animation</a><a href="#example-2-switch-animations-when-moving">Example 2: switch animations when moving</a><a href="#example-3-one-shot-clip-and-playback-speed">Example 3: one-shot clip and playback speed</a><a href="#animationclip-reference">AnimationClip reference</a><a href="#animationhandler-reference">AnimationHandler reference</a><a href="#animationmanager-reference">AnimationManager reference</a><a class="back-top" href="#content">Back to top ↑</a></aside>
+</div>
+<dialog id="search-dialog"><div class="search-head"><label for="search-input">Search documentation</label><button type="button" class="search-close">Close</button></div><input id="search-input" type="search" placeholder="e.g. collider, init, camera" autocomplete="off"><div id="search-results" aria-live="polite"></div></dialog>
+</body>
+</html>

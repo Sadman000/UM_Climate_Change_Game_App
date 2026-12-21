@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Save system (WIP) | UM Game Engine Docs</title>
+<link rel="stylesheet" href="assets/style.css">
+<script defer src="assets/search-index.js"></script>
+<script defer src="assets/docs.js"></script>
+</head>
+<body data-page="save">
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar"><div class="top-inner"><a href="index.html" class="brand"><span class="brand-mark" aria-hidden="true">UM</span><span>Climate Game <strong>Engine Docs</strong></span></a><nav class="header-tabs" aria-label="Sections"><a class="active" href="index.html">Guide</a><a class="" href="tutorials.html">Tutorials</a></nav><div class="top-actions"><button class="search-open" type="button">Search docs <kbd>Ctrl K</kbd></button><button class="menu-toggle" type="button" aria-expanded="false" aria-controls="sidebar">Menu</button></div></div></header>
+<div class="shell">
+<aside class="sidebar" id="sidebar" aria-label="Documentation navigation"><nav><div class="nav-label">Core guide</div><a class="nav-link" href="index.html"><span>Overview</span></a><a class="nav-link" href="gameobjects.html"><span>GameObjects</span></a><a class="nav-link" href="sprites.html"><span>Sprites</span></a><a class="nav-link" href="animations.html"><span>Animations</span></a><a class="nav-link" href="placement.html"><span>Placing objects</span></a><a class="nav-link" href="sceneobject.html"><span>SceneObject</span></a><a class="nav-link" href="colliders.html"><span>Colliders</span></a><a class="nav-link" href="scenes.html"><span>Scenes & lifecycle</span></a><a class="nav-link" href="transitions.html"><span>Switching scenes</span></a><div class="nav-label">Engine & gameplay</div><a class="nav-link" href="dialogue.html"><span>Dialogue system</span></a><a class="nav-link" href="interaction.html"><span>Interactable objects</span></a><a class="nav-link" href="camera.html"><span>Camera system</span></a><a class="nav-link" href="assets.html"><span>Asset management</span></a><a class="nav-link" href="input.html"><span>Joystick input</span></a><a class="nav-link" href="ui.html"><span>UI system</span><span class="wip-tag">WIP</span></a><a class="nav-link" href="weather.html"><span>Weather system</span><span class="wip-tag">WIP</span></a><a class="nav-link" href="audio.html"><span>Audio system</span><span class="wip-tag">WIP</span></a><a class="nav-link active" href="save.html" aria-current="page"><span>Save system</span><span class="wip-tag">WIP</span></a></nav><div class="source-note">Java · Android SurfaceView<br>Source snapshot: 21 Dec 2026</div></aside>
+<main id="content">
+<div class="breadcrumb"><a href="index.html">Documentation</a><span>/</span>Save system (WIP)</div>
+<h1>Save system (WIP)</h1>
+<p class="lead">Understand what the game currently saves, and what does not persist.</p>
+<aside class="callout warn"><strong>Work in progress</strong><div>The current SaveManager saves only the active scene registry key and player coordinates with a timestamp. It is not a full game-state serializer.</div></aside>
+<h2 id="what-is-saved">What is saved</h2>
+<p>SaveManager uses Android private SharedPreferences named GameSave. It saves the current registry key from SceneManager, and playerX/playerY from PersistentData. The Player setters update PersistentData as the player moves.</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">Field</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td>has_save</td><td>Boolean marker for whether a save exists.</td></tr><tr><td>scene</td><td>Registry key such as CollegeRoomScene; not the displayed scene title.</td></tr><tr><td>player_x / player_y</td><td>Float world position of the player.</td></tr><tr><td>saved_at</td><td>Timestamp in milliseconds since Unix epoch.</td></tr></tbody></table></div>
+<h2 id="saving-and-loading">Saving and loading</h2>
+<p>GameActivity.onPause() first pauses the game, then invokes SaveManager.save(this). Continue in the main menu loads the stored data by launching GameActivity with EXTRA_LOAD_SAVE. A new game clears any previous save after confirmation.</p>
+<figure class="code"><figcaption><span>From an Activity or a class with a Context</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">if (SaveManager.hasSave(context)) {
+    SaveManager.SaveData data = SaveManager.load(context);
+    if (data != null) {
+        System.out.println(data.scene + &quot;: &quot; + data.playerX + &quot;, &quot; + data.playerY);
+    }
+}</code></pre></figure>
+<figure class="code"><figcaption><span>Save and clear operations</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">SaveManager.save(context);
+
+// Only when the player intentionally wants to erase progress:
+SaveManager.clear(context);</code></pre></figure>
+<p>The save method is a no-op if there is no current scene name. load() returns null if no save exists. The new-game fallback is CollegeRoomScene in Game.init(). If the saved registry key exists, Game calls setInitialScene(saved.scene), initializes/enters the target scene, finds the GameObject with ID Player, then sets its saved position.</p>
+<h2 id="scene-memory-is-not-a-save-file">Scene memory is not a save file</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col">While game is running</th><th scope="col">After quitting/restarting</th></tr></thead><tbody><tr><td>SceneManager retains Scene instances. GameObjects and ordinary fields stay in memory when you revisit a scene.</td><td>New Scene instances are constructed. Only the saved scene key and player position are restored.</td></tr><tr><td>A trigger’s started flag can remain true between visits.</td><td>The flag starts at its Java initial value unless you implement saving it.</td></tr><tr><td>Camera and furniture positions can be retained in memory.</td><td>Custom camera settings, furniture positions, dialogue progress, choices and weather state are not serialized.</td></tr></tbody></table></div>
+<aside class="callout tip"><strong>Spawn safety</strong><div>Because position is restored after enter()/onEnter(), loading a saved position inside a portal or trigger can immediately activate it. Keep safe arrival spots, test loading overlapping colliders, and guard one-shot triggers.</div></aside>
+<h2 id="api-reference">API reference</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col">Member / signature</th><th scope="col">What it does</th></tr></thead><tbody><tr><td><code>SaveManager.hasSave(Context): boolean</code></td><td>Check has_save marker.</td></tr><tr><td><code>SaveManager.save(Context)</code></td><td>Store current scene key, PersistentData position and timestamp.</td></tr><tr><td><code>SaveManager.load(Context): SaveData</code></td><td>Return data object or null.</td></tr><tr><td><code>SaveManager.clear(Context)</code></td><td>Clear GameSave preferences.</td></tr><tr><td><code>SaveData.scene</code></td><td>Public final String registry key.</td></tr><tr><td><code>SaveData.playerX; playerY</code></td><td>Public final float world coordinates.</td></tr><tr><td><code>SaveData.savedAt</code></td><td>Public final long timestamp.</td></tr></tbody></table></div>
+<h2 id="future-work">Future work</h2>
+<p>To persist story progression, define a separate data model containing flags, completed objectives, choices, inventory and other key state. Define stable IDs for each fact, then extend the save schema to restore it. The current save manager does not automatically detect changes in GameObject fields.</p>
+<div class="pager"><a href="audio.html"><small>Previous</small>Audio system (WIP)</a><a href="tutorials.html"><small>Next</small>Tutorials →</a></div>
+<footer>UM Climate Change Game · Developer guide</footer>
+</main>
+<aside class="toc" aria-label="On this page"><strong>On this page</strong><a href="#what-is-saved">What is saved</a><a href="#saving-and-loading">Saving and loading</a><a href="#scene-memory-is-not-a-save-file">Scene memory is not a save file</a><a href="#api-reference">API reference</a><a href="#future-work">Future work</a><a class="back-top" href="#content">Back to top ↑</a></aside>
+</div>
+<dialog id="search-dialog"><div class="search-head"><label for="search-input">Search documentation</label><button type="button" class="search-close">Close</button></div><input id="search-input" type="search" placeholder="e.g. collider, init, camera" autocomplete="off"><div id="search-results" aria-live="polite"></div></dialog>
+</body>
+</html>
