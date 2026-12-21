@@ -18,10 +18,9 @@
 
         <androidx.fragment.app.FragmentContainerView
             android:id="@+id/outage_banner_container"
-            android:name="com.appengers.climatechangegameapp.ui.fragments.ServiceDisruptedFragment"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:visibility="visible" />
+            android:visibility="gone" />
 
     </LinearLayout>
 

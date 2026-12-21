@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Making a simple scene | UM Game Engine Docs</title>
+<link rel="stylesheet" href="assets/style.css">
+<script defer src="assets/search-index.js"></script>
+<script defer src="assets/docs.js"></script>
+</head>
+<body data-page="tutorial-scene">
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar"><div class="top-inner"><a href="index.html" class="brand"><span class="brand-mark" aria-hidden="true">UM</span><span>Climate Game <strong>Engine Docs</strong></span></a><nav class="header-tabs" aria-label="Sections"><a class="" href="index.html">Guide</a><a class="active" href="tutorials.html">Tutorials</a></nav><div class="top-actions"><button class="search-open" type="button">Search docs <kbd>Ctrl K</kbd></button><button class="menu-toggle" type="button" aria-expanded="false" aria-controls="sidebar">Menu</button></div></div></header>
+<div class="shell">
+<aside class="sidebar" id="sidebar" aria-label="Documentation navigation"><nav><div class="nav-label">Tutorials</div><a class="nav-link" href="tutorials.html"><span>All tutorials</span></a><a class="nav-link active" href="tutorial-scene.html" aria-current="page"><span>Making a simple scene</span></a><a class="nav-link" href="tutorial-dialogue.html"><span>Creating a dialogue</span></a></nav><div class="source-note">Java · Android SurfaceView<br>Source snapshot: 21 Dec 2026</div></aside>
+<main id="content">
+<div class="breadcrumb"><a href="index.html">Documentation</a><span>/</span>Making a simple scene</div>
+<h1>Making a simple scene</h1>
+<p class="lead">Tutorial: create a playable fixed-camera dorm room with furniture and boundaries.</p>
+<h2 id="what-we-will-build">What we will build</h2>
+<p>A new scene named TutorialRoom displays the existing dorm backdrop, adds a player, a study desk, a chair, a bed and four wall colliders. It uses the same world dimensions and collider geometry as CollegeRoomScene.</p>
+<figure class="room-preview"><img class="doc-img " src="assets/examples/college_campus_dorm.png" alt="Actual dorm backdrop used in the tutorial" loading="lazy"><figcaption>Actual provided background. Furniture and player are separate GameObjects.</figcaption></figure>
+<h2 id="step-1-prepare-assets">Step 1 — Prepare assets</h2>
+<p>Make sure these asset paths exist in app/src/main/assets/. Use the supplied directory structure; these files are already in assets.zip. Do not put the backdrop inside the object sprite folder.</p>
+<figure class="code"><figcaption><span>Required asset locations (plus Player animation folders)</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="text">images/backdrops/college_campus_dorm.png
+images/sprites/furniture/desk/study_desk_down.png
+images/sprites/furniture/chair/desk_chair_up.png
+images/sprites/furniture/bed/bed_right.png
+animations/test/idle_down/
+animations/test/idle_up/
+animations/test/idle_left/
+animations/test/idle_right/
+animations/test/walk_down/
+animations/test/walk_up/
+animations/test/walk_left/
+animations/test/walk_right/
+default_sprite_32.png</code></pre></figure>
+<h2 id="step-2-create-tutorialroom-java">Step 2 — Create TutorialRoom.java</h2>
+<p>Create the file in the existing scenes package. Use this full class. It relies on the existing Direction, SceneObject subclasses and Player rather than duplicating them.</p>
+<figure class="code"><figcaption><span>TutorialRoom.java — complete class</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">package com.appengers.climatechangegameapp.scenes;
+
+import com.appengers.climatechangegameapp.Direction;
+import com.appengers.climatechangegameapp.Player;
+import com.appengers.climatechangegameapp.Scene;
+import com.appengers.climatechangegameapp.SpriteManager;
+import com.appengers.climatechangegameapp.gameplay.GameObject;
+import com.appengers.climatechangegameapp.gameplay.objects.Bed;
+import com.appengers.climatechangegameapp.gameplay.objects.Chair;
+import com.appengers.climatechangegameapp.gameplay.objects.StudyDesk;
+
+public class TutorialRoom extends Scene {
+    public TutorialRoom() {
+        super(&quot;Tutorial Room&quot;, 640, 360);
+    }
+
+    @Override
+    public void init() {
+        backdrop = SpriteManager.getSprite(&quot;images/backdrops/college_campus_dorm.png&quot;);
+
+        addGameObject(&quot;Desk&quot;, new StudyDesk(Direction.DOWN, 112, 51));
+        addGameObject(&quot;Chair&quot;, new Chair(Direction.UP, 148, 145));
+        addGameObject(&quot;Bed&quot;, new Bed(Direction.RIGHT, 16, 202));
+        addGameObject(&quot;Player&quot;, new Player(300, 245));
+
+        addGameObject(&quot;Walls&quot;, new GameObject() {
+            @Override
+            public void init() {
+                setVisible(false);
+                setPos(0, 0);
+                addCollider(640, 100, 0, 0, true, false);
+                addCollider(8, 252, 0, 100, true, false);
+                addCollider(8, 252, 632, 100, true, false);
+                addCollider(640, 8, 0, 352, true, false);
+            }
+        });
+
+        super.init();
+        camera.fitToScene();
+    }
+}</code></pre></figure>
+<h2 id="step-3-understand-the-geometry">Step 3 — Understand the geometry</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col">Object</th><th scope="col">Position or bounds</th><th scope="col">Why</th></tr></thead><tbody><tr><td>Desk</td><td>112, 51</td><td>Existing desk layout near back wall.</td></tr><tr><td>Chair</td><td>148, 145</td><td>In front of the desk, facing up.</td></tr><tr><td>Bed</td><td>16, 202</td><td>Horizontal bed on the left.</td></tr><tr><td>Player</td><td>300, 245</td><td>Open walkable floor.</td></tr><tr><td>Top wall</td><td>640 × 100 at (0,0)</td><td>Keeps player off the raised back wall.</td></tr><tr><td>Side walls</td><td>8 × 252 at x=0 and x=632</td><td>Keep player inside left/right edge.</td></tr><tr><td>Bottom wall</td><td>640 × 8 at (0,352)</td><td>Prevents movement out of the scene.</td></tr></tbody></table></div>
+<p>Each furniture class configures its own sprite dimensions and collision footprint. The walls use four colliders on one invisible GameObject. Positions and sizes are game units, not phone pixels. The player’s feet collider is smaller than its full visible sprite, so some visual overlap near a wall is normal.</p>
+<p>The code adds every object before calling super.init(), which initializes each object and registers its colliders and animations. camera.fitToScene() fixes the camera to the 640 × 360 room.</p>
+<h2 id="step-4-register-the-scene">Step 4 — Register the scene</h2>
+<figure class="code"><figcaption><span>SceneRegistry.java — add the import and registry entry</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">import com.appengers.climatechangegameapp.scenes.TutorialRoom;
+
+// Inside createScenes(), before return scenes:
+scenes.put(&quot;TutorialRoom&quot;, new TutorialRoom());</code></pre></figure>
+<p>The display name is Tutorial Room; the registry key is TutorialRoom. The registry key is what switchScenes() and SaveManager expect.</p>
+<h2 id="step-5-open-the-scene">Step 5 — Open the scene</h2>
+<p>For local testing, temporarily change the new-game fallback in Game.init() from CollegeRoomScene to TutorialRoom. Leave the rest of the save logic intact.</p>
+<figure class="code"><figcaption><span>Inside the existing else branch of Game.init()</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">SceneManager.setInitialScene(&quot;TutorialRoom&quot;);</code></pre></figure>
+<p>Start a new game, not Continue, or the saved scene key may take precedence. You can also switch from another active scene with this call on the game thread:</p>
+<figure class="code"><figcaption><span>From an object event or scene update</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">SceneManager.switchScenes(&quot;TutorialRoom&quot;, 1);</code></pre></figure>
+<p>This takes one second to fade out, then loads the new scene, then one second to fade in. The banner uses the display name. Do not call switchScenes repeatedly every frame without a guard.</p>
+<h2 id="step-6-test-and-extend">Step 6 — Test and extend</h2>
+<ul><li>Move with the joystick. The player should animate in each direction.</li><li>Walk into the desk, bed and walls. Their solid colliders should stop the player.</li><li>Check phone aspect ratios: the full room should remain visible; wider displays show side bars.</li><li>Add another prop using addGameObject and an existing SceneObject subclass.</li><li>Try a dialogue next: <a href="tutorial-dialogue.html">Creating a dialogue and calling it</a>.</li></ul>
+<aside class="callout tip"><strong>Testing boundary</strong><div>The source includes a player drawable reference and the assets contain its animation frames. The complete Android project and Android build resources were not supplied, so this sample was checked against Java source signatures and asset paths but was not executed in Android Studio.</div></aside>
+<div class="pager"><a href="tutorials.html"><small>Previous</small>Tutorials</a><a href="tutorial-dialogue.html"><small>Next</small>Creating a dialogue and calling it →</a></div>
+<footer>UM Climate Change Game · Developer guide</footer>
+</main>
+<aside class="toc" aria-label="On this page"><strong>On this page</strong><a href="#what-we-will-build">What we will build</a><a href="#step-1-prepare-assets">Step 1 — Prepare assets</a><a href="#step-2-create-tutorialroom-java">Step 2 — Create TutorialRoom.java</a><a href="#step-3-understand-the-geometry">Step 3 — Understand the geometry</a><a href="#step-4-register-the-scene">Step 4 — Register the scene</a><a href="#step-5-open-the-scene">Step 5 — Open the scene</a><a href="#step-6-test-and-extend">Step 6 — Test and extend</a><a class="back-top" href="#content">Back to top ↑</a></aside>
+</div>
+<dialog id="search-dialog"><div class="search-head"><label for="search-input">Search documentation</label><button type="button" class="search-close">Close</button></div><input id="search-input" type="search" placeholder="e.g. collider, init, camera" autocomplete="off"><div id="search-results" aria-live="polite"></div></dialog>
+</body>
+</html>

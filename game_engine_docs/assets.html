@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asset management | UM Game Engine Docs</title>
+<link rel="stylesheet" href="assets/style.css">
+<script defer src="assets/search-index.js"></script>
+<script defer src="assets/docs.js"></script>
+</head>
+<body data-page="assets">
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar"><div class="top-inner"><a href="index.html" class="brand"><span class="brand-mark" aria-hidden="true">UM</span><span>Climate Game <strong>Engine Docs</strong></span></a><nav class="header-tabs" aria-label="Sections"><a class="active" href="index.html">Guide</a><a class="" href="tutorials.html">Tutorials</a></nav><div class="top-actions"><button class="search-open" type="button">Search docs <kbd>Ctrl K</kbd></button><button class="menu-toggle" type="button" aria-expanded="false" aria-controls="sidebar">Menu</button></div></div></header>
+<div class="shell">
+<aside class="sidebar" id="sidebar" aria-label="Documentation navigation"><nav><div class="nav-label">Core guide</div><a class="nav-link" href="index.html"><span>Overview</span></a><a class="nav-link" href="gameobjects.html"><span>GameObjects</span></a><a class="nav-link" href="sprites.html"><span>Sprites</span></a><a class="nav-link" href="animations.html"><span>Animations</span></a><a class="nav-link" href="placement.html"><span>Placing objects</span></a><a class="nav-link" href="sceneobject.html"><span>SceneObject</span></a><a class="nav-link" href="colliders.html"><span>Colliders</span></a><a class="nav-link" href="scenes.html"><span>Scenes & lifecycle</span></a><a class="nav-link" href="transitions.html"><span>Switching scenes</span></a><div class="nav-label">Engine & gameplay</div><a class="nav-link" href="dialogue.html"><span>Dialogue system</span></a><a class="nav-link" href="interaction.html"><span>Interactable objects</span></a><a class="nav-link" href="camera.html"><span>Camera system</span></a><a class="nav-link active" href="assets.html" aria-current="page"><span>Asset management</span></a><a class="nav-link" href="input.html"><span>Joystick input</span></a><a class="nav-link" href="ui.html"><span>UI system</span><span class="wip-tag">WIP</span></a><a class="nav-link" href="weather.html"><span>Weather system</span><span class="wip-tag">WIP</span></a><a class="nav-link" href="audio.html"><span>Audio system</span><span class="wip-tag">WIP</span></a><a class="nav-link" href="save.html"><span>Save system</span><span class="wip-tag">WIP</span></a></nav><div class="source-note">Java · Android SurfaceView<br>Source snapshot: 21 Dec 2026</div></aside>
+<main id="content">
+<div class="breadcrumb"><a href="index.html">Documentation</a><span>/</span>Asset management</div>
+<h1>Asset management</h1>
+<p class="lead">Find the right asset paths, load bitmaps and reuse decoded images.</p>
+<h2 id="where-assets-belong">Where assets belong</h2>
+<p>Android asset paths are relative to the module’s assets folder: <code>app/src/main/assets/</code>. Do not add the assets/ prefix when calling SpriteManager. The current uploaded asset ZIP includes this layout.</p>
+<figure class="code"><figcaption><span>Asset folder layout (selected real files)</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="text">app/src/main/
+  assets/
+    default_sprite_32.png
+    dialogue/
+      JohnDialogueEventDemo.json
+    images/
+      backdrops/
+        college_campus_dorm.png
+        village_market_path.png
+      characters/john/actions/
+        john_neutral.png
+        john_happy.png
+        john_sad.png
+        john_worried.png
+        john_shocked.png
+      sprites/furniture/chair/
+        desk_chair_down.png
+        desk_chair_left.png
+        desk_chair_right.png
+        desk_chair_up.png
+    animations/test/
+      idle_down/tile000.png
+      walk_down/tile016.png
+      walk_down/tile017.png
+      walk_down/tile018.png
+      walk_down/tile019.png
+  res/drawable/
+    ...</code></pre></figure>
+<div class="asset-gallery asset-gallery-wide"><figure><img class="doc-img " src="assets/examples/college_campus_dorm.png" alt="Actual empty college dorm backdrop" loading="lazy"><figcaption>Backdrop: room background</figcaption></figure><figure><img class="doc-img " src="assets/examples/desk_chair_down.png" alt="Actual down-facing chair sprite" loading="lazy"><figcaption>Sprite: directional chair</figcaption></figure></div>
+<h2 id="bitmap-vs-sprite">Bitmap vs Sprite</h2>
+<p>A Bitmap is a decoded image. A Sprite is the engine wrapper around it. SpriteManager stores decoded Bitmaps in two caches (drawable ID or asset path). SpriteManager.getSprite() constructs a Sprite wrapper around the cached Bitmap. A SpriteHandler stores those wrappers locally on an individual object.</p>
+<figure class="code"><figcaption><span>Load both types from assets</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">Bitmap bitmap = SpriteManager.get(&quot;images/sprites/furniture/chair/desk_chair_down.png&quot;);
+Sprite sprite = SpriteManager.getSprite(&quot;images/sprites/furniture/chair/desk_chair_down.png&quot;);
+spriteHandler.addSprite(&quot;chair&quot;, sprite);
+spriteHandler.setCurrentSprite(&quot;chair&quot;);</code></pre></figure>
+<p>For the first line import android.graphics.Bitmap. Also import Sprite and SpriteManager from the root package. Load inside init() or otherwise after Game.init() has initialized the manager.</p>
+<figure class="code"><figcaption><span>Load a compiled Android drawable (existing player resource)</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">Sprite playerSprite = new Sprite(SpriteManager.get(R.drawable.player));</code></pre></figure>
+<p>Use R.drawable for files under res/drawable that Android compiles into resource IDs. The Java source uses R.drawable.player and R.drawable.map, but those resource files are not in the uploaded assets ZIP. Do not use drawable identifiers for files in assets.</p>
+<h2 id="load-animation-folders">Load animation folders</h2>
+<figure class="code"><figcaption><span>Use a real animation folder from the uploaded assets</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">Sprite[] frames = SpriteManager.getAnimationClip(&quot;animations/test/walk_down&quot;);
+animationHandler.addAnimationClip(&quot;walk_down&quot;, new AnimationClip(&quot;animations/test/walk_down&quot;, 8));</code></pre></figure>
+<p>The clip folder loader sorts filenames lexicographically, then reads PNG, JPG, JPEG and WEBP files. Number frame files with leading zeros (tile001, tile002, tile010). Use the same size and consistent alignment across each animation. The loader does not read the frame rate from filenames; supply the FPS in AnimationClip.</p>
+<h2 id="cache-lifetime-and-performance">Cache lifetime and performance</h2>
+<p>The manager initializes once in Game.init(). Repeated requests for the same path or resource ID reuse the decoded bitmap. The AssetManager InputStream is closed automatically by try-with-resources. Avoid loading new Sprite wrappers or repeatedly parsing assets in update(). The default cache has no size limit; SpriteManager.clear() drops both cache maps but does not clear object references or explicitly recycle bitmaps.</p>
+<aside class="callout tip"><strong>Asset preparation</strong><div>Use matching aspect ratios when a scene should show the full backdrop. Trim unneeded transparent space on your sprite files and use appropriate pixel dimensions. Scaling the GameObject width and height does not reduce the underlying Bitmap memory cost.</div></aside>
+<h2 id="api-reference">API reference</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col">Member / signature</th><th scope="col">What it does</th></tr></thead><tbody><tr><td><code>init(Context context)</code></td><td>Initialize Resources and AssetManager. Game.init() calls it before scenes are created.</td></tr><tr><td><code>get(int resourceId): Bitmap</code></td><td>Decode/cache android drawable resource, return bitmap.</td></tr><tr><td><code>get(String assetPath): Bitmap</code></td><td>Decode/cache an asset by a case-sensitive path.</td></tr><tr><td><code>getSprite(String assetPath): Sprite</code></td><td>Wrap cached bitmap as a Sprite.</td></tr><tr><td><code>getAnimationClip(String path): Sprite[]</code></td><td>Load sorted image files within one folder.</td></tr><tr><td><code>clear()</code></td><td>Clear both cache maps; existing bitmap references may remain alive.</td></tr></tbody></table></div>
+<h2 id="common-errors">Common errors</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col">Error</th><th scope="col">Fix</th></tr></thead><tbody><tr><td>Couldn’t load Sprite</td><td>Check spelling, uppercase/lowercase, extension and location inside assets.</td></tr><tr><td>Sprite Manager not initialized</td><td>Wait until Game.init; do not create GameObjects before SpriteManager.init.</td></tr><tr><td>Animation folder empty</td><td>Use the folder path, not an individual image; include actual frame files.</td></tr><tr><td>Wrong animation order</td><td>Use zero-padded filenames.</td></tr><tr><td>Unexpected clipping</td><td>Check spriteHandler.getCropSprite() and visual width/height, not just collider dimensions.</td></tr></tbody></table></div>
+<div class="pager"><a href="camera.html"><small>Previous</small>Camera system</a><a href="input.html"><small>Next</small>Joystick input →</a></div>
+<footer>UM Climate Change Game · Developer guide</footer>
+</main>
+<aside class="toc" aria-label="On this page"><strong>On this page</strong><a href="#where-assets-belong">Where assets belong</a><a href="#bitmap-vs-sprite">Bitmap vs Sprite</a><a href="#load-animation-folders">Load animation folders</a><a href="#cache-lifetime-and-performance">Cache lifetime and performance</a><a href="#api-reference">API reference</a><a href="#common-errors">Common errors</a><a class="back-top" href="#content">Back to top ↑</a></aside>
+</div>
+<dialog id="search-dialog"><div class="search-head"><label for="search-input">Search documentation</label><button type="button" class="search-close">Close</button></div><input id="search-input" type="search" placeholder="e.g. collider, init, camera" autocomplete="off"><div id="search-results" aria-live="polite"></div></dialog>
+</body>
+</html>

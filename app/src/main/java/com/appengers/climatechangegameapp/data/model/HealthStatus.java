@@ -27,12 +27,19 @@ public class HealthStatus {
     }
 
     public static HealthStatus fromJson(JSONObject json) {
+        if (json == null) {
+            return new HealthStatus(null, null, null, null, null);
+        }
+        JSONObject payload = json.optJSONObject("data");
+        if (payload == null) {
+            payload = json;
+        }
         return new HealthStatus(
-                optionalNullableStr(json, "timestamp"),
-                optionalNullableStr(json, "earthquake_last_successful_update"),
-                optionalNullableStr(json, "air_last_successful_update"),
-                optionalNullableStr(json, "weather_advisory_last_successful_update"),
-                optionalNullableStr(json, "weather_forecast_last_successful_update")
+                optionalNullableStr(payload, "timestamp"),
+                optionalNullableStr(payload, "earthquake_last_successful_update"),
+                optionalNullableStr(payload, "air_last_successful_update"),
+                optionalNullableStr(payload, "weather_advisory_last_successful_update"),
+                optionalNullableStr(payload, "weather_forecast_last_successful_update")
         );
     }
 
