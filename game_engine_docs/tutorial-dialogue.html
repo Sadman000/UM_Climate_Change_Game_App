@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Creating a dialogue and calling it | UM Game Engine Docs</title>
+<link rel="stylesheet" href="assets/style.css">
+<script defer src="assets/search-index.js"></script>
+<script defer src="assets/docs.js"></script>
+</head>
+<body data-page="tutorial-dialogue">
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar"><div class="top-inner"><a href="index.html" class="brand"><span class="brand-mark" aria-hidden="true">UM</span><span>Climate Game <strong>Engine Docs</strong></span></a><nav class="header-tabs" aria-label="Sections"><a class="" href="index.html">Guide</a><a class="active" href="tutorials.html">Tutorials</a></nav><div class="top-actions"><button class="search-open" type="button">Search docs <kbd>Ctrl K</kbd></button><button class="menu-toggle" type="button" aria-expanded="false" aria-controls="sidebar">Menu</button></div></div></header>
+<div class="shell">
+<aside class="sidebar" id="sidebar" aria-label="Documentation navigation"><nav><div class="nav-label">Tutorials</div><a class="nav-link" href="tutorials.html"><span>All tutorials</span></a><a class="nav-link" href="tutorial-scene.html"><span>Making a simple scene</span></a><a class="nav-link active" href="tutorial-dialogue.html" aria-current="page"><span>Creating a dialogue</span></a></nav><div class="source-note">Java · Android SurfaceView<br>Source snapshot: 21 Dec 2026</div></aside>
+<main id="content">
+<div class="breadcrumb"><a href="index.html">Documentation</a><span>/</span>Creating a dialogue and calling it</div>
+<h1>Creating a dialogue and calling it</h1>
+<p class="lead">Tutorial: create a JSON event and trigger it when the player enters an area.</p>
+<h2 id="what-we-will-build">What we will build</h2>
+<p>In TutorialRoom, the player walks into an invisible square and John welcomes them. This uses the existing Collidable.onCollision() callback, so the tutorial does not depend on the unfinished interaction button. After successful start, the trigger will not fire again during that GameObject’s lifetime.</p>
+<div class="asset-gallery"><figure><img class="doc-img " src="assets/examples/john_happy.png" alt="John happy portrait used in first line" loading="lazy"><figcaption>First line · HAPPY</figcaption></figure><figure><img class="doc-img " src="assets/examples/john_neutral.png" alt="John neutral portrait used in second line" loading="lazy"><figcaption>Second line · NEUTRAL</figcaption></figure></div>
+<h2 id="step-1-create-dormwelcome-json">Step 1 — Create DormWelcome.json</h2>
+<p>In <code>app/src/main/assets/dialogue/</code>, create a file called <code>DormWelcome.json</code>. Use the full JSON below. The empty backdrop string leaves the world visible behind the dialogue overlay. Both John portraits exist in the supplied assets.</p>
+<figure class="code"><figcaption><span>DormWelcome.json</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="json">{
+  &quot;backdrop&quot;: &quot;&quot;,
+  &quot;dialogue&quot;: [
+    {
+      &quot;character&quot;: &quot;JOHN&quot;,
+      &quot;text&quot;: &quot;Welcome to the college dorm.&quot;,
+      &quot;action&quot;: &quot;HAPPY&quot;,
+      &quot;responses&quot;: []
+    },
+    {
+      &quot;character&quot;: &quot;JOHN&quot;,
+      &quot;text&quot;: &quot;Remember to check the campus alerts.&quot;,
+      &quot;action&quot;: &quot;NEUTRAL&quot;,
+      &quot;responses&quot;: []
+    }
+  ]
+}</code></pre></figure>
+<p>Alternatively, use the actual supplied JohnDialogueEventDemo.json without writing a new file. It includes a question and three choices. See <a href="dialogue.html">Dialogue system</a> for a detailed explanation of reply arrays and response types.</p>
+<h2 id="step-2-create-an-event-trigger">Step 2 — Create an event trigger</h2>
+<p>Create ArrivalDialogue.java under the existing gameplay.objects package. It extends GameObject and implements Collidable. The constructor receives the trigger position and the JSON filename. It creates one static, non-solid trigger collider inside init().</p>
+<figure class="code"><figcaption><span>ArrivalDialogue.java — complete class</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">package com.appengers.climatechangegameapp.gameplay.objects;
+
+import com.appengers.climatechangegameapp.Player;
+import com.appengers.climatechangegameapp.dialoguehandling.DialogueEvent;
+import com.appengers.climatechangegameapp.gameplay.Collidable;
+import com.appengers.climatechangegameapp.gameplay.GameObject;
+
+public class ArrivalDialogue extends GameObject implements Collidable {
+    private boolean started;
+    private final String filename;
+
+    public ArrivalDialogue(float x, float y, String filename) {
+        setPos(x, y);
+        width = 64;
+        height = 42;
+        this.filename = filename;
+    }
+
+    @Override
+    public void init() {
+        setVisible(false);
+        addCollider(true, true);
+    }
+
+    @Override
+    public void onCollision(GameObject other) {
+        if (!(other instanceof Player) || started) return;
+
+        DialogueEvent event = new DialogueEvent(filename);
+        event.onEventEnd(() -&gt; System.out.println(&quot;Welcome dialogue ended&quot;));
+        started = event.startEvent();
+    }
+}</code></pre></figure>
+<p>The callback is only allowed to start dialogue when the other GameObject is a Player. The started flag guards repeated overlapping collider callbacks. Setting it to the return value from startEvent() means that an unavailable view or an already active event does not permanently consume the trigger. On successful start, the event will only be accepted once for that object instance.</p>
+<h2 id="step-3-add-the-trigger-to-tutorialroom">Step 3 — Add the trigger to TutorialRoom</h2>
+<figure class="code"><figcaption><span>TutorialRoom.java — add this import</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">import com.appengers.climatechangegameapp.gameplay.objects.ArrivalDialogue;</code></pre></figure>
+<figure class="code"><figcaption><span>Inside init(), before super.init()</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">addGameObject(&quot;WelcomeTrigger&quot;, new ArrivalDialogue(280, 170, &quot;DormWelcome.json&quot;));</code></pre></figure>
+<p>The trigger occupies x=280…344 and y=170…212. The Player begins at (300,245), outside the trigger. Walk upward through the central floor to enter it. You can temporarily make collider outlines visible for debugging by calling colliderGroup.setDrawOutline(true) in ArrivalDialogue.init().</p>
+<div class="portal-demo good tutorial-trigger"><span class="portal-zone">Trigger</span><span class="dot"></span></div><p class="diagram-caption">Spawn outside the trigger. Walk toward it to start the event.</p>
+<h2 id="step-4-run-the-scene">Step 4 — Run the scene</h2>
+<ul><li>Start TutorialRoom as shown in the first tutorial.</li><li>Walk into the trigger. John’s first line should appear and movement/furniture animation updates pause.</li><li>Tap the text box to finish the current typing animation; tap again to advance.</li><li>At the end, DialogueView hides and the manager calls the end task.</li><li>Move out and walk back into the area. The started flag prevents a second activation.</li></ul>
+<h2 id="step-5-add-choices">Step 5 — Add choices</h2>
+<p>Replace the content with the following choice-based JSON, or save it as RainConversation.json and change the trigger constructor argument. One branch reply runs, then the shared closing line appears.</p>
+<figure class="code"><figcaption><span>RainConversation.json — full two-choice example</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="json">{
+  &quot;backdrop&quot;: &quot;&quot;,
+  &quot;dialogue&quot;: [
+    {
+      &quot;character&quot;: &quot;JOHN&quot;,
+      &quot;text&quot;: &quot;It looks like heavy rain today. Are you prepared?&quot;,
+      &quot;action&quot;: &quot;WORRIED&quot;,
+      &quot;responses&quot;: [
+        {
+          &quot;text&quot;: &quot;I will check the campus alerts.&quot;,
+          &quot;responseType&quot;: &quot;GOOD&quot;,
+          &quot;reply&quot;: [
+            {
+              &quot;character&quot;: &quot;JOHN&quot;,
+              &quot;text&quot;: &quot;Good idea. Keep up with official advice.&quot;,
+              &quot;action&quot;: &quot;HAPPY&quot;
+            }
+          ]
+        },
+        {
+          &quot;text&quot;: &quot;I have not checked yet.&quot;,
+          &quot;responseType&quot;: &quot;NEUTRAL&quot;,
+          &quot;reply&quot;: [
+            {
+              &quot;character&quot;: &quot;JOHN&quot;,
+              &quot;text&quot;: &quot;Let&#x27;s check before we go out.&quot;,
+              &quot;action&quot;: &quot;NEUTRAL&quot;
+            }
+          ]
+        }
+      ]
+    },
+    {
+      &quot;character&quot;: &quot;JOHN&quot;,
+      &quot;text&quot;: &quot;See you later!&quot;,
+      &quot;action&quot;: &quot;NEUTRAL&quot;,
+      &quot;responses&quot;: []
+    }
+  ]
+}</code></pre></figure>
+<h2 id="step-6-react-after-the-dialogue">Step 6 — React after the dialogue</h2>
+<p>To run gameplay logic after the event, use onEventEnd. The callback normally runs on the UI thread. Here is a safe pattern for queuing a small change to the game thread. Add these fields and update method to ArrivalDialogue, and replace the existing event.onEventEnd(...) line in onCollision().</p>
+<figure class="code"><figcaption><span>ArrivalDialogue — additions and callback replacement</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">// Add imports:
+import java.util.concurrent.atomic.AtomicBoolean;
+import com.appengers.climatechangegameapp.SceneManager;
+import com.appengers.climatechangegameapp.weather.WeatherType;
+
+// Add this field to ArrivalDialogue:
+private final AtomicBoolean finished = new AtomicBoolean(false);
+
+// In onCollision(), before event.startEvent():
+event.onEventEnd(() -&gt; finished.set(true));
+
+// Add this method to ArrivalDialogue:
+@Override
+public void update(float deltaTime) {
+    if (finished.getAndSet(false)) {
+        SceneManager.getCurrentScene().setWeather(WeatherType.RAIN);
+    }
+}</code></pre></figure>
+<p>This queues the change until the object receives a later game-thread update after the conversation. The change is an event-end action, not a specific answer effect. ResponseType scoring and per-choice outcomes need additional code.</p>
+<h2 id="other-ways-to-call-the-event">Other ways to call the event</h2>
+<figure class="code"><figcaption><span>Start when entering a scene (optional alternative; no trigger)</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">@Override
+public void onEnter() {
+    DialogueEvent event = new DialogueEvent(&quot;DormWelcome.json&quot;);
+    event.startEvent();
+}</code></pre></figure>
+<p>This starts the event on every visit, unless it is already busy. For a first-visit-only conversation, use a Scene field and assign it the return value of startEvent(). If using the Interact button instead of a collider, follow <a href="interaction.html">Interactable objects</a>; it requires the proposed dispatch wiring.</p>
+<aside class="callout tip"><strong>Persistence</strong><div>The one-time flag is retained when leaving and returning to the same Scene instance. A full restart creates new objects, so it is not saved by the current SaveManager.</div></aside>
+<div class="pager"><a href="tutorial-scene.html"><small>Previous</small>Making a simple scene</a></div>
+<footer>UM Climate Change Game · Developer guide</footer>
+</main>
+<aside class="toc" aria-label="On this page"><strong>On this page</strong><a href="#what-we-will-build">What we will build</a><a href="#step-1-create-dormwelcome-json">Step 1 — Create DormWelcome.json</a><a href="#step-2-create-an-event-trigger">Step 2 — Create an event trigger</a><a href="#step-3-add-the-trigger-to-tutorialroom">Step 3 — Add the trigger to TutorialRoom</a><a href="#step-4-run-the-scene">Step 4 — Run the scene</a><a href="#step-5-add-choices">Step 5 — Add choices</a><a href="#step-6-react-after-the-dialogue">Step 6 — React after the dialogue</a><a href="#other-ways-to-call-the-event">Other ways to call the event</a><a class="back-top" href="#content">Back to top ↑</a></aside>
+</div>
+<dialog id="search-dialog"><div class="search-head"><label for="search-input">Search documentation</label><button type="button" class="search-close">Close</button></div><input id="search-input" type="search" placeholder="e.g. collider, init, camera" autocomplete="off"><div id="search-results" aria-live="polite"></div></dialog>
+</body>
+</html>

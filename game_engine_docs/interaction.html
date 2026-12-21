@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interactable objects | UM Game Engine Docs</title>
+<link rel="stylesheet" href="assets/style.css">
+<script defer src="assets/search-index.js"></script>
+<script defer src="assets/docs.js"></script>
+</head>
+<body data-page="interaction">
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar"><div class="top-inner"><a href="index.html" class="brand"><span class="brand-mark" aria-hidden="true">UM</span><span>Climate Game <strong>Engine Docs</strong></span></a><nav class="header-tabs" aria-label="Sections"><a class="active" href="index.html">Guide</a><a class="" href="tutorials.html">Tutorials</a></nav><div class="top-actions"><button class="search-open" type="button">Search docs <kbd>Ctrl K</kbd></button><button class="menu-toggle" type="button" aria-expanded="false" aria-controls="sidebar">Menu</button></div></div></header>
+<div class="shell">
+<aside class="sidebar" id="sidebar" aria-label="Documentation navigation"><nav><div class="nav-label">Core guide</div><a class="nav-link" href="index.html"><span>Overview</span></a><a class="nav-link" href="gameobjects.html"><span>GameObjects</span></a><a class="nav-link" href="sprites.html"><span>Sprites</span></a><a class="nav-link" href="animations.html"><span>Animations</span></a><a class="nav-link" href="placement.html"><span>Placing objects</span></a><a class="nav-link" href="sceneobject.html"><span>SceneObject</span></a><a class="nav-link" href="colliders.html"><span>Colliders</span></a><a class="nav-link" href="scenes.html"><span>Scenes & lifecycle</span></a><a class="nav-link" href="transitions.html"><span>Switching scenes</span></a><div class="nav-label">Engine & gameplay</div><a class="nav-link" href="dialogue.html"><span>Dialogue system</span></a><a class="nav-link active" href="interaction.html" aria-current="page"><span>Interactable objects</span></a><a class="nav-link" href="camera.html"><span>Camera system</span></a><a class="nav-link" href="assets.html"><span>Asset management</span></a><a class="nav-link" href="input.html"><span>Joystick input</span></a><a class="nav-link" href="ui.html"><span>UI system</span><span class="wip-tag">WIP</span></a><a class="nav-link" href="weather.html"><span>Weather system</span><span class="wip-tag">WIP</span></a><a class="nav-link" href="audio.html"><span>Audio system</span><span class="wip-tag">WIP</span></a><a class="nav-link" href="save.html"><span>Save system</span><span class="wip-tag">WIP</span></a></nav><div class="source-note">Java · Android SurfaceView<br>Source snapshot: 21 Dec 2026</div></aside>
+<main id="content">
+<div class="breadcrumb"><a href="index.html">Documentation</a><span>/</span>Interactable objects</div>
+<h1>Interactable objects</h1>
+<p class="lead">Understand the interaction interface and the current dispatch gap.</p>
+<h2 id="what-interactable-does">What Interactable does</h2>
+<p>The <code>Interactable</code> interface in gameplay declares one method. Any GameObject can implement it to define what should happen when the player interacts with an object. It does not require a collider, nor does it define a range, target or input binding.</p>
+<figure class="code"><figcaption><span>Interactable.java — actual interface</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">package com.appengers.climatechangegameapp.gameplay;
+
+public interface Interactable {
+
+    public void onInteract();
+}</code></pre></figure>
+<aside class="callout warn"><strong>Work in progress</strong><div>The supplied source contains the Interactable interface and an interact-button ID. However, no call to onInteract() exists elsewhere in the source, and Input has only a setter for the interact flag. Implementing Interactable alone will not make the button work. The optional dispatcher below is proposed code, not part of the current engine.</div></aside>
+<h2 id="example-an-interactable-npc">Example: an interactable NPC</h2>
+<figure class="code"><figcaption><span>JohnInteraction.java — concrete implementation</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">package com.appengers.climatechangegameapp.gameplay.objects;
+
+import com.appengers.climatechangegameapp.dialoguehandling.DialogueEvent;
+import com.appengers.climatechangegameapp.gameplay.GameObject;
+import com.appengers.climatechangegameapp.gameplay.Interactable;
+
+public class JohnInteraction extends GameObject implements Interactable {
+    public JohnInteraction(float x, float y) {
+        setPos(x, y);
+        width = 32;
+        height = 48;
+    }
+
+    @Override
+    public void init() {
+        // Default sprite for testing. Set an actual world NPC sprite if available.
+        addCollider(24, 12, 4, 36, true, false);
+    }
+
+    @Override
+    public void onInteract() {
+        DialogueEvent event = new DialogueEvent(&quot;JohnDialogueEventDemo.json&quot;);
+        event.startEvent();
+    }
+}</code></pre></figure>
+<figure class="code"><figcaption><span>Add to a scene before super.init()</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">addGameObject(&quot;John&quot;, new JohnInteraction(300, 170));</code></pre></figure>
+<p>Import gameplay.objects.JohnInteraction in the scene. This object has a solid collider at its feet; it still needs someone to call onInteract(). The portrait assets in the dialogue folder are not intended as small world NPC sprites.</p>
+<h2 id="optional-wire-the-interact-button">Optional: wire the interact button</h2>
+<p>The following is one small implementation you can add if your team wants a tap-to-interact system. It uses a one-shot input request and finds the nearest Interactable by centre distance. It does not need collision callbacks. These edits belong in the engine, not in every NPC.</p>
+<figure class="code"><figcaption><span>1. Input.java — add an atomic press flag and methods</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">// Add import java.util.concurrent.atomic.AtomicBoolean;
+private static final AtomicBoolean interactPressed = new AtomicBoolean(false);
+
+public static void requestInteract() {
+    interactPressed.set(true);
+}
+
+public static boolean consumeInteractPress() {
+    return interactPressed.getAndSet(false);
+}</code></pre></figure>
+<figure class="code"><figcaption><span>2. GameActivity.onCreate() — bind the view click once</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">findViewById(R.id.interactButton).setOnClickListener(v -&gt; {
+    if (!DialogueManager.isDialogueRunning() &amp;&amp; !gameView.isUserPaused()) {
+        Input.requestInteract();
+    }
+});</code></pre></figure>
+<p>The click sends a request rather than calling scene logic on Android’s UI thread. Clear pending input when pausing or leaving a scene if you adopt this approach.</p>
+<figure class="code"><figcaption><span>3. Scene.java — add a game-thread dispatch method</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">private void dispatchInteraction() {
+    if (!Input.consumeInteractPress()) return;
+
+    GameObject player = findGameObjectById(&quot;Player&quot;);
+    if (player == null) return;
+
+    float px = player.getX() + player.getWidth() / 2f;
+    float py = player.getY() + player.getHeight() / 2f;
+    double bestDistance = 64;
+    Interactable best = null;
+
+    for (GameObject obj : gameObjects.values()) {
+        if (!(obj instanceof Interactable) || obj == player) continue;
+
+        float dx = obj.getX() + obj.getWidth() / 2f - px;
+        float dy = obj.getY() + obj.getHeight() / 2f - py;
+        double distance = Math.hypot(dx, dy);
+
+        if (distance &lt;= bestDistance) {
+            bestDistance = distance;
+            best = (Interactable) obj;
+        }
+    }
+
+    if (best != null) best.onInteract();
+}</code></pre></figure>
+<p>Import <code>com.appengers.climatechangegameapp.gameplay.Interactable</code> in Scene.java. Add <code>dispatchInteraction();</code> at the very end of Scene.update(), after the existing collision and animation updates. The method consumes one request per tap, selecting a single object within 64 world units. Adjust distance, anchor position and facing checks to suit your game. The example does not test line of sight. Clear requests across pause, dialogue and transitions to avoid a delayed interaction.</p>
+<h2 id="interactable-vs-collidable">Interactable vs Collidable</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col">Interface</th><th scope="col">When called</th><th scope="col">Example</th></tr></thead><tbody><tr><td>Interactable.onInteract()</td><td>Only when your own dispatcher calls it (not implemented in original source).</td><td>Talk to an NPC, open a fridge, inspect a note.</td></tr><tr><td>Collidable.onCollision(GameObject other)</td><td>CollisionManager calls it on overlapping eligible collider pairs.</td><td>Walk into a portal, start a proximity dialogue, collect an item.</td></tr></tbody></table></div>
+<p>You can implement both interfaces on the same object. The collision manager does not automatically call onInteract(). For a tutorial that works without adding a new interaction dispatcher, see <a href="tutorial-dialogue.html">Creating a dialogue and calling it</a>.</p>
+<div class="pager"><a href="dialogue.html"><small>Previous</small>Dialogue system</a><a href="camera.html"><small>Next</small>Camera system →</a></div>
+<footer>UM Climate Change Game · Developer guide</footer>
+</main>
+<aside class="toc" aria-label="On this page"><strong>On this page</strong><a href="#what-interactable-does">What Interactable does</a><a href="#example-an-interactable-npc">Example: an interactable NPC</a><a href="#optional-wire-the-interact-button">Optional: wire the interact button</a><a href="#interactable-vs-collidable">Interactable vs Collidable</a><a class="back-top" href="#content">Back to top ↑</a></aside>
+</div>
+<dialog id="search-dialog"><div class="search-head"><label for="search-input">Search documentation</label><button type="button" class="search-close">Close</button></div><input id="search-input" type="search" placeholder="e.g. collider, init, camera" autocomplete="off"><div id="search-results" aria-live="polite"></div></dialog>
+</body>
+</html>
