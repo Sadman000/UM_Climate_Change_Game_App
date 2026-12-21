@@ -77,7 +77,7 @@ public final class GeoRepository {
             public void onFailure(@NonNull Call c, @NonNull IOException e) {
                 if (c.isCanceled()) return;
                 CrashlyticsManager.logException(REPORTING_TAG, "reversegeocode failed", e);
-                mainHandler.post(() -> callback.onLocationResolved("Current Location (can't determine)", null, lat, lng, false));
+                mainHandler.post(() -> callback.onLocationResolved("Current Location (can't determine)", null, lat, lng, true));
             }
 
             @Override
