@@ -17,6 +17,7 @@ public class SpriteHandler {
 
     private HashMap<String, Sprite> sprites = new HashMap<>();
     private Sprite currentSprite;
+    private boolean cropSprite = false;
 
     public SpriteHandler(){
         // default sprite so no crashes happen if the user forgets to create a new sprite
@@ -64,5 +65,12 @@ public class SpriteHandler {
 
     public SpriteHandler getSpriteHandler(){
         return this;
+    }
+
+    public void setCropSprite(boolean cropSprite) {
+        this.cropSprite = cropSprite;
+    }
+    public boolean getCropSprite(){
+        return cropSprite;
     }
 }
