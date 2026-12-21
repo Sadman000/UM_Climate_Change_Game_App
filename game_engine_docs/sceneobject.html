@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SceneObject | UM Game Engine Docs</title>
+<link rel="stylesheet" href="assets/style.css">
+<script defer src="assets/search-index.js"></script>
+<script defer src="assets/docs.js"></script>
+</head>
+<body data-page="sceneobject">
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar"><div class="top-inner"><a href="index.html" class="brand"><span class="brand-mark" aria-hidden="true">UM</span><span>Climate Game <strong>Engine Docs</strong></span></a><nav class="header-tabs" aria-label="Sections"><a class="active" href="index.html">Guide</a><a class="" href="tutorials.html">Tutorials</a></nav><div class="top-actions"><button class="search-open" type="button">Search docs <kbd>Ctrl K</kbd></button><button class="menu-toggle" type="button" aria-expanded="false" aria-controls="sidebar">Menu</button></div></div></header>
+<div class="shell">
+<aside class="sidebar" id="sidebar" aria-label="Documentation navigation"><nav><div class="nav-label">Core guide</div><a class="nav-link" href="index.html"><span>Overview</span></a><a class="nav-link" href="gameobjects.html"><span>GameObjects</span></a><a class="nav-link" href="sprites.html"><span>Sprites</span></a><a class="nav-link" href="animations.html"><span>Animations</span></a><a class="nav-link" href="placement.html"><span>Placing objects</span></a><a class="nav-link active" href="sceneobject.html" aria-current="page"><span>SceneObject</span></a><a class="nav-link" href="colliders.html"><span>Colliders</span></a><a class="nav-link" href="scenes.html"><span>Scenes & lifecycle</span></a><a class="nav-link" href="transitions.html"><span>Switching scenes</span></a><div class="nav-label">Engine & gameplay</div><a class="nav-link" href="dialogue.html"><span>Dialogue system</span></a><a class="nav-link" href="interaction.html"><span>Interactable objects</span></a><a class="nav-link" href="camera.html"><span>Camera system</span></a><a class="nav-link" href="assets.html"><span>Asset management</span></a><a class="nav-link" href="input.html"><span>Joystick input</span></a><a class="nav-link" href="ui.html"><span>UI system</span><span class="wip-tag">WIP</span></a><a class="nav-link" href="weather.html"><span>Weather system</span><span class="wip-tag">WIP</span></a><a class="nav-link" href="audio.html"><span>Audio system</span><span class="wip-tag">WIP</span></a><a class="nav-link" href="save.html"><span>Save system</span><span class="wip-tag">WIP</span></a></nav><div class="source-note">Java · Android SurfaceView<br>Source snapshot: 21 Dec 2026</div></aside>
+<main id="content">
+<div class="breadcrumb"><a href="index.html">Documentation</a><span>/</span>SceneObject</div>
+<h1>SceneObject</h1>
+<p class="lead">Use a generic directional-object superclass for furniture, decorations and triggers.</p>
+<h2 id="why-use-sceneobject">Why use SceneObject?</h2>
+<p><code>gameplay.objects.SceneObject</code> extends GameObject. It is an abstract base class for props whose sprite depends on a fixed direction. It handles position, sprite loading, optional collider creation and a shared size configuration. Each subclass supplies the actual asset path and geometry.</p>
+<div class="inheritance"><span>GameObject</span><b>↓ extends</b><span class="accent">SceneObject</span><b>↓ extends</b><div><span>Chair</span><span>Bed</span><span>StudyDesk</span><span>Your prop</span></div></div>
+<h2 id="direction-and-asset-naming">Direction and asset naming</h2>
+<p>Use the root package's <code>Direction</code> enum, which contains LEFT, RIGHT, UP and DOWN. The Player has its own nested Direction enum; it is not the one used by SceneObject constructors.</p>
+<figure class="code"><figcaption><span>Asset path convention</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="text">images/sprites/furniture/chair/desk_chair_down.png
+images/sprites/furniture/chair/desk_chair_up.png
+images/sprites/furniture/chair/desk_chair_left.png
+images/sprites/furniture/chair/desk_chair_right.png</code></pre></figure>
+<p>The base class builds the path as <code>assetFolder + "/" + spriteName + "_" + dir.name().toLowerCase(Locale.ROOT) + ".png"</code>. For a right-facing chair it will load desk_chair_right.png. The directory can be any asset folder, not only furniture.</p>
+<h2 id="example-1-the-actual-chair-class">Example 1: the actual Chair class</h2>
+<figure class="code"><figcaption><span>Chair.java</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">package com.appengers.climatechangegameapp.gameplay.objects;
+
+import com.appengers.climatechangegameapp.Direction;
+
+public class Chair extends SceneObject {
+    public Chair(Direction dir, float x, float y) {
+        super(dir, x, y, &quot;images/sprites/furniture/chair&quot;, &quot;desk_chair&quot;);
+
+        if (isSideways()) {
+            configure(28, 48, 24, 18, 2, 29);
+        } else {
+            configure(32, 48, 28, 18, 2, 29);
+        }
+    }
+}</code></pre></figure>
+<p>configure(width, height, colliderWidth, colliderHeight, offsetX, offsetY) sets the object's drawing bounds and a single static, non-trigger box. It does not register the collider until inherited init() runs. Choose separate bounds for side-facing sprites when their aspect ratio changes.</p>
+<figure class="code"><figcaption><span>Place two directional objects</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">addGameObject(&quot;LeftChair&quot;, new Chair(Direction.UP, 148, 145));
+addGameObject(&quot;RightChair&quot;, new Chair(Direction.LEFT, 458, 145));</code></pre></figure>
+<h2 id="example-2-a-decorative-prop-without-collision">Example 2: a decorative prop without collision</h2>
+<p>This new sample assumes you add sign_down.png (and other directions you plan to use) under the supplied directory.</p>
+<figure class="code"><figcaption><span>GroundSign.java</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">package com.appengers.climatechangegameapp.gameplay.objects;
+
+import com.appengers.climatechangegameapp.Direction;
+
+public class GroundSign extends SceneObject {
+    public GroundSign(Direction dir, float x, float y) {
+        super(dir, x, y, &quot;images/sprites/props/sign&quot;, &quot;sign&quot;);
+        configure(28, 24);
+        setRenderLayer(-1);
+    }
+}</code></pre></figure>
+<p>The two-argument configure() sets the object size but disables the automatic collider. Objects can be drawn without physically blocking movement.</p>
+<h2 id="example-3-customize-a-trigger">Example 3: customize a trigger</h2>
+<p>This sample uses new directional sign images and implements a nonblocking static trigger. It reports when a Player overlaps; the example guards repeated reports with a boolean. Reset the flag manually if it should be reused.</p>
+<figure class="code"><figcaption><span>NoticeTrigger.java</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">package com.appengers.climatechangegameapp.gameplay.objects;
+
+import com.appengers.climatechangegameapp.Direction;
+import com.appengers.climatechangegameapp.Player;
+import com.appengers.climatechangegameapp.gameplay.Collidable;
+import com.appengers.climatechangegameapp.gameplay.GameObject;
+
+public class NoticeTrigger extends SceneObject implements Collidable {
+    private boolean shown;
+
+    public NoticeTrigger(Direction dir, float x, float y) {
+        super(dir, x, y, &quot;images/sprites/props/sign&quot;, &quot;sign&quot;);
+        configure(28, 48);
+        configureCollider(44, 24, -8, 34, true, true);
+    }
+
+    @Override
+    public void onCollision(GameObject other) {
+        if (!shown &amp;&amp; other instanceof Player) {
+            shown = true;
+            System.out.println(&quot;Player reached the notice&quot;);
+        }
+    }
+}</code></pre></figure>
+<p>The negative X offset intentionally extends the trigger outside the sign's drawing bounds. The trigger's isStatic flag avoids making it a moving subject; isTrigger prevents physical push-out.</p>
+<h2 id="example-4-compound-collision-with-a-custom-init">Example 4: compound collision with a custom init</h2>
+<figure class="code"><figcaption><span>Inside a SceneObject subclass with an existing sprite configuration</span><button type="button" class="copy" aria-label="Copy code">Copy</button></figcaption><pre><code class="java">@Override
+public void init() {
+    super.init(); // Loads the sprite and configured collider, if any.
+    addCollider(20, 24, 40, 18, true, false);
+}</code></pre></figure>
+<p>This is useful if a prop needs more than one box. The base class only configures a single optional collider, but the inherited GameObject API can add any number. Do not also manually add the same collider configured by configure().</p>
+<h2 id="sceneobject-api">SceneObject API</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col">Member / signature</th><th scope="col">What it does</th></tr></thead><tbody><tr><td><code>SceneObject(Direction dir, float x, float y, String assetFolder, String spriteName)</code></td><td>Protected constructor. Sets direction, position and the base asset path.</td></tr><tr><td><code>protected final Direction dir</code></td><td>Fixed direction of the prop; cannot be assigned again. To support rotating objects, use a GameObject with multiple registered sprites or extend the implementation.</td></tr><tr><td><code>isSideways()</code></td><td>Returns true for LEFT or RIGHT.</td></tr><tr><td><code>configure(float w, float h)</code></td><td>Set width and height; disable automatic collider.</td></tr><tr><td><code>configure(float w, float h, float cw, float ch, float ox, float oy)</code></td><td>Set visual bounds and a static solid collider.</td></tr><tr><td><code>configureCollider(float cw, float ch, float ox, float oy, boolean isStatic, boolean isTrigger)</code></td><td>Configure a collider with explicit flags. Call after configure(w,h).</td></tr><tr><td><code>init()</code></td><td>Load named directional PNG, select it, and add the configured collider if enabled.</td></tr></tbody></table></div>
+<aside class="callout tip"><strong>Static configuration</strong><div>Set configure() and configureCollider() before init(). Calling them again after the object has initialized only changes stored configuration (and width/height), not the existing registered box. The current base class is designed for directional placement, not live rotation or collider resizing.</div></aside>
+<div class="pager"><a href="placement.html"><small>Previous</small>Adding GameObjects to a Scene</a><a href="colliders.html"><small>Next</small>Colliders and triggers →</a></div>
+<footer>UM Climate Change Game · Developer guide</footer>
+</main>
+<aside class="toc" aria-label="On this page"><strong>On this page</strong><a href="#why-use-sceneobject">Why use SceneObject?</a><a href="#direction-and-asset-naming">Direction and asset naming</a><a href="#example-1-the-actual-chair-class">Example 1: the actual Chair class</a><a href="#example-2-a-decorative-prop-without-collision">Example 2: a decorative prop without collision</a><a href="#example-3-customize-a-trigger">Example 3: customize a trigger</a><a href="#example-4-compound-collision-with-a-custom-init">Example 4: compound collision with a custom init</a><a href="#sceneobject-api">SceneObject API</a><a class="back-top" href="#content">Back to top ↑</a></aside>
+</div>
+<dialog id="search-dialog"><div class="search-head"><label for="search-input">Search documentation</label><button type="button" class="search-close">Close</button></div><input id="search-input" type="search" placeholder="e.g. collider, init, camera" autocomplete="off"><div id="search-results" aria-live="polite"></div></dialog>
+</body>
+</html>

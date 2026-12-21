@@ -18,23 +18,57 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
-        <Button
-            android:id="@+id/pauseButton"
+        <FrameLayout
+            android:id="@+id/sceneEnterBanner"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Pause"
-            android:layout_margin="16dp"
+            app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintEnd_toEndOf="parent" />
+            android:layout_marginStart="20dp"
+            android:visibility="invisible">
 
+            <ImageView
+                android:id="@+id/sceneEnterBannerImage"
+                android:layout_width="196dp"
+                android:layout_height="48dp"
+                android:src="@drawable/sceneframe" />
 
-        <Button
+            <TextView
+                android:id="@+id/sceneEnterBannerText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:textSize="20sp"
+                android:text="test text"
+                android:textColor="@color/white"/>
+
+        </FrameLayout>
+
+        <ImageButton
+            android:id="@+id/pauseButton"
+            android:layout_width="115dp"
+            android:layout_height="38dp"
+            android:layout_marginTop="36dp"
+            android:layout_marginEnd="20dp"
+            android:background="@null"
+            android:contentDescription="Pause"
+            android:padding="0dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/pause_button"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <ImageButton
             android:id="@+id/interactButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="32dp"
-            android:layout_marginBottom="32dp"
-            android:text="Interact"
+            android:layout_width="130dp"
+            android:layout_height="42dp"
+            android:layout_marginStart="28dp"
+            android:layout_marginBottom="28dp"
+            android:background="@null"
+            android:contentDescription="Interact"
+            android:padding="0dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/interact_button"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent" />
 

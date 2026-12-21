@@ -13,4 +13,18 @@
     <string name="briefing_stage_1">• <b>Stage 1 (Preparation)</b>: Navigate KK, Lingkungan Budi, and campus roads as weather warnings roll in.</string>
     <string name="briefing_stage_2">• <b>Stage 2 (Flash Flood)</b>: Apply your decisions when heavy rain hits and routes flood.</string>
     <string name="briefing_heads_up">• <b>Heads-up:</b> Launches into the full-screen Game Main Menu to start fresh or continue.</string>
+
+    <string name="onboarding_skip">Skip</string>
+    <string name="onboarding_next">Next</string>
+    <string name="onboarding_get_started">Get started</string>
+    <string name="onboarding_title_1">Stay safe at UM</string>
+    <string name="onboarding_desc_1">Heavy rain and flash floods can hit campus fast. This app helps you see them coming and know what to do.</string>
+    <string name="onboarding_title_2">Weather and alerts</string>
+    <string name="onboarding_desc_2">Check the current weather, the forecast and official advisories for where you are, right on the home screen.</string>
+    <string name="onboarding_title_3">Radar and flood map</string>
+    <string name="onboarding_desc_3">Watch rain moving in on the radar and see the flood-prone areas around campus.</string>
+    <string name="onboarding_title_4">Learn by playing</string>
+    <string name="onboarding_desc_4">Play through a story set around UM and learn what to do before and during a flash flood.</string>
+    <string name="onboarding_title_5">Be prepared</string>
+    <string name="onboarding_desc_5">Keep track of your emergency kit and reach emergency contacts quickly. Allow location access so we can show the weather where you are.</string>
 </resources>

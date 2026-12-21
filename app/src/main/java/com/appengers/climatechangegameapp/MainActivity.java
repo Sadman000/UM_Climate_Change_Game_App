@@ -22,6 +22,7 @@ import com.appengers.climatechangegameapp.services.auth.GoogleSignInHandler;
 import com.appengers.climatechangegameapp.services.network.NetworkMonitor;
 import com.appengers.climatechangegameapp.services.notifications.PreparednessReminderScheduler;
 import com.appengers.climatechangegameapp.ui.fragments.ServiceDisruptedFragment;
+import com.appengers.climatechangegameapp.ui.onboarding.OnboardingActivity;
 import com.appengers.climatechangegameapp.utils.ErrorTranslator;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.firebase.auth.FirebaseUser;
@@ -49,6 +50,13 @@ public class MainActivity extends AppCompatActivity implements HealthListener {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        if (!OnboardingActivity.isDone(this)) {
+            startActivity(new Intent(this, OnboardingActivity.class));
+            finish();
+            return;
+        }
+
         setContentView(R.layout.activity_main);
 
         // this is for the navigations!!
@@ -192,6 +200,10 @@ public class MainActivity extends AppCompatActivity implements HealthListener {
                 dismissBanner();
             }
         });
+        View bannerContainer = findViewById(R.id.outage_banner_container);
+        if (bannerContainer != null) {
+            bannerContainer.setVisibility(View.VISIBLE);
+        }
         getSupportFragmentManager().beginTransaction()
                 .setCustomAnimations(android.R.anim.fade_in, android.R.anim.fade_out)
                 .replace(R.id.outage_banner_container, fragment, "TOP_DISRUPTION_BANNER")
@@ -202,7 +214,15 @@ public class MainActivity extends AppCompatActivity implements HealthListener {
     private void dismissBanner() {
         if (isFinishing() || isDestroyed()) return;
 
+        View bannerContainer = findViewById(R.id.outage_banner_container);
+        if (bannerContainer != null) {
+            bannerContainer.setVisibility(View.GONE);
+        }
+
         Fragment existing = getSupportFragmentManager().findFragmentByTag("TOP_DISRUPTION_BANNER");
+        if (existing == null) {
+            existing = getSupportFragmentManager().findFragmentById(R.id.outage_banner_container);
+        }
         if (existing != null) {
             getSupportFragmentManager().beginTransaction()
                     .setCustomAnimations(android.R.anim.fade_in, android.R.anim.fade_out)

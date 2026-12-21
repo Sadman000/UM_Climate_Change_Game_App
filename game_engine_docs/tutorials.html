@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tutorials | UM Game Engine Docs</title>
+<link rel="stylesheet" href="assets/style.css">
+<script defer src="assets/search-index.js"></script>
+<script defer src="assets/docs.js"></script>
+</head>
+<body data-page="tutorials">
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar"><div class="top-inner"><a href="index.html" class="brand"><span class="brand-mark" aria-hidden="true">UM</span><span>Climate Game <strong>Engine Docs</strong></span></a><nav class="header-tabs" aria-label="Sections"><a class="" href="index.html">Guide</a><a class="active" href="tutorials.html">Tutorials</a></nav><div class="top-actions"><button class="search-open" type="button">Search docs <kbd>Ctrl K</kbd></button><button class="menu-toggle" type="button" aria-expanded="false" aria-controls="sidebar">Menu</button></div></div></header>
+<div class="shell">
+<aside class="sidebar" id="sidebar" aria-label="Documentation navigation"><nav><div class="nav-label">Tutorials</div><a class="nav-link active" href="tutorials.html" aria-current="page"><span>All tutorials</span></a><a class="nav-link" href="tutorial-scene.html"><span>Making a simple scene</span></a><a class="nav-link" href="tutorial-dialogue.html"><span>Creating a dialogue</span></a></nav><div class="source-note">Java · Android SurfaceView<br>Source snapshot: 21 Dec 2026</div></aside>
+<main id="content">
+<div class="breadcrumb"><a href="index.html">Documentation</a><span>/</span>Tutorials</div>
+<h1>Tutorials</h1>
+<p class="lead">Two complete walkthroughs to get teammates building their own gameplay.</p>
+<p>These tutorials use existing engine classes and actual paths from the provided assets. They build on the same 640 × 360 dorm room. Complete the room first; then add a conversation that plays when the player walks into a trigger.</p>
+<div class="tutorial-cards"><a class="tutorial-card" href="tutorial-scene.html"><img class="doc-img " src="assets/examples/college_campus_dorm.png" alt="College dorm game backdrop" loading="lazy"><div><strong>Making a simple scene</strong><p>Create a room, place furniture and a player, add walls and register the scene.</p><span>Open tutorial →</span></div></a><a class="tutorial-card" href="tutorial-dialogue.html"><div class="tutorial-portrait"><img class="doc-img " src="assets/examples/john_neutral.png" alt="John dialogue portrait" loading="lazy"></div><div><strong>Creating a dialogue and calling it</strong><p>Write dialogue JSON, create a one-time trigger and handle completion.</p><span>Open tutorial →</span></div></a></div>
+<h2 id="before-starting">Before starting</h2>
+<ul><li>Have the Android project open in Android Studio with the engine classes from the supplied Java archive.</li><li>Add the actual uploaded assets to the app module assets folder, keeping paths intact.</li><li>Use the existing Player class, which needs the project drawable resource R.drawable.player as well as the test animation folders.</li><li>Use the existing SceneRegistry to register your class. Make sure the game starts with the registered scene or you switch to it.</li></ul>
+<aside class="callout tip"><strong>No engine patches needed</strong><div>The examples use the current collision-trigger API instead of assuming the Interact button is connected. The optional button wiring in the Interaction guide is a separate proposed extension.</div></aside>
+<div class="pager"><a href="save.html"><small>Previous</small>Save system (WIP)</a><a href="tutorial-scene.html"><small>Next</small>Making a simple scene →</a></div>
+<footer>UM Climate Change Game · Developer guide</footer>
+</main>
+<aside class="toc" aria-label="On this page"><strong>On this page</strong><a href="#before-starting">Before starting</a><a class="back-top" href="#content">Back to top ↑</a></aside>
+</div>
+<dialog id="search-dialog"><div class="search-head"><label for="search-input">Search documentation</label><button type="button" class="search-close">Close</button></div><input id="search-input" type="search" placeholder="e.g. collider, init, camera" autocomplete="off"><div id="search-results" aria-live="polite"></div></dialog>
+</body>
+</html>
