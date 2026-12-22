@@ -1,5 +1,6 @@
 package com.appengers.climatechangegameapp.data.model;
 
+import com.appengers.climatechangegameapp.data.enums.PreparednessItemStatus;
 import com.google.firebase.firestore.Exclude;
 import com.google.firebase.firestore.PropertyName;
 

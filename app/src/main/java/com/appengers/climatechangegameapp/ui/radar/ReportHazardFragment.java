@@ -60,7 +60,7 @@ import com.appengers.climatechangegameapp.data.interfaces.ConfirmActionCallback;
 import com.appengers.climatechangegameapp.data.interfaces.LocationCallback;
 import com.appengers.climatechangegameapp.data.interfaces.ReportSubmitCallback;
 import com.appengers.climatechangegameapp.data.model.CoordinateModel;
-import com.appengers.climatechangegameapp.data.model.HazardType;
+import com.appengers.climatechangegameapp.data.enums.HazardType;
 import com.appengers.climatechangegameapp.data.model.ReportData;
 import com.appengers.climatechangegameapp.data.model.ReportLocalPrecheck;
 import com.appengers.climatechangegameapp.data.model.ReportLocation;

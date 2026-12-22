@@ -2,6 +2,8 @@ package com.appengers.climatechangegameapp.data.model;
 
 import androidx.annotation.Nullable;
 
+import com.appengers.climatechangegameapp.data.enums.HazardType;
+import com.appengers.climatechangegameapp.data.enums.ReportStatus;
 import com.google.firebase.firestore.Exclude;
 import com.google.firebase.firestore.PropertyName;
 
