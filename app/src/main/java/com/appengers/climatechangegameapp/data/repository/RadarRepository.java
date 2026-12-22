@@ -49,6 +49,7 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.regex.Pattern;
@@ -843,6 +844,7 @@ public class RadarRepository {
                                      boolean publicVisible,
                                      @NonNull String title,
                                      @NonNull String note,
+                                     @Nullable String updatedSummary,
                                      @NonNull String reviewerName,
                                      @NonNull ReportActionCallback callback) {
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
@@ -856,6 +858,7 @@ public class RadarRepository {
         }
         String cleanReviewer = TextUtils.isEmpty(reviewerName) ? resolveDisplayName(user) : reviewerName.trim();
         String cleanNote = note.trim();
+        String cleanSummary = !TextUtils.isEmpty(updatedSummary) ? updatedSummary.trim() : "";
 
         DocumentReference docRef = getDb().collection(COLLECTION_FLOOD_REPORTS).document(reportId);
         Date now = new Date();
@@ -899,7 +902,31 @@ public class RadarRepository {
             if (targetStatus == ReportStatus.RESOLVED) {
                 updates.put("resolved_at", now);
             } else if (targetStatus == ReportStatus.VERIFIED) {
+                Map<String, Object> verificationMap = readMapCopy(snapshot, "verification");
+                String fallbackDesc = snapshot.getString("description");
+                String resolvedSummary;
+                if (!cleanSummary.isEmpty()) {
+                    resolvedSummary = cleanSummary;
+                } else if (!TextUtils.isEmpty(fallbackDesc) && !fallbackDesc.trim().isEmpty()) {
+                    resolvedSummary = fallbackDesc.trim();
+                } else {
+                    resolvedSummary = cleanNote;
+                }
+                verificationMap.put("verified", true);
+                verificationMap.put("overview", resolvedSummary);
+                verificationMap.put("rejection_reason", null);
+                verificationMap.put("verified_at", now);
+                verificationMap.put("confidence_score", 0.0);
+                verificationMap.put("model_version", "manual_review");
+                updates.put("verification", verificationMap);
+                updates.put("confidence_score", null);
                 updates.put("resolved_at", null);
+            }
+
+            if (targetStatus != ReportStatus.VERIFIED && !cleanSummary.isEmpty()) {
+                Map<String, Object> verificationMap = readMapCopy(snapshot, "verification");
+                verificationMap.put("overview", cleanSummary);
+                updates.put("verification", verificationMap);
             }
 
             transaction.update(docRef, updates);
@@ -913,6 +940,71 @@ public class RadarRepository {
             String msg = e.getMessage() != null ? e.getMessage() : "Failed to save review decision.";
             mainHandler.post(() -> callback.onError(msg));
         });
+    }
+
+    public void updateReportSummary(@NonNull String reportId, @NonNull String newSummary, @Nullable String newSeverity, @NonNull ReportActionCallback callback) {
+        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        if (user == null || user.isAnonymous()) {
+            mainHandler.post(() -> callback.onError("Please sign in with your account to edit summaries."));
+            return;
+        }
+        if (!hasCanUpdateReportEntitlement()) {
+            mainHandler.post(() -> callback.onError("Your account does not have permission to edit summaries."));
+            return;
+        }
+        String cleanSummary = newSummary.trim();
+        if (cleanSummary.isEmpty()) {
+            mainHandler.post(() -> callback.onError("Please enter a summary."));
+            return;
+        }
+
+        DocumentReference docRef = getDb().collection(COLLECTION_FLOOD_REPORTS).document(reportId);
+        Date now = new Date();
+
+        getDb().runTransaction(transaction -> {
+            DocumentSnapshot snapshot = transaction.get(docRef);
+            if (!snapshot.exists()) {
+                throw new IllegalStateException("Report no longer exists.");
+            }
+
+            Map<String, Object> verificationMap = readMapCopy(snapshot, "verification");
+            verificationMap.put("overview", cleanSummary);
+            verificationMap.put("verified", true);
+            verificationMap.put("rejection_reason", null);
+            verificationMap.put("verified_at", now);
+            verificationMap.put("confidence_score", 0.0);
+            verificationMap.put("model_version", "manual_review");
+
+            Map<String, Object> updates = new HashMap<>();
+            updates.put("verification", verificationMap);
+            updates.put("confidence_score", null);
+            updates.put("updated_at", now);
+            if (!TextUtils.isEmpty(newSeverity) && !newSeverity.trim().isEmpty()) {
+                updates.put("severity", newSeverity.trim().toLowerCase(Locale.US));
+            }
+
+            transaction.update(docRef, updates);
+            return null;
+        }).addOnSuccessListener(unused -> {
+            loadReports();
+            loadReviewReports();
+            mainHandler.post(callback::onSuccess);
+        }).addOnFailureListener(e -> {
+            CrashlyticsManager.logException(TAG, "Failed updating summary for " + reportId, e);
+            String msg = e.getMessage() != null ? e.getMessage() : "Failed to update summary.";
+            mainHandler.post(() -> callback.onError(msg));
+        });
+    }
+
+    @SuppressWarnings("unchecked")
+    @NonNull
+    private static Map<String, Object> readMapCopy(@NonNull DocumentSnapshot snapshot,
+                                                   @NonNull String field) {
+        Object raw = snapshot.get(field);
+        if (raw instanceof Map) {
+            return new HashMap<>((Map<String, Object>) raw);
+        }
+        return new HashMap<>();
     }
 
     @SuppressWarnings("unchecked")

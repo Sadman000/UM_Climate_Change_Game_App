@@ -134,7 +134,7 @@
                 android:fontFamily="@font/jakarta_sans_semi_bold"
                 android:paddingHorizontal="8dp"
                 android:paddingVertical="2dp"
-                android:text="Furinya"
+                android:text="Mine"
                 android:textColor="@color/on_surface_variant"
                 android:textSize="10.5sp"
                 android:visibility="gone"

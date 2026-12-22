@@ -294,6 +294,28 @@
                             android:textAlignment="center"
                             android:textColor="@color/on_surface_variant"
                             android:textSize="12.5sp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_empty_reports_sign_in"
+                            style="@style/Widget.Material3.Button"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="14dp"
+                            android:fontFamily="@font/jakarta_sans_semi_bold"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:letterSpacing="0"
+                            android:minHeight="44dp"
+                            android:paddingHorizontal="20dp"
+                            android:paddingVertical="10dp"
+                            android:text="Sign in with Google"
+                            android:textAllCaps="false"
+                            android:textColor="@color/on_primary"
+                            android:textSize="13.5sp"
+                            android:visibility="gone"
+                            app:backgroundTint="@color/primary"
+                            app:cornerRadius="22dp"
+                            app:elevation="0dp" />
                     </LinearLayout>
                 </LinearLayout>
             </androidx.coordinatorlayout.widget.CoordinatorLayout>

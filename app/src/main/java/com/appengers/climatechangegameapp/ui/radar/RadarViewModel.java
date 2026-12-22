@@ -140,9 +140,15 @@ public class RadarViewModel extends AndroidViewModel {
                                      boolean publicVisible,
                                      @NonNull String title,
                                      @NonNull String note,
+                                     @Nullable String updatedSummary,
                                      @NonNull String reviewerName,
                                      @NonNull ReportActionCallback callback) {
-        radarRepository.reviewReportDecision(reportId, targetStatus, publicVisible, title, note, reviewerName, callback);
+        radarRepository.reviewReportDecision(
+                reportId, targetStatus, publicVisible, title, note, updatedSummary, reviewerName, callback);
+    }
+
+    public void updateReportSummary(@NonNull String reportId, @NonNull String newSummary, @Nullable String newSeverity, @NonNull ReportActionCallback callback) {
+        radarRepository.updateReportSummary(reportId, newSummary, newSeverity, callback);
     }
 
     public LiveData<ReportData> getSelectedReport() {
