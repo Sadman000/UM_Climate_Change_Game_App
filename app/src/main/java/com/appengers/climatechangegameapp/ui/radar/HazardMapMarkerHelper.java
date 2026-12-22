@@ -18,7 +18,7 @@ import androidx.core.graphics.ColorUtils;
 import com.appengers.climatechangegameapp.R;
 import com.appengers.climatechangegameapp.data.model.ReportData;
 import com.appengers.climatechangegameapp.data.model.ReportLocation;
-import com.appengers.climatechangegameapp.data.model.ReportStatus;
+import com.appengers.climatechangegameapp.data.enums.ReportStatus;
 
 import org.osmdroid.util.GeoPoint;
 import org.osmdroid.views.overlay.Polygon;

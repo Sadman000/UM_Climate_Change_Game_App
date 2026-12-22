@@ -16,9 +16,9 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.appengers.climatechangegameapp.R;
 import com.appengers.climatechangegameapp.data.interfaces.PreparednessItemActionListener;
-import com.appengers.climatechangegameapp.data.model.PreparednessCategory;
+import com.appengers.climatechangegameapp.data.enums.PreparednessCategory;
 import com.appengers.climatechangegameapp.data.model.PreparednessItem;
-import com.appengers.climatechangegameapp.data.model.PreparednessItemStatus;
+import com.appengers.climatechangegameapp.data.enums.PreparednessItemStatus;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;

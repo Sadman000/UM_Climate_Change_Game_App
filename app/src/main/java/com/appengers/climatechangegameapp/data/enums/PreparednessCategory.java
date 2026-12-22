@@ -1,4 +1,4 @@
-package com.appengers.climatechangegameapp.data.model;
+package com.appengers.climatechangegameapp.data.enums;
 
 public enum PreparednessCategory {
     MEDICAL("Medical"),
