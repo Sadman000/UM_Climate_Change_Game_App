@@ -17,7 +17,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.appengers.climatechangegameapp.R;
 import com.appengers.climatechangegameapp.data.model.IncidentUpdate;
 import com.appengers.climatechangegameapp.data.model.ReportData;
-import com.appengers.climatechangegameapp.data.model.ReportStatus;
+import com.appengers.climatechangegameapp.data.enums.ReportStatus;
 import com.appengers.climatechangegameapp.data.model.ReportStatusVoteSummary;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.progressindicator.LinearProgressIndicator;

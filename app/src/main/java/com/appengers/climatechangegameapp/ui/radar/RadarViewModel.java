@@ -20,7 +20,7 @@ import com.appengers.climatechangegameapp.data.model.CoordinateModel;
 import com.appengers.climatechangegameapp.data.model.QuakeEventModel;
 import com.appengers.climatechangegameapp.data.model.QuakeFeedModel;
 import com.appengers.climatechangegameapp.data.model.ReportData;
-import com.appengers.climatechangegameapp.data.model.ReportStatus;
+import com.appengers.climatechangegameapp.data.enums.ReportStatus;
 import com.appengers.climatechangegameapp.data.repository.QuakeRepository;
 import com.appengers.climatechangegameapp.data.repository.RadarRepository;
 import com.google.firebase.firestore.ListenerRegistration;
