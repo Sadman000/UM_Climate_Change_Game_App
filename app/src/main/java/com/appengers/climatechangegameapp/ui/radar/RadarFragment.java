@@ -1,6 +1,8 @@
 package com.appengers.climatechangegameapp.ui.radar;
 
+import android.app.Activity;
 import android.content.Context;
+import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.text.TextUtils;
@@ -12,6 +14,8 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.coordinatorlayout.widget.CoordinatorLayout;
@@ -22,6 +26,8 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.appengers.climatechangegameapp.R;
+import com.appengers.climatechangegameapp.data.interfaces.AccountConflictCallback;
+import com.appengers.climatechangegameapp.data.interfaces.AuthCallback;
 import com.appengers.climatechangegameapp.data.interfaces.LocationCallback;
 import com.appengers.climatechangegameapp.data.interfaces.ReportActionCallback;
 import com.appengers.climatechangegameapp.data.model.CoordinateModel;
@@ -31,11 +37,15 @@ import com.appengers.climatechangegameapp.data.model.ReportData;
 import com.appengers.climatechangegameapp.data.model.ReportLocation;
 import com.appengers.climatechangegameapp.data.model.ReportStatus;
 import com.appengers.climatechangegameapp.data.model.   ReportStatusVoteSummary;
+import com.appengers.climatechangegameapp.data.repository.AuthRepository;
 import com.appengers.climatechangegameapp.data.repository.QuakeRepository;
 import com.appengers.climatechangegameapp.services.location.LocationService;
+import com.appengers.climatechangegameapp.ui.others.AccountConflictBottomFragment;
 import com.appengers.climatechangegameapp.ui.others.TopBarHelper;
+import com.appengers.climatechangegameapp.ui.preparedness.PreparednessViewModel;
 import com.appengers.climatechangegameapp.ui.weather.WeatherViewModel;
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
+import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
@@ -67,9 +77,41 @@ public class RadarFragment extends Fragment {
 
     private RadarViewModel radarViewModel;
     private WeatherViewModel weatherViewModel;
+    private PreparednessViewModel preparednessViewModel;
 
     private TabLayout tabLayoutRadar;
     private MaterialButton btnRadarAction;
+    private MaterialButton btnEmptyReportsSignIn;
+    private boolean pendingNavigateToReportHazard = false;
+    @Nullable
+    private BottomSheetDialog activeSignInDialog;
+
+    private final ActivityResultLauncher<Intent> googleSignInLauncher =
+            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
+                if (result.getResultCode() == Activity.RESULT_OK && result.getData() != null) {
+                    AuthRepository.getInstance().handleGoogleSignIn(result.getData(), new AuthCallback() {
+                        @Override
+                        public void onSuccess(FirebaseUser user) {
+                            onGoogleSignInCompleted(user, false);
+                        }
+
+                        @Override
+                        public void onError(String message) {
+                            pendingNavigateToReportHazard = false;
+                            if (!isAdded()) return;
+                            Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show();
+                        }
+
+                        @Override
+                        public void onAccountCollision(@Nullable String email) {
+                            if (!isAdded()) return;
+                            showAccountConflictSheet(email);
+                        }
+                    });
+                } else {
+                    pendingNavigateToReportHazard = false;
+                }
+            });
 
     // flood reporting tabs!
     private CoordinatorLayout layoutTabFloodReporting;
@@ -143,6 +185,7 @@ public class RadarFragment extends Fragment {
 
         radarViewModel = new ViewModelProvider(requireActivity()).get(RadarViewModel.class);
         weatherViewModel = new ViewModelProvider(requireActivity()).get(WeatherViewModel.class);
+        preparednessViewModel = new ViewModelProvider(requireActivity()).get(PreparednessViewModel.class);
 
         TopBarHelper.setup(view, this, "Radar", false);
 
@@ -179,6 +222,7 @@ public class RadarFragment extends Fragment {
         layoutEmptyFloodReports = view.findViewById(R.id.layout_empty_flood_reports);
         tvEmptyReportsTitle = view.findViewById(R.id.tv_empty_reports_title);
         tvEmptyReportsDesc = view.findViewById(R.id.tv_empty_reports_desc);
+        btnEmptyReportsSignIn = view.findViewById(R.id.btn_empty_reports_sign_in);
 
         layoutTabQuakes = view.findViewById(R.id.layout_tab_quakes);
         mapQuakes = view.findViewById(R.id.map_quakes);
@@ -316,6 +360,10 @@ public class RadarFragment extends Fragment {
         });
 
         btnRadarAction.setOnClickListener(v -> onRadarActionButtonClicked());
+        btnEmptyReportsSignIn.setOnClickListener(v -> {
+            pendingNavigateToReportHazard = false;
+            launchGoogleSignIn();
+        });
 
         chipGroupScope.setOnCheckedStateChangeListener((group, checkedIds) -> {
             if (checkedIds.isEmpty()) return;
@@ -495,17 +543,21 @@ public class RadarFragment extends Fragment {
             if (showReviews) {
                 tvEmptyReportsTitle.setText("No Reports to Review");
                 tvEmptyReportsDesc.setText("Disputed reports and false-rejection appeals will appear here for review!");
+                btnEmptyReportsSignIn.setVisibility(View.GONE);
             } else if (showMine) {
                 tvEmptyReportsTitle.setText("You Haven't Reported Anything Yet");
                 tvEmptyReportsDesc.setText(currentUid == null
                         ? "Sign in with your UM email to track your submitted hazard reports."
                         : "Your submitted flood, blocked route, or fallen tree reports will appear here.");
+                btnEmptyReportsSignIn.setVisibility(currentUid == null ? View.VISIBLE : View.GONE);
             } else {
                 tvEmptyReportsTitle.setText("No Campus Hazard Reports");
                 tvEmptyReportsDesc.setText("Report flash floods, blocked routes, or fallen trees around UM to alert the campus community!");
+                btnEmptyReportsSignIn.setVisibility(View.GONE);
             }
         } else {
             layoutEmptyFloodReports.setVisibility(View.GONE);
+            btnEmptyReportsSignIn.setVisibility(View.GONE);
             rvFloodReports.setVisibility(View.VISIBLE);
         }
 
@@ -775,7 +827,115 @@ public class RadarFragment extends Fragment {
     private void onRadarActionButtonClicked() {
         if (radarViewModel.getActiveTab().getValue() == RadarViewModel.RadarTab.FLOOD_REPORTING
                 && getView() != null) {
-            Navigation.findNavController(getView()).navigate(R.id.action_radar_to_reportHazard);
+            if (isUserSignedIn()) {
+                Navigation.findNavController(getView()).navigate(R.id.action_radar_to_reportHazard);
+            } else {
+                showSignInRequiredBottomSheet();
+            }
+        }
+    }
+
+    private boolean isUserSignedIn() {
+        AuthRepository authRepo = AuthRepository.getInstance();
+        return authRepo.getCurrentUser() != null && !authRepo.isGuest();
+    }
+
+    private void launchGoogleSignIn() {
+        if (getContext() == null) return;
+        Intent signInIntent = AuthRepository.getInstance().getGoogleSignInIntent(requireContext());
+        googleSignInLauncher.launch(signInIntent);
+    }
+
+    private void showSignInRequiredBottomSheet() {
+        if (!isAdded()) return;
+        if (activeSignInDialog != null) {
+            activeSignInDialog.dismiss();
+            activeSignInDialog = null;
+        }
+        BottomSheetDialog dialog = new BottomSheetDialog(requireContext());
+        activeSignInDialog = dialog;
+        View sheetView = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_report_sign_in, null, false);
+        dialog.setContentView(sheetView);
+        dialog.setOnDismissListener(d -> {
+            if (activeSignInDialog == dialog) {
+                activeSignInDialog = null;
+            }
+        });
+
+        MaterialButton btnSignIn = sheetView.findViewById(R.id.btn_google_sign_in);
+        MaterialButton btnCancel = sheetView.findViewById(R.id.btn_signin_cancel);
+
+        btnCancel.setOnClickListener(v -> dialog.dismiss());
+        btnSignIn.setOnClickListener(v -> {
+            pendingNavigateToReportHazard = true;
+            dialog.dismiss();
+            launchGoogleSignIn();
+        });
+
+        dialog.show();
+    }
+
+    private void showAccountConflictSheet(@Nullable String email) {
+        AccountConflictBottomFragment conflictSheet = AccountConflictBottomFragment.newInstance(email);
+        conflictSheet.setCallback(new AccountConflictCallback() {
+            @Override
+            public void onMergeAndSignIn() {
+                completePendingSignIn(false);
+            }
+
+            @Override
+            public void onOverwriteLocalAndSignIn() {
+                completePendingSignIn(true);
+            }
+
+            @Override
+            public void onCancelled() {
+                pendingNavigateToReportHazard = false;
+                AuthRepository.getInstance().clearPendingCredential();
+            }
+        });
+        conflictSheet.show(getChildFragmentManager(), "AccountConflictBottomSheet");
+    }
+
+    private void completePendingSignIn(boolean replaceLocalData) {
+        AuthRepository.getInstance().signInWithPendingCredential(new AuthCallback() {
+            @Override
+            public void onSuccess(FirebaseUser user) {
+                onGoogleSignInCompleted(user, replaceLocalData);
+            }
+
+            @Override
+            public void onError(String message) {
+                pendingNavigateToReportHazard = false;
+                if (!isAdded()) return;
+                Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show();
+            }
+        });
+    }
+
+    private void onGoogleSignInCompleted(@NonNull FirebaseUser user, boolean replaceLocalData) {
+        if (!isAdded()) {
+            pendingNavigateToReportHazard = false;
+            return;
+        }
+        String email = user.getEmail() != null ? user.getEmail() : "Google account";
+        Toast.makeText(requireContext(), "Signed in as " + email, Toast.LENGTH_SHORT).show();
+        if (preparednessViewModel != null) {
+            if (replaceLocalData) {
+                preparednessViewModel.replaceLocalWithCloud();
+            } else {
+                preparednessViewModel.refreshAndSync();
+            }
+        }
+        radarViewModel.loadReports();
+        radarViewModel.refreshUserEntitlement();
+        applyReportFilterAndRender();
+
+        if (pendingNavigateToReportHazard) {
+            pendingNavigateToReportHazard = false;
+            if (getView() != null) {
+                Navigation.findNavController(getView()).navigate(R.id.action_radar_to_reportHazard);
+            }
         }
     }
 
@@ -806,6 +966,10 @@ public class RadarFragment extends Fragment {
 
     @Override
     public void onDestroyView() {
+        if (activeSignInDialog != null) {
+            activeSignInDialog.dismiss();
+            activeSignInDialog = null;
+        }
         clearStatusVoteListeners();
         if (mapUmReports != null) {
             mapUmReports.onDetach();
