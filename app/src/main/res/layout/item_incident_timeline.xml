@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal">
+
+    <LinearLayout
+        android:layout_width="18dp"
+        android:layout_height="match_parent"
+        android:gravity="center_horizontal"
+        android:orientation="vertical">
+
+        <View
+            android:id="@+id/view_timeline_dot"
+            android:layout_width="9dp"
+            android:layout_height="9dp"
+            android:layout_marginTop="5dp"
+            android:background="@drawable/bg_pill_shape"
+            android:backgroundTint="@color/outline" />
+
+        <View
+            android:id="@+id/view_timeline_line"
+            android:layout_width="1.5dp"
+            android:layout_height="0dp"
+            android:layout_marginTop="4dp"
+            android:layout_weight="1"
+            android:background="#E2E8F0"
+            android:minHeight="20dp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/layout_timeline_content"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="10dp"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:paddingBottom="14dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tv_timeline_title"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp"
+                android:layout_weight="1"
+                android:fontFamily="@font/jakarta_sans_semi_bold"
+                android:textColor="@color/on_surface"
+                android:textSize="13.5sp"
+                tools:text="Verified by AI" />
+
+            <TextView
+                android:id="@+id/tv_timeline_status"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_pill_shape"
+                android:backgroundTint="@color/background"
+                android:fontFamily="@font/jakarta_sans_semi_bold"
+                android:paddingHorizontal="8dp"
+                android:paddingVertical="2dp"
+                android:textColor="@color/on_surface_variant"
+                android:textSize="10.5sp"
+                tools:text="Verified" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tv_timeline_meta"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:fontFamily="@font/jakartasans_regular"
+            android:textColor="@color/on_surface_variant"
+            android:textSize="11.5sp"
+            tools:text="AI Verification - 22m ago" />
+
+        <TextView
+            android:id="@+id/tv_timeline_note"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:fontFamily="@font/jakartasans_regular"
+            android:lineSpacingExtra="2dp"
+            android:textColor="@color/on_surface_variant"
+            android:textSize="12.5sp"
+            tools:text="95% confidence - floodwater confirmed" />
+    </LinearLayout>
+
+</LinearLayout>

@@ -45,6 +45,14 @@ public class WeatherViewModel extends ViewModel {
     public LiveData<String> getDisplayLocation() { return displayLocation; }
     public boolean hasData() { return overview.getValue() != null; }
 
+    @Nullable
+    public CoordinateModel getSelectedCoordinates() {
+        if (selectedLat != 0.0 || selectedLng != 0.0) {
+            return new CoordinateModel(selectedLat, selectedLng);
+        }
+        return null;
+    }
+
     // livedata helper
 
     private <T> void updateLiveData(MutableLiveData<T> liveData, T value) {
