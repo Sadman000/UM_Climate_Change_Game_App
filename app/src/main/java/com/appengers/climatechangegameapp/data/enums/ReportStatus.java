@@ -1,4 +1,4 @@
-package com.appengers.climatechangegameapp.data.model;
+package com.appengers.climatechangegameapp.data.enums;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;

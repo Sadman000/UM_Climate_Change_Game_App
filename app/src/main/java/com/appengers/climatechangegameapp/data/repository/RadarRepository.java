@@ -21,7 +21,7 @@ import com.appengers.climatechangegameapp.data.model.IncidentTimelineItem;
 import com.appengers.climatechangegameapp.data.model.IncidentUpdate;
 import com.appengers.climatechangegameapp.data.model.ReportData;
 import com.appengers.climatechangegameapp.data.model.ReportDispute;
-import com.appengers.climatechangegameapp.data.model.ReportStatus;
+import com.appengers.climatechangegameapp.data.enums.ReportStatus;
 import com.appengers.climatechangegameapp.data.model.ReportStatusVoteSummary;
 import com.appengers.climatechangegameapp.utils.CrashlyticsManager;
 import com.google.android.gms.tasks.Task;

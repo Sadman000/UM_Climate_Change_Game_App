@@ -20,7 +20,7 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.Navigation;
 
 import com.appengers.climatechangegameapp.R;
-import com.appengers.climatechangegameapp.data.model.PreparednessCategory;
+import com.appengers.climatechangegameapp.data.enums.PreparednessCategory;
 import com.appengers.climatechangegameapp.data.model.PreparednessContainerModel;
 import com.appengers.climatechangegameapp.data.model.PreparednessItem;
 import com.appengers.climatechangegameapp.ui.preparedness.PreparednessViewModel;

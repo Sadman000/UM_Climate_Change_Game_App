@@ -24,10 +24,10 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.appengers.climatechangegameapp.R;
-import com.appengers.climatechangegameapp.data.model.PreparednessCategory;
+import com.appengers.climatechangegameapp.data.enums.PreparednessCategory;
 import com.appengers.climatechangegameapp.data.model.PreparednessContainerModel;
 import com.appengers.climatechangegameapp.data.model.PreparednessItem;
-import com.appengers.climatechangegameapp.data.model.PreparednessItemStatus;
+import com.appengers.climatechangegameapp.data.enums.PreparednessItemStatus;
 import com.appengers.climatechangegameapp.ui.preparedness.container.items.ContainerItemManageFragment;
 import com.appengers.climatechangegameapp.ui.preparedness.container.items.ContainerItemViewFragment;
 import com.appengers.climatechangegameapp.ui.preparedness.container.items.PreparednessItemAdapter;
