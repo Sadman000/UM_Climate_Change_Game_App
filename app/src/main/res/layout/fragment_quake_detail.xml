@@ -1,0 +1,913 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/root_quake_detail"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background"
+    tools:context=".ui.radar.QuakeDetailFragment">
+
+    <!-- the map (300dp behind the sheet) -->
+    <FrameLayout
+        android:id="@+id/hero_map_container"
+        android:layout_width="match_parent"
+        android:layout_height="300dp"
+        android:layout_gravity="top"
+        android:background="#0F172A">
+
+        <ImageView
+            android:id="@+id/iv_quake_map"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scaleType="centerCrop" />
+
+        <View
+            android:id="@+id/view_hero_top_scrim"
+            android:layout_width="match_parent"
+            android:layout_height="112dp"
+            android:layout_gravity="top"
+            android:alpha="0.55"
+            android:background="@drawable/bg_banner_scrim"
+            android:rotation="180" />
+
+        <ProgressBar
+            android:id="@+id/progress_quake_map"
+            android:layout_width="30dp"
+            android:layout_height="30dp"
+            android:layout_gravity="center"
+            android:indeterminateTint="@color/white"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/tv_quake_map_error"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:fontFamily="@font/jakarta_sans_semi_bold"
+            android:paddingHorizontal="16dp"
+            android:text="Can't preview the map :c"
+            android:textAlignment="center"
+            android:textColor="#CBD5E1"
+            android:textSize="13sp"
+            android:visibility="gone" />
+    </FrameLayout>
+
+    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+        android:id="@+id/swipe_refresh_quake_detail"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@android:color/transparent">
+
+        <androidx.core.widget.NestedScrollView
+            android:id="@+id/scroll_quake_detail"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@android:color/transparent"
+            android:clipToPadding="false"
+            android:fillViewport="true">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@android:color/transparent"
+                android:clipChildren="false"
+                android:clipToPadding="false"
+                android:orientation="vertical">
+
+                <View
+                    android:id="@+id/view_hero_touch_area"
+                    android:layout_width="match_parent"
+                    android:layout_height="270dp"
+                    android:background="@android:color/transparent"
+                    android:clickable="true"
+                    android:focusable="true" />
+
+                <FrameLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:clipChildren="false"
+                    android:clipToPadding="false">
+
+                    <View
+                        android:id="@+id/view_content_backdrop"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:layout_marginTop="30dp"
+                        android:background="@color/background" />
+
+                    <LinearLayout
+                        android:id="@+id/layout_quake_detail_content"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:clipChildren="false"
+                        android:clipToPadding="false"
+                        android:orientation="vertical"
+                        android:paddingHorizontal="20dp"
+                        android:paddingBottom="28dp">
+
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/card_quake_hero"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:clickable="true"
+                        app:cardBackgroundColor="@color/surface"
+                        app:cardCornerRadius="20dp"
+                        app:cardElevation="4dp"
+                        app:rippleColor="@android:color/transparent"
+                        app:strokeColor="@color/outline_variant"
+                        app:strokeWidth="1dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical">
+
+                            <!-- (ONLY SHOWN IF THERES TSUNAMI OR SOMETHING) -->
+                            <LinearLayout
+                                android:id="@+id/layout_tsunami_alert"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:background="#FEE2E2"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal"
+                                android:paddingHorizontal="18dp"
+                                android:paddingVertical="12dp"
+                                android:visibility="gone"
+                                tools:visibility="visible">
+
+                                <ImageView
+                                    android:layout_width="18dp"
+                                    android:layout_height="18dp"
+                                    android:importantForAccessibility="no"
+                                    android:src="@drawable/ic_warning"
+                                    app:tint="#991B1B" />
+
+                                <LinearLayout
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="10dp"
+                                    android:layout_weight="1"
+                                    android:orientation="vertical">
+
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:fontFamily="@font/jakartasans_bold"
+                                        android:text="Tsunami Alert"
+                                        android:textColor="#991B1B"
+                                        android:textSize="13.5sp" />
+
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginTop="1dp"
+                                        android:fontFamily="@font/jakartasans_regular"
+                                        android:text="Monitor official MetMalaysia advisories if near coastal areas."
+                                        android:textColor="#991B1B"
+                                        android:textSize="12sp" />
+                                </LinearLayout>
+                            </LinearLayout>
+
+                            <View
+                                android:id="@+id/divider_tsunami_alert"
+                                android:layout_width="match_parent"
+                                android:layout_height="1dp"
+                                android:background="#FCA5A5"
+                                android:visibility="gone"
+                                tools:visibility="visible" />
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical"
+                                android:padding="20dp">
+
+                                <TextView
+                                    android:id="@+id/tv_quake_detail_error"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginBottom="12dp"
+                                    android:background="@drawable/bg_dialog_rounded"
+                                    android:backgroundTint="#FEE2E2"
+                                    android:fontFamily="@font/jakarta_sans_semi_bold"
+                                    android:paddingHorizontal="12dp"
+                                    android:paddingVertical="10dp"
+                                    android:textColor="#991B1B"
+                                    android:textSize="12.5sp"
+                                    android:visibility="gone"
+                                    tools:text="Failed to refresh earthquake details" />
+                                <LinearLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:gravity="center_vertical"
+                                    android:orientation="horizontal">
+
+                                    <LinearLayout
+                                        android:layout_width="0dp"
+                                        android:layout_height="wrap_content"
+                                        android:layout_weight="1"
+                                        android:baselineAligned="true"
+                                        android:orientation="horizontal">
+
+                                        <TextView
+                                            android:id="@+id/tv_hero_magnitude"
+                                            android:layout_width="wrap_content"
+                                            android:layout_height="wrap_content"
+                                            android:fontFamily="@font/jakartasans_bold"
+                                            android:includeFontPadding="false"
+                                            android:letterSpacing="-0.04"
+                                            android:textColor="@color/on_surface"
+                                            android:textSize="50sp"
+                                            tools:text="5.1" />
+
+                                        <TextView
+                                            android:id="@+id/tv_hero_mag_type"
+                                            android:layout_width="wrap_content"
+                                            android:layout_height="wrap_content"
+                                            android:layout_marginStart="6dp"
+                                            android:fontFamily="@font/jakarta_sans_semi_bold"
+                                            android:textColor="@color/on_surface_variant"
+                                            android:textSize="16sp"
+                                            tools:text="mb" />
+                                    </LinearLayout>
+
+                                    <TextView
+                                        android:id="@+id/tv_hero_category"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:background="@drawable/bg_pill_shape"
+                                        android:backgroundTint="@color/background"
+                                        android:fontFamily="@font/jakarta_sans_semi_bold"
+                                        android:paddingHorizontal="12dp"
+                                        android:paddingVertical="5dp"
+                                        android:textColor="@color/on_surface_variant"
+                                        android:textSize="12sp"
+                                        tools:text="Moderate" />
+                                </LinearLayout>
+                                <TextView
+                                    android:id="@+id/tv_hero_place"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="8dp"
+                                    android:fontFamily="@font/jakartasans_bold"
+                                    android:letterSpacing="-0.01"
+                                    android:textColor="@color/on_surface"
+                                    android:textSize="18sp"
+                                    tools:text="Port Klang, Malaysia" />
+
+                                <TextView
+                                    android:id="@+id/tv_hero_timing"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="4dp"
+                                    android:fontFamily="@font/jakartasans_regular"
+                                    android:textColor="@color/on_surface_variant"
+                                    android:textSize="13sp"
+                                    tools:text="11 Dec 2026, 12:22:13 AM MYT - 21h ago" />
+
+                                <LinearLayout
+                                    android:id="@+id/layout_hero_pills"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="12dp"
+                                    android:gravity="center_vertical"
+                                    android:orientation="horizontal">
+
+                                    <TextView
+                                        android:id="@+id/tv_hero_status"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginEnd="6dp"
+                                        android:background="@drawable/bg_pill_shape"
+                                        android:backgroundTint="@color/background"
+                                        android:fontFamily="@font/jakarta_sans_semi_bold"
+                                        android:paddingHorizontal="10dp"
+                                        android:paddingVertical="4dp"
+                                        android:textColor="@color/on_surface_variant"
+                                        android:textSize="11.5sp"
+                                        tools:text="Reviewed" />
+
+                                    <TextView
+                                        android:id="@+id/tv_hero_scope"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:background="@drawable/bg_pill_shape"
+                                        android:backgroundTint="@color/background"
+                                        android:fontFamily="@font/jakarta_sans_semi_bold"
+                                        android:paddingHorizontal="10dp"
+                                        android:paddingVertical="4dp"
+                                        android:textColor="@color/on_surface_variant"
+                                        android:textSize="11.5sp"
+                                        tools:text="Regional" />
+                                </LinearLayout>
+
+                                <com.google.android.material.chip.ChipGroup
+                                    android:id="@+id/chip_group_quake_sources"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="8dp"
+                                    app:chipSpacingHorizontal="6dp"
+                                    app:chipSpacingVertical="4dp"
+                                    app:singleLine="false" />
+
+                                <com.google.android.material.divider.MaterialDivider
+                                    android:layout_width="match_parent"
+                                    android:layout_height="1dp"
+                                    android:layout_marginVertical="16dp"
+                                    app:dividerColor="#E2E8F0" />
+
+                                <!-- depth, dist, felt/naw -->
+                                <LinearLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:baselineAligned="false"
+                                    android:orientation="horizontal"
+                                    android:paddingVertical="2dp">
+
+                                    <LinearLayout
+                                        android:layout_width="0dp"
+                                        android:layout_height="wrap_content"
+                                        android:layout_weight="1"
+                                        android:gravity="center"
+                                        android:orientation="vertical"
+                                        android:paddingHorizontal="6dp">
+
+                                        <TextView
+                                            android:layout_width="wrap_content"
+                                            android:layout_height="wrap_content"
+                                            android:fontFamily="@font/jakarta_sans_semi_bold"
+                                            android:text="Depth"
+                                            android:textColor="#64748B"
+                                            android:textSize="11.5sp" />
+
+                                        <TextView
+                                            android:id="@+id/tv_stat_depth"
+                                            android:layout_width="wrap_content"
+                                            android:layout_height="wrap_content"
+                                            android:layout_marginTop="4dp"
+                                            android:ellipsize="end"
+                                            android:fontFamily="@font/jakartasans_bold"
+                                            android:gravity="center"
+                                            android:maxLines="1"
+                                            android:textColor="@color/on_surface"
+                                            android:textSize="14sp"
+                                            tools:text="10.0 km" />
+
+                                        <TextView
+                                            android:id="@+id/tv_stat_depth_class"
+                                            android:layout_width="wrap_content"
+                                            android:layout_height="wrap_content"
+                                            android:layout_marginTop="2dp"
+                                            android:ellipsize="end"
+                                            android:fontFamily="@font/jakartasans_regular"
+                                            android:gravity="center"
+                                            android:maxLines="1"
+                                            android:textColor="@color/on_surface_variant"
+                                            android:textSize="11.5sp"
+                                            tools:text="Shallow" />
+                                    </LinearLayout>
+
+                                    <View
+                                        android:layout_width="1dp"
+                                        android:layout_height="match_parent"
+                                        android:background="#E2E8F0" />
+
+                                    <LinearLayout
+                                        android:layout_width="0dp"
+                                        android:layout_height="wrap_content"
+                                        android:layout_weight="1"
+                                        android:gravity="center"
+                                        android:orientation="vertical"
+                                        android:paddingHorizontal="6dp">
+
+                                        <TextView
+                                            android:layout_width="wrap_content"
+                                            android:layout_height="wrap_content"
+                                            android:fontFamily="@font/jakarta_sans_semi_bold"
+                                            android:text="Distance"
+                                            android:textColor="#64748B"
+                                            android:textSize="11.5sp" />
+
+                                        <TextView
+                                            android:id="@+id/tv_stat_distance"
+                                            android:layout_width="wrap_content"
+                                            android:layout_height="wrap_content"
+                                            android:layout_marginTop="4dp"
+                                            android:ellipsize="end"
+                                            android:fontFamily="@font/jakartasans_bold"
+                                            android:gravity="center"
+                                            android:maxLines="1"
+                                            android:textColor="@color/on_surface"
+                                            android:textSize="14sp"
+                                            tools:text="592 km" />
+
+                                        <TextView
+                                            android:id="@+id/tv_stat_distance_dir"
+                                            android:layout_width="wrap_content"
+                                            android:layout_height="wrap_content"
+                                            android:layout_marginTop="2dp"
+                                            android:ellipsize="end"
+                                            android:fontFamily="@font/jakartasans_regular"
+                                            android:gravity="center"
+                                            android:maxLines="1"
+                                            android:textColor="@color/on_surface_variant"
+                                            android:textSize="11.5sp"
+                                            tools:text="SE" />
+                                    </LinearLayout>
+
+                                    <View
+                                        android:layout_width="1dp"
+                                        android:layout_height="match_parent"
+                                        android:background="#E2E8F0" />
+
+                                    <LinearLayout
+                                        android:layout_width="0dp"
+                                        android:layout_height="wrap_content"
+                                        android:layout_weight="1"
+                                        android:gravity="center"
+                                        android:orientation="vertical"
+                                        android:paddingHorizontal="6dp">
+
+                                        <TextView
+                                            android:layout_width="wrap_content"
+                                            android:layout_height="wrap_content"
+                                            android:fontFamily="@font/jakarta_sans_semi_bold"
+                                            android:text="Felt"
+                                            android:textColor="#64748B"
+                                            android:textSize="11.5sp" />
+
+                                        <TextView
+                                            android:id="@+id/tv_stat_felt"
+                                            android:layout_width="wrap_content"
+                                            android:layout_height="wrap_content"
+                                            android:layout_marginTop="4dp"
+                                            android:ellipsize="end"
+                                            android:fontFamily="@font/jakartasans_bold"
+                                            android:gravity="center"
+                                            android:maxLines="1"
+                                            android:textColor="@color/on_surface"
+                                            android:textSize="14sp"
+                                            tools:text="No" />
+
+                                        <TextView
+                                            android:id="@+id/tv_stat_felt_sub"
+                                            android:layout_width="wrap_content"
+                                            android:layout_height="wrap_content"
+                                            android:layout_marginTop="2dp"
+                                            android:ellipsize="end"
+                                            android:fontFamily="@font/jakartasans_regular"
+                                            android:gravity="center"
+                                            android:maxLines="1"
+                                            android:textColor="@color/on_surface_variant"
+                                            android:textSize="11.5sp"
+                                            tools:text="USGS DYFI" />
+                                    </LinearLayout>
+                                </LinearLayout>
+
+                                <com.google.android.material.divider.MaterialDivider
+                                    android:id="@+id/divider_hero_footer"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="1dp"
+                                    android:layout_marginTop="16dp"
+                                    android:layout_marginBottom="14dp"
+                                    app:dividerColor="#F1F5F9" />
+
+                                <LinearLayout
+                                    android:id="@+id/layout_meta_ref_point"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginBottom="8dp"
+                                    android:orientation="horizontal">
+
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:fontFamily="@font/jakartasans_regular"
+                                        android:text="Nearest reference"
+                                        android:textColor="@color/on_surface_variant"
+                                        android:textSize="12.5sp" />
+
+                                    <TextView
+                                        android:id="@+id/tv_meta_ref_point"
+                                        android:layout_width="0dp"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginStart="12dp"
+                                        android:layout_weight="1"
+                                        android:ellipsize="end"
+                                        android:fontFamily="@font/jakarta_sans_semi_bold"
+                                        android:gravity="end"
+                                        android:maxLines="1"
+                                        android:textColor="@color/on_surface"
+                                        android:textSize="12.5sp"
+                                        tools:text="W.P. Kuala Lumpur" />
+                                </LinearLayout>
+
+                                <LinearLayout
+                                    android:id="@+id/layout_meta_coords"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginBottom="8dp"
+                                    android:orientation="horizontal">
+
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:fontFamily="@font/jakartasans_regular"
+                                        android:text="Coordinates"
+                                        android:textColor="@color/on_surface_variant"
+                                        android:textSize="12.5sp" />
+
+                                    <TextView
+                                        android:id="@+id/tv_meta_coords"
+                                        android:layout_width="0dp"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginStart="12dp"
+                                        android:layout_weight="1"
+                                        android:fontFamily="@font/jakarta_sans_semi_bold"
+                                        android:gravity="end"
+                                        android:textColor="@color/on_surface"
+                                        android:textSize="12.5sp"
+                                        tools:text="-3, 105" />
+                                </LinearLayout>
+
+                                <LinearLayout
+                                    android:id="@+id/layout_meta_utc"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginBottom="8dp"
+                                    android:orientation="horizontal">
+
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:fontFamily="@font/jakartasans_regular"
+                                        android:text="UTC time"
+                                        android:textColor="@color/on_surface_variant"
+                                        android:textSize="12.5sp" />
+
+                                    <TextView
+                                        android:id="@+id/tv_meta_utc"
+                                        android:layout_width="0dp"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginStart="12dp"
+                                        android:layout_weight="1"
+                                        android:fontFamily="@font/jakarta_sans_semi_bold"
+                                        android:gravity="end"
+                                        android:textColor="@color/on_surface"
+                                        android:textSize="12.5sp"
+                                        tools:text="10 Dec 2026, 4:22:13 PM UTC" />
+                                </LinearLayout>
+
+                                <com.google.android.material.button.MaterialButton
+                                    android:id="@+id/btn_quake_open_maps"
+                                    style="@style/Widget.Material3.Button"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="6dp"
+                                    android:fontFamily="@font/jakarta_sans_semi_bold"
+                                    android:insetTop="0dp"
+                                    android:insetBottom="0dp"
+                                    android:letterSpacing="0"
+                                    android:minHeight="44dp"
+                                    android:paddingHorizontal="16dp"
+                                    android:paddingVertical="10dp"
+                                    android:text="Open in Maps"
+                                    android:textAllCaps="false"
+                                    android:textColor="@color/on_primary"
+                                    android:textSize="13.5sp"
+                                    app:backgroundTint="@color/primary"
+                                    app:cornerRadius="22dp"
+                                    app:elevation="0dp"
+                                    app:icon="@drawable/ic_near_me"
+                                    app:iconGravity="textStart"
+                                    app:iconPadding="8dp"
+                                    app:iconSize="17dp"
+                                    app:iconTint="@color/on_primary" />
+                            </LinearLayout>
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/card_metmalaysia_data"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:visibility="gone"
+                        app:cardBackgroundColor="@color/surface"
+                        app:cardCornerRadius="20dp"
+                        app:cardElevation="0dp"
+                        app:strokeColor="@color/outline_variant"
+                        app:strokeWidth="1dp"
+                        tools:visibility="visible">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:padding="18dp">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <TextView
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:fontFamily="@font/jakartasans_bold"
+                                    android:text="MetMalaysia"
+                                    android:textColor="@color/on_surface"
+                                    android:textSize="16sp" />
+
+                                <TextView
+                                    android:id="@+id/tv_met_status_bm"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:background="@drawable/bg_pill_shape"
+                                    android:backgroundTint="@color/background"
+                                    android:fontFamily="@font/jakarta_sans_semi_bold"
+                                    android:paddingHorizontal="10dp"
+                                    android:paddingVertical="4dp"
+                                    android:textColor="@color/on_surface_variant"
+                                    android:textSize="11.5sp"
+                                    android:visibility="gone"
+                                    tools:text="Normal"
+                                    tools:visibility="visible" />
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:id="@+id/layout_met_local"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="12dp"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:fontFamily="@font/jakartasans_regular"
+                                    android:text="Nearest local landmark"
+                                    android:textColor="@color/on_surface_variant"
+                                    android:textSize="12sp" />
+
+                                <TextView
+                                    android:id="@+id/tv_met_local_primary"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="2dp"
+                                    android:fontFamily="@font/jakarta_sans_semi_bold"
+                                    android:textColor="@color/on_surface"
+                                    android:textSize="13.5sp"
+                                    tools:text="0km SE, Port Klang" />
+
+                                <TextView
+                                    android:id="@+id/tv_met_local_bm"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="2dp"
+                                    android:fontFamily="@font/jakartasans_regular"
+                                    android:textColor="@color/on_surface_variant"
+                                    android:textSize="11.5sp"
+                                    android:visibility="gone"
+                                    tools:text="0km SE, Port Klang"
+                                    tools:visibility="visible" />
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:id="@+id/layout_met_malaysia_ref"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="10dp"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:fontFamily="@font/jakartasans_regular"
+                                    android:text="Official Malaysia reference"
+                                    android:textColor="@color/on_surface_variant"
+                                    android:textSize="12sp" />
+
+                                <TextView
+                                    android:id="@+id/tv_met_malaysia_ref_primary"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="2dp"
+                                    android:fontFamily="@font/jakarta_sans_semi_bold"
+                                    android:textColor="@color/on_surface"
+                                    android:textSize="13.5sp"
+                                    tools:text="0km SE, Port Klang" />
+
+                                <TextView
+                                    android:id="@+id/tv_met_malaysia_ref_bm"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="2dp"
+                                    android:fontFamily="@font/jakartasans_regular"
+                                    android:textColor="@color/on_surface_variant"
+                                    android:textSize="11.5sp"
+                                    android:visibility="gone"
+                                    tools:text="0km SE, Port Klang"
+                                    tools:visibility="visible" />
+                            </LinearLayout>
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btn_open_metmalaysia"
+                                style="@style/Widget.Material3.Button.OutlinedButton"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="14dp"
+                                android:fontFamily="@font/jakarta_sans_semi_bold"
+                                android:insetTop="0dp"
+                                android:insetBottom="0dp"
+                                android:letterSpacing="0"
+                                android:minHeight="44dp"
+                                android:paddingHorizontal="16dp"
+                                android:paddingVertical="10dp"
+                                android:text="Visit MetMalaysia Portal"
+                                android:textAllCaps="false"
+                                android:textColor="@color/on_surface"
+                                android:textSize="13sp"
+                                app:cornerRadius="21dp"
+                                app:strokeColor="@color/outline_variant" />
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/card_usgs_data"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:visibility="gone"
+                        app:cardBackgroundColor="@color/surface"
+                        app:cardCornerRadius="20dp"
+                        app:cardElevation="0dp"
+                        app:strokeColor="@color/outline_variant"
+                        app:strokeWidth="1dp"
+                        tools:visibility="visible">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:padding="18dp">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <TextView
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:fontFamily="@font/jakartasans_bold"
+                                    android:text="USGS Telemetry"
+                                    android:textColor="@color/on_surface"
+                                    android:textSize="16sp" />
+                            </LinearLayout>
+
+                            <!-- grid (only shown programmatically) -->
+                            <LinearLayout
+                                android:id="@+id/layout_usgs_metrics"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="12dp"
+                                android:orientation="vertical" />
+
+                            <LinearLayout
+                                android:id="@+id/layout_usgs_actions"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="14dp"
+                                android:orientation="vertical">
+
+                                <com.google.android.material.button.MaterialButton
+                                    android:id="@+id/btn_open_usgs_event"
+                                    style="@style/Widget.Material3.Button"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:fontFamily="@font/jakarta_sans_semi_bold"
+                                    android:insetTop="0dp"
+                                    android:insetBottom="0dp"
+                                    android:letterSpacing="0"
+                                    android:minHeight="44dp"
+                                    android:paddingHorizontal="16dp"
+                                    android:paddingVertical="10dp"
+                                    android:text="USGS Event Page"
+                                    android:textAllCaps="false"
+                                    android:textColor="@color/on_primary"
+                                    android:textSize="13sp"
+                                    app:backgroundTint="@color/primary"
+                                    app:cornerRadius="21dp"
+                                    app:elevation="0dp" />
+
+                                <com.google.android.material.button.MaterialButton
+                                    android:id="@+id/btn_open_usgs_map"
+                                    style="@style/Widget.Material3.Button.OutlinedButton"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="8dp"
+                                    android:fontFamily="@font/jakarta_sans_semi_bold"
+                                    android:insetTop="0dp"
+                                    android:insetBottom="0dp"
+                                    android:letterSpacing="0"
+                                    android:minHeight="44dp"
+                                    android:paddingHorizontal="16dp"
+                                    android:paddingVertical="10dp"
+                                    android:text="Interactive Map"
+                                    android:textAllCaps="false"
+                                    android:textColor="@color/on_surface"
+                                    android:textSize="13sp"
+                                    app:cornerRadius="21dp"
+                                    app:strokeColor="@color/outline_variant" />
+                            </LinearLayout>
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+
+                    </LinearLayout>
+                </FrameLayout>
+
+            </LinearLayout>
+        </androidx.core.widget.NestedScrollView>
+    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+
+    <!-- floating ctrls -->
+    <LinearLayout
+        android:id="@+id/layout_top_controls"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:elevation="6dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="16dp"
+        android:paddingTop="36dp"
+        android:paddingBottom="8dp">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_back"
+            style="@style/Widget.Material3.Button.IconButton"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:elevation="3dp"
+            android:insetLeft="0dp"
+            android:insetTop="0dp"
+            android:insetRight="0dp"
+            android:insetBottom="0dp"
+            android:rotation="180"
+            app:backgroundTint="@color/surface"
+            app:icon="@drawable/ic_chevron_right"
+            app:iconSize="20dp"
+            app:iconTint="@color/on_surface"
+            app:strokeColor="@color/outline_variant"
+            app:strokeWidth="1dp" />
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_expand_map"
+            style="@style/Widget.Material3.Button.IconButton"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginEnd="8dp"
+            android:elevation="3dp"
+            android:insetLeft="0dp"
+            android:insetTop="0dp"
+            android:insetRight="0dp"
+            android:insetBottom="0dp"
+            app:backgroundTint="@color/surface"
+            app:icon="@drawable/ic_search"
+            app:iconSize="20dp"
+            app:iconTint="@color/on_surface"
+            app:strokeColor="@color/outline_variant"
+            app:strokeWidth="1dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_refresh_quake_detail"
+            style="@style/Widget.Material3.Button.IconButton"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:elevation="3dp"
+            android:insetLeft="0dp"
+            android:insetTop="0dp"
+            android:insetRight="0dp"
+            android:insetBottom="0dp"
+            app:backgroundTint="@color/surface"
+            app:icon="@drawable/ic_refresh"
+            app:iconSize="20dp"
+            app:iconTint="@color/on_surface"
+            app:strokeColor="@color/outline_variant"
+            app:strokeWidth="1dp" />
+    </LinearLayout>
+
+</FrameLayout>

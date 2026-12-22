@@ -21,7 +21,7 @@ import com.appengers.climatechangegameapp.services.location.LocationService;
  */
 public class WeatherViewModel extends ViewModel {
 
-    private static final String UNRESOLVED_DONT_KNOW_DA_GPS_UWU = "Current Location (can't determine)";
+    private static final String UNRESOLVED_GPS_LABEL = "Current Location (can't determine)";
 
     // states!
     private final MutableLiveData<WeatherOverviewModel> overview = new MutableLiveData<>();
@@ -45,6 +45,14 @@ public class WeatherViewModel extends ViewModel {
     public LiveData<String> getDisplayLocation() { return displayLocation; }
     public boolean hasData() { return overview.getValue() != null; }
 
+    @Nullable
+    public CoordinateModel getSelectedCoordinates() {
+        if (selectedLat != 0.0 || selectedLng != 0.0) {
+            return new CoordinateModel(selectedLat, selectedLng);
+        }
+        return null;
+    }
+
     // livedata helper
 
     private <T> void updateLiveData(MutableLiveData<T> liveData, T value) {
@@ -65,7 +73,7 @@ public class WeatherViewModel extends ViewModel {
      * @param isFromGps
      */
     public void setSelectedLocation(@NonNull String state, @Nullable String district, double lat, double lng, boolean isFromGps) {
-        boolean isUnresolvedPlaceholder = UNRESOLVED_DONT_KNOW_DA_GPS_UWU.equals(state);
+        boolean isUnresolvedPlaceholder = UNRESOLVED_GPS_LABEL.equals(state);
         this.selectedState = (isFromGps && isUnresolvedPlaceholder) ? null : state;
         this.selectedDistrict = district;
         this.selectedLat = lat;
@@ -158,10 +166,10 @@ public class WeatherViewModel extends ViewModel {
             } else {
                 loadByCoordinates(selectedLat, selectedLng);
             }
-        } else if (selectedState != null && !UNRESOLVED_DONT_KNOW_DA_GPS_UWU.equals(selectedState)
+        } else if (selectedState != null && !UNRESOLVED_GPS_LABEL.equals(selectedState)
                 && selectedDistrict != null && !selectedDistrict.isEmpty()) {
             loadByLocation(selectedState, selectedDistrict);
-        } else if (selectedState != null && !UNRESOLVED_DONT_KNOW_DA_GPS_UWU.equals(selectedState)) {
+        } else if (selectedState != null && !UNRESOLVED_GPS_LABEL.equals(selectedState)) {
             loadByLocation(selectedState, null);
         } else {
             loadByCoordinates(selectedLat, selectedLng);

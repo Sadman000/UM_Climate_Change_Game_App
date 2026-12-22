@@ -123,10 +123,6 @@ public class HomeFragment extends Fragment {
             bottomSheet.show(getChildFragmentManager(), "LocationBottomSheet");
         });
 
-        Button floodMapBtn = view.findViewById(R.id.floodMapBtn);
-        floodMapBtn.setOnClickListener(v ->
-                Navigation.findNavController(v).navigate(R.id.action_home_to_floodMap));
-
         View rowWeatherForecast = view.findViewById(R.id.row_weather_forecast);
         if (rowWeatherForecast != null) {
             rowWeatherForecast.setOnClickListener(v ->

@@ -11,10 +11,6 @@
         android:label="Home">
 
         <action
-            android:id="@+id/action_home_to_floodMap"
-            app:destination="@id/floodMapFragment" />
-
-        <action
             android:id="@+id/action_home_to_weatherDetail"
             app:destination="@id/weatherDetailFragment" />
 
@@ -37,12 +33,50 @@
     <fragment
         android:id="@+id/radarFragment"
         android:name="com.appengers.climatechangegameapp.ui.radar.RadarFragment"
-        android:label="Radar" />
+        android:label="Radar">
+
+        <action
+            android:id="@+id/action_radar_to_reportHazard"
+            app:destination="@id/reportHazardFragment" />
+
+        <action
+            android:id="@+id/action_radar_to_reportDetail"
+            app:destination="@id/reportDetailFragment" />
+
+        <action
+            android:id="@+id/action_radar_to_quakeDetail"
+            app:destination="@id/quakeDetailFragment" />
+
+    </fragment>
 
     <fragment
-        android:id="@+id/floodMapFragment"
-        android:name="com.appengers.climatechangegameapp.ui.flood_map.FloodMapFragment"
-        android:label="Flood Map" />
+        android:id="@+id/quakeDetailFragment"
+        android:name="com.appengers.climatechangegameapp.ui.radar.QuakeDetailFragment"
+        android:label="Earthquake Details">
+
+        <argument
+            android:name="arg_quake_id"
+            app:argType="string"
+            app:nullable="true"
+            android:defaultValue="@null" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/reportHazardFragment"
+        android:name="com.appengers.climatechangegameapp.ui.radar.ReportHazardFragment"
+        android:label="Report Hazard" />
+
+    <fragment
+        android:id="@+id/reportDetailFragment"
+        android:name="com.appengers.climatechangegameapp.ui.radar.ReportDetailFragment"
+        android:label="Report Details">
+
+        <argument
+            android:name="arg_report_id"
+            app:argType="string"
+            app:nullable="true"
+            android:defaultValue="@null" />
+    </fragment>
 
     <fragment
         android:id="@+id/gameFragment"
