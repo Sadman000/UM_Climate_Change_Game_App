@@ -10,9 +10,9 @@
     <string name="notes_storage_tips"><![CDATA[NOTES & STORAGE TIPS]]></string>
 
     <!-- Launch Game Texts -->
-    <string name="briefing_stage_1">• <b>Stage 1 (Preparation)</b>: Navigate KK, Lingkungan Budi, and campus roads as weather warnings roll in.</string>
-    <string name="briefing_stage_2">• <b>Stage 2 (Flash Flood)</b>: Apply your decisions when heavy rain hits and routes flood.</string>
-    <string name="briefing_heads_up">• <b>Heads-up:</b> Launches into the full-screen Game Main Menu to start fresh or continue.</string>
+    <string name="briefing_stage_1"><b>Stage 1 (Preparation)</b>: Navigate KK, Lingkungan Budi, and campus roads as weather warnings roll in.</string>
+    <string name="briefing_stage_2"><b>Stage 2 (Flash Flood)</b>: Apply your decisions when heavy rain hits and routes flood.</string>
+    <string name="briefing_heads_up"><b>Heads-up:</b> Launches into the full-screen Game Main Menu to start fresh or continue.</string>
 
     <string name="onboarding_skip">Skip</string>
     <string name="onboarding_next">Next</string>
@@ -27,4 +27,5 @@
     <string name="onboarding_desc_4">Play through a story set around UM and learn what to do before and during a flash flood.</string>
     <string name="onboarding_title_5">Be prepared</string>
     <string name="onboarding_desc_5">Keep track of your emergency kit and reach emergency contacts quickly. Allow location access so we can show the weather where you are.</string>
+    <string name="kolej_kediaman_thunderstorm_flash_flood"><![CDATA[Kolej Kediaman - Thunderstorm & Flash Flood]]></string>
 </resources>
