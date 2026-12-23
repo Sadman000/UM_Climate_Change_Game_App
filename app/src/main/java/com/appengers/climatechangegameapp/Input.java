@@ -1,5 +1,7 @@
 package com.appengers.climatechangegameapp;
 
+import java.util.concurrent.atomic.AtomicBoolean;
+
 /**
  * The Input class will read user input from the UI and allow for other classes to read the user's
  * input
@@ -11,7 +13,8 @@ public class Input {
     private static volatile float dirX;
     private static volatile float dirY;
 
-    private static volatile boolean isInteractKeyPressed;
+    //private static volatile boolean isInteractKeyPressed;
+    private static final AtomicBoolean interactPressed = new AtomicBoolean(false);
 
     public static void setDirX(float dirX) {
         Input.dirX = dirX;
@@ -22,7 +25,11 @@ public class Input {
     }
 
     public static void setIsInteractKeyPressed(boolean isInteractKeyPressed) {
-        Input.isInteractKeyPressed = isInteractKeyPressed;
+        Input.interactPressed.set(isInteractKeyPressed);
+    }
+    // returns true once per press, then clears it
+    public static boolean consumeInteractPress() {
+        return interactPressed.getAndSet(false);
     }
 
     // get joystick input and convert it into x and y directions that are absolute. Either you go in

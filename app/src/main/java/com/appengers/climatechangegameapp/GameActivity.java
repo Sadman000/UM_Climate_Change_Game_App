@@ -77,6 +77,13 @@ public class GameActivity extends AppCompatActivity {
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
                     OnBackInvokedDispatcher.PRIORITY_OVERLAY, backCallback);
         }
+        ImageButton interactButton = findViewById(R.id.interactButton);
+        interactButton.setSoundEffectsEnabled(false);
+        addClickEffect(interactButton);
+        interactButton.setOnClickListener(v -> {
+            playClickSound();
+            Input.setIsInteractKeyPressed(true);
+        });
 
         joystick.setOnMoveListener((x, y) -> {
             Input.setDirX(x);
@@ -95,7 +102,9 @@ public class GameActivity extends AppCompatActivity {
         }
         gameView.togglePause();
         joystick.reset();
+        Input.setIsInteractKeyPressed(false);
         showPauseDialog();
+
     }
 
     private void goToMainMenu() {
@@ -257,6 +266,7 @@ public class GameActivity extends AppCompatActivity {
         gameView.onAppPause();
         SaveManager.save(this);
         joystick.reset();
+        Input.setIsInteractKeyPressed(false);
         audio.pauseMusic();
         super.onPause();
     }

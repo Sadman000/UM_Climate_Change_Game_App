@@ -3,15 +3,51 @@ package com.appengers.climatechangegameapp;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageButton;
-import android.widget.ImageView;
 import android.widget.TextView;
 
 public class UI {
 
     private static volatile View root;
 
+    // written by the game thread, read by the UI thread
+    private static volatile boolean interactAvailable;
+
     public static void attach(View view) {
         root = view;
+        applyInteractState(view);
+    }
+
+    public static void setInteractAvailable(boolean available) {
+        if (interactAvailable == available) {
+            return;
+        }
+        interactAvailable = available;
+
+        View currentRoot = root;
+        if (currentRoot != null) {
+            currentRoot.post(() -> applyInteractState(currentRoot));
+        }
+    }
+
+    private static void applyInteractState(View currentRoot) {
+        if (root != currentRoot) {
+            return;
+        }
+        ImageButton button = currentRoot.findViewById(R.id.interactButton);
+        if (button == null) {
+            return;
+        }
+        boolean available = interactAvailable;
+        button.setEnabled(available);
+        // image alpha, so setOpacity() and resetUIOpacity() don't undo the dimming
+        button.setImageAlpha(available ? 255 : 100);
+
+        if (!available) {
+            // a disabled button gets no ACTION_UP in its touch listener, so undo the press effect
+            button.animate().cancel();
+            button.setScaleX(1f);
+            button.setScaleY(1f);
+        }
     }
 
     public static void detach(View view) {
