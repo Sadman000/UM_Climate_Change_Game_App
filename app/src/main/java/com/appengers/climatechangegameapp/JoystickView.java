@@ -17,8 +17,12 @@ public class JoystickView extends View {
 
     private OnMoveListener listener;
 
-    private final Paint basePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint knobPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint baseFillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint baseBorderPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint tickPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint knobFillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint knobBorderPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint knobHighlightPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     private float knobX = 0;
     private float knobY = 0;
@@ -28,8 +32,32 @@ public class JoystickView extends View {
     public JoystickView(Context context, AttributeSet attrs) {
         super(context, attrs);
 
-        basePaint.setColor(Color.argb(90, 40, 40, 40));
-        knobPaint.setColor(Color.argb(190, 40, 40, 40));
+        // Outer base: warm translucent wood/parchment fill
+        baseFillPaint.setStyle(Paint.Style.FILL);
+        baseFillPaint.setColor(Color.argb(115, 62, 42, 24));
+
+        // Outer base border: dark wood outline
+        baseBorderPaint.setStyle(Paint.Style.STROKE);
+        baseBorderPaint.setStrokeWidth(5f);
+        baseBorderPaint.setColor(Color.argb(200, 42, 24, 12));
+
+        // Subtle directional ticks (Up, Down, Left, Right)
+        tickPaint.setStyle(Paint.Style.FILL);
+        tickPaint.setColor(Color.argb(160, 245, 215, 140));
+
+        // Inner thumbstick knob: warm gold matching your PAUSE & INTERACT buttons
+        knobFillPaint.setStyle(Paint.Style.FILL);
+        knobFillPaint.setColor(Color.argb(235, 224, 165, 58));
+
+        // Inner knob border: dark brown outline for crisp contrast
+        knobBorderPaint.setStyle(Paint.Style.STROKE);
+        knobBorderPaint.setStrokeWidth(5f);
+        knobBorderPaint.setColor(Color.argb(235, 58, 34, 14));
+
+        // Subtle inner highlight ring
+        knobHighlightPaint.setStyle(Paint.Style.STROKE);
+        knobHighlightPaint.setStrokeWidth(3f);
+        knobHighlightPaint.setColor(Color.argb(170, 255, 232, 150));
     }
 
     public void setOnMoveListener(OnMoveListener listener) {
@@ -44,18 +72,26 @@ public class JoystickView extends View {
         float centerY = getHeight() / 2f;
         float radius = Math.min(getWidth(), getHeight()) * 0.35f;
 
-        // Draw the fixed outer circle.
-        canvas.drawCircle(
-                centerX, centerY, radius, basePaint
-        );
+        // 1. Draw outer base circle + crisp border
+        canvas.drawCircle(centerX, centerY, radius, baseFillPaint);
+        canvas.drawCircle(centerX, centerY, radius, baseBorderPaint);
 
-        // Draw the movable inner circle.
-        canvas.drawCircle(
-                centerX + knobX,
-                centerY + knobY,
-                radius * 0.4f,
-                knobPaint
-        );
+        // 2. Draw 4 subtle directional dots inside the outer ring
+        float tickOffset = radius * 0.72f;
+        float tickRadius = radius * 0.07f;
+        canvas.drawCircle(centerX, centerY - tickOffset, tickRadius, tickPaint); // Up
+        canvas.drawCircle(centerX, centerY + tickOffset, tickRadius, tickPaint); // Down
+        canvas.drawCircle(centerX - tickOffset, centerY, tickRadius, tickPaint); // Left
+        canvas.drawCircle(centerX + tickOffset, centerY, tickRadius, tickPaint); // Right
+
+        // 3. Draw movable gold thumbstick knob + highlight + border
+        float knobRadius = radius * 0.42f;
+        float kx = centerX + knobX;
+        float ky = centerY + knobY;
+
+        canvas.drawCircle(kx, ky, knobRadius, knobFillPaint);
+        canvas.drawCircle(kx, ky, knobRadius - 4f, knobHighlightPaint);
+        canvas.drawCircle(kx, ky, knobRadius, knobBorderPaint);
     }
 
     private void moveKnob(float touchX, float touchY) {

@@ -32,6 +32,7 @@ public class GameActivity extends AppCompatActivity {
 
     private GameView gameView;
     private ImageButton pauseButton;
+    private ImageButton interactButton;
     private JoystickView joystick;
 
     private DialogueView dialogueView;
@@ -59,6 +60,20 @@ public class GameActivity extends AppCompatActivity {
 
         dialogueView = findViewById(R.id.dialogueView);
         DialogueManager.attach(dialogueView);
+
+        interactButton = findViewById(R.id.interactButton);
+
+        dialogueView.setOnDialogueStateChangedListener(isRunning -> {
+            if (isRunning) {
+                joystick.reset();
+                joystick.setVisibility(View.GONE);
+                interactButton.setVisibility(View.GONE);
+            } else {
+                joystick.setVisibility(View.VISIBLE);
+                interactButton.setVisibility(View.VISIBLE);
+            }
+        });
+
         UI.attach(findViewById(R.id.gameUI));
 
         pauseButton.setOnClickListener(v -> {
