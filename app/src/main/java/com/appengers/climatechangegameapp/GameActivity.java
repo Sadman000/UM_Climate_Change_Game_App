@@ -213,11 +213,33 @@ public class GameActivity extends AppCompatActivity {
             addClickEffect(btnHelp);
             btnHelp.setOnClickListener(v -> {
                 playClickSound();
-                Toast.makeText(this, "How to Play coming soon!", Toast.LENGTH_SHORT).show();
+                showHowToPlayDialog();
             });
         }
 
         dialog.show();
+    }
+
+    private void showHowToPlayDialog() {
+        Dialog helpDialog = new Dialog(this);
+        helpDialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        helpDialog.setContentView(R.layout.dialog_how_to_play);
+
+        if (helpDialog.getWindow() != null) {
+            helpDialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        }
+
+        ImageButton btnClose = helpDialog.findViewById(R.id.btn_close_how_to_play);
+        if (btnClose != null) {
+            btnClose.setSoundEffectsEnabled(false);
+            addClickEffect(btnClose);
+            btnClose.setOnClickListener(v -> {
+                playClickSound();
+                helpDialog.dismiss();
+            });
+        }
+
+        helpDialog.show();
     }
 
     private void playClickSound() {
