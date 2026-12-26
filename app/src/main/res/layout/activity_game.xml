@@ -62,7 +62,7 @@
             android:id="@+id/interactButton"
             android:layout_width="130dp"
             android:layout_height="42dp"
-            android:layout_marginStart="28dp"
+            android:layout_marginEnd="28dp"
             android:layout_marginBottom="28dp"
             android:background="@null"
             android:contentDescription="Interact"
@@ -70,16 +70,16 @@
             android:scaleType="fitCenter"
             android:src="@drawable/interact_button"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toStartOf="parent" />
+            app:layout_constraintEnd_toEndOf="parent" />
 
         <com.appengers.climatechangegameapp.JoystickView
             android:id="@+id/joystick"
             android:layout_width="160dp"
             android:layout_height="160dp"
-            android:layout_marginEnd="24dp"
+            android:layout_marginStart="24dp"
             android:layout_marginBottom="24dp"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent" />
+            app:layout_constraintStart_toStartOf="parent" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
