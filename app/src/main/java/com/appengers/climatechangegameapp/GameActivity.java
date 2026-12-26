@@ -32,6 +32,7 @@ public class GameActivity extends AppCompatActivity {
 
     private GameView gameView;
     private ImageButton pauseButton;
+    private ImageButton interactButton;
     private JoystickView joystick;
 
     private DialogueView dialogueView;
@@ -59,6 +60,20 @@ public class GameActivity extends AppCompatActivity {
 
         dialogueView = findViewById(R.id.dialogueView);
         DialogueManager.attach(dialogueView);
+
+        interactButton = findViewById(R.id.interactButton);
+
+        dialogueView.setOnDialogueStateChangedListener(isRunning -> {
+            if (isRunning) {
+                joystick.reset();
+                joystick.setVisibility(View.GONE);
+                interactButton.setVisibility(View.GONE);
+            } else {
+                joystick.setVisibility(View.VISIBLE);
+                interactButton.setVisibility(View.VISIBLE);
+            }
+        });
+
         UI.attach(findViewById(R.id.gameUI));
 
         pauseButton.setOnClickListener(v -> {
@@ -213,11 +228,33 @@ public class GameActivity extends AppCompatActivity {
             addClickEffect(btnHelp);
             btnHelp.setOnClickListener(v -> {
                 playClickSound();
-                Toast.makeText(this, "How to Play coming soon!", Toast.LENGTH_SHORT).show();
+                showHowToPlayDialog();
             });
         }
 
         dialog.show();
+    }
+
+    private void showHowToPlayDialog() {
+        Dialog helpDialog = new Dialog(this);
+        helpDialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        helpDialog.setContentView(R.layout.dialog_how_to_play);
+
+        if (helpDialog.getWindow() != null) {
+            helpDialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        }
+
+        ImageButton btnClose = helpDialog.findViewById(R.id.btn_close_how_to_play);
+        if (btnClose != null) {
+            btnClose.setSoundEffectsEnabled(false);
+            addClickEffect(btnClose);
+            btnClose.setOnClickListener(v -> {
+                playClickSound();
+                helpDialog.dismiss();
+            });
+        }
+
+        helpDialog.show();
     }
 
     private void playClickSound() {
