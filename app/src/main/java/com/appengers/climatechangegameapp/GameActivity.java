@@ -60,6 +60,13 @@ public class GameActivity extends AppCompatActivity {
 
         dialogueView = findViewById(R.id.dialogueView);
         DialogueManager.attach(dialogueView);
+        // a held joystick shouldn't stay active underneath a dialogue
+        dialogueView.setOnDialogueStateChangedListener(running -> {
+            if (running) {
+                joystick.reset();
+            }
+        });
+        UI.attach(findViewById(R.id.gameUI));
 
         interactButton = findViewById(R.id.interactButton);
 
@@ -93,6 +100,15 @@ public class GameActivity extends AppCompatActivity {
                     OnBackInvokedDispatcher.PRIORITY_OVERLAY, backCallback);
         }
 
+        ImageButton interactButton = findViewById(R.id.interactButton);
+        interactButton.setSoundEffectsEnabled(false);
+        addClickEffect(interactButton);
+        interactButton.setOnClickListener(v -> {
+            playClickSound();
+            Input.setIsInteractKeyPressed(true);
+        });
+
+
         joystick.setOnMoveListener((x, y) -> {
             Input.setDirX(x);
             Input.setDirY(y);
@@ -101,6 +117,7 @@ public class GameActivity extends AppCompatActivity {
         boolean recreated = savedInstanceState != null;
         gameView.init(this, recreated || getIntent().getBooleanExtra(EXTRA_LOAD_SAVE, false));
         pauseOnReturn = recreated;
+
 
     }
 
@@ -111,6 +128,25 @@ public class GameActivity extends AppCompatActivity {
         gameView.togglePause();
         joystick.reset();
         showPauseDialog();
+    }
+
+
+    private void goToMainMenu() {
+        Intent intent = new Intent(this, MainMenuActivity.class);
+        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        startActivity(intent);
+        finish();
+    }
+
+    private void pauseGame() {
+        if (gameView.isUserPaused()) {
+            return;
+        }
+        gameView.togglePause();
+        joystick.reset();
+        Input.setIsInteractKeyPressed(false);
+        showPauseDialog();
+
     }
 
     private void goToMainMenu() {
@@ -294,6 +330,7 @@ public class GameActivity extends AppCompatActivity {
         gameView.onAppPause();
         SaveManager.save(this);
         joystick.reset();
+        Input.setIsInteractKeyPressed(false);
         audio.pauseMusic();
         super.onPause();
     }

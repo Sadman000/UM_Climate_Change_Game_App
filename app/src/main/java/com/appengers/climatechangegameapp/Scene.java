@@ -1,11 +1,18 @@
 package com.appengers.climatechangegameapp;
 
-import android.graphics.Bitmap;
+// Some import were not in use
+//import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.RectF;
 
 import com.appengers.climatechangegameapp.dialoguehandling.DialogueManager;
+//import com.appengers.climatechangegameapp.dialoguehandling.DialogueView;
+//import com.appengers.climatechangegameapp.gameplay.Collider;
+import com.appengers.climatechangegameapp.gameplay.ColliderGroup;
+import com.appengers.climatechangegameapp.gameplay.GameObject;
+import com.appengers.climatechangegameapp.weather.WeatherType;
+import com.appengers.climatechangegameapp.gameplay.InteractionSystem;
 import com.appengers.climatechangegameapp.dialoguehandling.DialogueView;
 import com.appengers.climatechangegameapp.gameplay.Collider;
 import com.appengers.climatechangegameapp.gameplay.ColliderGroup;
@@ -127,6 +134,8 @@ public abstract class Scene {
      * @param deltaTime the time taken to go from one frame to another
      */
     public void update(float deltaTime){
+        // consume before the dialogue check so a stale press can't fire later
+        boolean interactPressed = Input.consumeInteractPress();
         if (DialogueManager.isDialogueRunning()){
             return;
         }
@@ -135,6 +144,7 @@ public abstract class Scene {
         }
         CollisionManager.checkCollisions();
         AnimationManager.update(deltaTime);
+        InteractionSystem.update(gameObjects.values(), interactPressed);
 
     }
 

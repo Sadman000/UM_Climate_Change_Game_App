@@ -1,14 +1,22 @@
 package com.appengers.climatechangegameapp.dialoguehandling;
 
 import android.content.Context;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.ViewCompat;
+import androidx.core.graphics.Insets;
+import android.widget.ScrollView;
+import android.view.Gravity;
+import android.text.style.ForegroundColorSpan;
+import android.text.Spanned;
+import android.text.SpannableString;
+import android.graphics.Typeface;
+import android.graphics.drawable.RippleDrawable;
 import android.content.res.ColorStateList;
-import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Looper;
 import android.util.AttributeSet;
 import android.view.View;
-import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -19,7 +27,6 @@ import androidx.constraintlayout.widget.ConstraintLayout;
 import java.util.ArrayDeque;
 import android.os.Handler;
 
-import com.google.android.material.button.MaterialButton;
 
 /**
  * DialogueView will handle drawing the Dialogue via a dialogue box as well as the character and backdrop
@@ -47,6 +54,14 @@ public class DialogueView extends ConstraintLayout {
     private String text;
 
     private Button[] responseButtons = new Button[3];
+    private TextView continueIndicator;
+
+    // palette
+    private static final int PANEL_COLOR = 0xEB10261C;
+    private static final int PANEL_BORDER = 0xFF7BC67E;
+    private static final int TAG_COLOR = 0xFF2E7D4F;
+    private static final int CREAM = 0xFFF7F4E8;
+    private static final int DARK_GREEN = 0xFF123524;
 
     private boolean isPrintingtext;
 
@@ -125,6 +140,14 @@ public class DialogueView extends ConstraintLayout {
                 getResources().getDisplayMetrics().density);
     }
 
+    private GradientDrawable roundedBox(int fill, int stroke, int radius) {
+        GradientDrawable box = new GradientDrawable();
+        box.setColor(fill);
+        box.setStroke(dp(2), stroke);
+        box.setCornerRadius(dp(radius));
+        return box;
+    }
+
     // init will always run first before any other method
     public void init()
     {
@@ -142,110 +165,167 @@ public class DialogueView extends ConstraintLayout {
 
         addView(backdrop, backdropParams);
 
-        // text box
-
-        GradientDrawable borderDrawable = new GradientDrawable();
-        borderDrawable.setShape(GradientDrawable.RECTANGLE);
-        borderDrawable.setColor(Color.BLACK); // Background fill inside border
-        borderDrawable.setStroke(dp(5), Color.argb(255, 0, 100, 0)); // Border thickness & color
-        borderDrawable.setCornerRadius(16f); // Optional: rounded corners in px
+        // the text view sets the size of the panel, and the text box stretches to match it
+        textView = new TextView(getContext());
+        textView.setId(View.generateViewId());
+        textView.setTextColor(CREAM);
+        textView.setTextSize(18);
+        textView.setLineSpacing(0, 1.2f);
+        textView.setMinHeight(dp(104));
+        textView.setPadding(dp(24), dp(24), dp(40), dp(20));
+        textView.setOnClickListener(v -> onTextBoxClicked());
 
         textBox = new ImageView(getContext());
-        textBox.setId(DialogueView.generateViewId());
-        textBox.setScaleType(ImageView.ScaleType.FIT_XY);
-        //textBox.setBackgroundColor(Color.BLACK);
-        textBox.setBackground(borderDrawable);
-        //textBox.setImageBitmap(); no sprite yet
+        textBox.setId(View.generateViewId());
+        textBox.setBackground(roundedBox(PANEL_COLOR, PANEL_BORDER, 20));
         textBox.setOnClickListener(v -> onTextBoxClicked());
 
-        LayoutParams boxParams = new LayoutParams(0, dp(120));
-        boxParams.startToStart = LayoutParams.PARENT_ID;
-        boxParams.endToEnd = LayoutParams.PARENT_ID;
-        boxParams.bottomToBottom = LayoutParams.PARENT_ID;
-        boxParams.setMargins(dp(12), 0, dp(12), 0);
-
+        LayoutParams boxParams = new LayoutParams(0, 0);
+        boxParams.startToStart = textView.getId();
+        boxParams.endToEnd = textView.getId();
+        boxParams.topToTop = textView.getId();
+        boxParams.bottomToBottom = textView.getId();
         addView(textBox, boxParams);
 
-        // character image
+        LayoutParams textParams = new LayoutParams(0, LayoutParams.WRAP_CONTENT);
+        textParams.startToStart = LayoutParams.PARENT_ID;
+        textParams.endToEnd = LayoutParams.PARENT_ID;
+        textParams.bottomToBottom = LayoutParams.PARENT_ID;
+        textParams.setMargins(dp(16), 0, dp(16), dp(12));
+        addView(textView, textParams);
+
+        // character image, shrinks on short screens
         characterImage = new ImageView(getContext());
+        characterImage.setId(View.generateViewId());
         // ensure the bottom of the image has no padding incase the top has empty space
         characterImage.setScaleType(ImageView.ScaleType.FIT_END);
 
-        LayoutParams characterParams = new LayoutParams(dp(180), dp(260));
-
+        LayoutParams characterParams = new LayoutParams(dp(180), 0);
         characterParams.startToStart = textBox.getId();
+        characterParams.topToTop = LayoutParams.PARENT_ID;
         characterParams.bottomToTop = textBox.getId();
-        //characterParams.leftMargin = dp(16);
-
+        characterParams.matchConstraintMaxHeight = dp(260);
+        characterParams.verticalBias = 1f;
         addView(characterImage, characterParams);
 
+        // name tag, overlaps the top edge of the panel
         characterNameView = new TextView(getContext());
-        characterNameView.setTextColor(Color.WHITE);
-        characterNameView.setTextSize(18);
-        borderDrawable.setCornerRadius(0);
-        characterNameView.setBackground(borderDrawable);
         characterNameView.setId(View.generateViewId());
+        characterNameView.setTextColor(CREAM);
+        characterNameView.setTextSize(16);
+        characterNameView.setTypeface(Typeface.DEFAULT_BOLD);
+        characterNameView.setBackground(roundedBox(TAG_COLOR, PANEL_BORDER, 14));
+        characterNameView.setPadding(dp(18), dp(4), dp(18), dp(4));
+        characterNameView.setTranslationY(dp(16));
 
-        //characterNameView.setBackgroundColor(Color.BLACK);
-
-        LayoutParams nameParams = new LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(26));
+        LayoutParams nameParams = new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
         nameParams.startToStart = textBox.getId();
-        //nameParams.endToEnd = textBox.getId();
         nameParams.bottomToTop = textBox.getId();
-        characterNameView.setPadding(dp(10), 0, dp(10), 0);
-        nameParams.setMargins(dp(24), 0, dp(24), 0);
-
+        nameParams.setMarginStart(dp(24));
         addView(characterNameView, nameParams);
 
-        textView = new TextView(getContext());
-        textView.setTextColor(Color.WHITE);
-        textView.setTextSize(18);
-        textView.setOnClickListener(v -> onTextBoxClicked());
+        // small arrow shown when a tap will continue
+        continueIndicator = new TextView(getContext());
+        continueIndicator.setText("\u25BC");
+        continueIndicator.setTextColor(PANEL_BORDER);
+        continueIndicator.setTextSize(14);
+        continueIndicator.setVisibility(View.GONE);
 
-        LayoutParams textParams = new LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT);
-        textParams.startToStart = textBox.getId();
-        textParams.endToEnd = textBox.getId();
-        textParams.topToTop= textBox.getId();
-        textParams.setMargins(dp(24), dp(20), dp(24), 0);
+        LayoutParams indicatorParams = new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
+        indicatorParams.endToEnd = textBox.getId();
+        indicatorParams.bottomToBottom = textBox.getId();
+        indicatorParams.setMargins(0, 0, dp(18), dp(10));
+        indicatorParams.setMarginEnd(dp(18));
+        addView(continueIndicator, indicatorParams);
 
-        addView(textView, textParams);
-
+        // responses sit beside the character and scroll if they don't fit
         LinearLayout responseContainer = new LinearLayout(getContext());
         responseContainer.setOrientation(LinearLayout.VERTICAL);
-        LayoutParams responseContainerParams = new LayoutParams(0, LayoutParams.WRAP_CONTENT);
-        responseContainerParams.startToStart = LayoutParams.PARENT_ID;
-        responseContainerParams.endToEnd = textBox.getId();
-        responseContainerParams.bottomToTop = textBox.getId();
-        responseContainerParams.setMargins(dp(16), 0, dp(16), dp(32));
 
         for (int i = 0; i < responseButtons.length; i++)
         {
             Button button = new Button(getContext());
-            button.setBackgroundTintList(ColorStateList.valueOf(Color.argb(255, 248, 200, 220)));
+            button.setBackgroundTintList(null);
+            button.setBackground(new RippleDrawable(
+                    ColorStateList.valueOf(0x553E8E5A),
+                    roundedBox(CREAM, TAG_COLOR, 14),
+                    null));
+            button.setStateListAnimator(null);
+            button.setAllCaps(false);
+            button.setTextColor(DARK_GREEN);
+            button.setTextSize(16);
+            button.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
+            button.setMinHeight(dp(48));
+            button.setPadding(dp(18), dp(8), dp(18), dp(8));
+            button.setVisibility(View.GONE);
 
             responseButtons[i] = button;
             LinearLayout.LayoutParams buttonParams = new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT
             );
-            buttonParams.setMargins(dp(180), 0, dp(50), 0);
+            buttonParams.setMargins(0, dp(8), 0, 0);
             responseContainer.addView(button, buttonParams);
         }
 
-        // Add the container to DialogueView
-        addView(responseContainer, responseContainerParams);
+        ScrollView responseScroll = new ScrollView(getContext());
+        responseScroll.addView(responseContainer);
+
+        LayoutParams responseParams = new LayoutParams(0, LayoutParams.WRAP_CONTENT);
+        responseParams.startToEnd = characterImage.getId();
+        responseParams.endToEnd = textBox.getId();
+        responseParams.topToTop = LayoutParams.PARENT_ID;
+        responseParams.bottomToTop = textBox.getId();
+        responseParams.matchConstraintMaxWidth = dp(520);
+        responseParams.constrainedHeight = true;
+        responseParams.verticalBias = 1f;
+        responseParams.setMargins(dp(16), 0, dp(16), dp(12));
+        responseParams.setMarginStart(dp(16));
+        responseParams.setMarginEnd(dp(16));
+        addView(responseScroll, responseParams);
+
+        // keep everything clear of the status bar, navigation bar and camera cutout
+        ViewCompat.setOnApplyWindowInsetsListener(this, (view, windowInsets) -> {
+            Insets bars = windowInsets.getInsets(
+                    WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+
+            LayoutParams text = (LayoutParams) textView.getLayoutParams();
+            text.leftMargin = dp(16) + bars.left;
+            text.rightMargin = dp(16) + bars.right;
+            text.bottomMargin = dp(12) + bars.bottom;
+            text.setMarginStart(getLayoutDirection() == LAYOUT_DIRECTION_RTL ? text.rightMargin : text.leftMargin);
+            text.setMarginEnd(getLayoutDirection() == LAYOUT_DIRECTION_RTL ? text.leftMargin : text.rightMargin);
+            textView.setLayoutParams(text);
+
+            LayoutParams character = (LayoutParams) characterImage.getLayoutParams();
+            character.topMargin = bars.top;
+            characterImage.setLayoutParams(character);
+
+            LayoutParams responses = (LayoutParams) responseScroll.getLayoutParams();
+            responses.topMargin = bars.top + dp(8);
+            responseScroll.setLayoutParams(responses);
+
+            return windowInsets;
+        });
+    }
+
+    private void hideResponseButtons()
+    {
+        for (Button button : responseButtons) {
+            button.setVisibility(View.GONE);
+            button.setOnClickListener(null);
+        }
+        continueIndicator.setVisibility(View.GONE);
     }
 
     private void displayResponseButtons()
     {
         Response[] responses = currentDialogue.getResponses();
 
-        for (Button button : responseButtons) {
-            button.setVisibility(View.GONE);
-            button.setOnClickListener(null);
-        }
+        hideResponseButtons();
 
         if (responses == null || responses.length == 0) {
+            continueIndicator.setVisibility(View.VISIBLE);
             return;
         }
 
@@ -265,10 +345,10 @@ public class DialogueView extends ConstraintLayout {
     private void displayDialogue()
     {
         characterNameView.setText(characterName);
+        // responses appear once typing has finished
+        hideResponseButtons();
         startTyping();
         characterImage.setImageBitmap(currentDialogue.getCharacterSprite());
-
-        displayResponseButtons();
     }
 
     private void startTyping()
@@ -278,7 +358,8 @@ public class DialogueView extends ConstraintLayout {
         textView.setText("");
 
         if (text == null || text.isEmpty()){
-            // finish typing
+            isPrintingtext = false;
+            displayResponseButtons();
             return;
         }
 
@@ -290,7 +371,7 @@ public class DialogueView extends ConstraintLayout {
                 }
 
                 textCharIndex = text.offsetByCodePoints(textCharIndex, 1); // handles emojis better
-                textView.setText(text.substring(0, textCharIndex));
+                showTypedText();
 
                 if (textCharIndex < text.length()){
                     typingHandler.postDelayed(this, TEXT_DELAY);
@@ -301,6 +382,20 @@ public class DialogueView extends ConstraintLayout {
             }
         };
         typingHandler.postDelayed(typingTask, TEXT_DELAY);
+    }
+
+    // lays out the whole line at once and hides the untyped part, so the box doesn't resize
+    private void showTypedText() {
+        SpannableString line = new SpannableString(text);
+        line.setSpan(new ForegroundColorSpan(Color.TRANSPARENT), textCharIndex, text.length(),
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        textView.setText(line);
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        stopTyping();
+        super.onDetachedFromWindow();
     }
 
     private void stopTyping() {

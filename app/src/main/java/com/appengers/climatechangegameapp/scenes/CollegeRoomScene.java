@@ -15,6 +15,11 @@ import com.appengers.climatechangegameapp.gameplay.objects.Wardrobe;
 import com.appengers.climatechangegameapp.gameplay.objects.WasteBin;
 import com.appengers.climatechangegameapp.gameplay.objects.portal;
 
+
+// this is just for testing
+import com.appengers.climatechangegameapp.gameplay.objects.InteractTestObject; // TODO: remove before merge
+
+
 public class CollegeRoomScene extends Scene {
 
     public CollegeRoomScene() {
@@ -69,6 +74,10 @@ public class CollegeRoomScene extends Scene {
 
         addGameObject("Player", new Player(300, 245));
         addGameObject("Portal", new portal("Scene 1", 200, 320));
+
+
+        // TODO: remove before merge
+        addGameObject("InteractTest", new InteractTestObject(360, 270));
 
         super.init();
         camera.fitToScene();
