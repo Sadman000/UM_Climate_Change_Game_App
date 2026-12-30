@@ -13,6 +13,11 @@ import com.appengers.climatechangegameapp.gameplay.ColliderGroup;
 import com.appengers.climatechangegameapp.gameplay.GameObject;
 import com.appengers.climatechangegameapp.weather.WeatherType;
 import com.appengers.climatechangegameapp.gameplay.InteractionSystem;
+import com.appengers.climatechangegameapp.dialoguehandling.DialogueView;
+import com.appengers.climatechangegameapp.gameplay.Collider;
+import com.appengers.climatechangegameapp.gameplay.ColliderGroup;
+import com.appengers.climatechangegameapp.gameplay.GameObject;
+import com.appengers.climatechangegameapp.weather.WeatherType;
 
 import java.util.ArrayList;
 import java.util.Comparator;

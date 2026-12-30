@@ -3,11 +3,13 @@ package com.appengers.climatechangegameapp;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageButton;
-import android.widget.TextView;
 
+import android.widget.TextView;
+import android.widget.ImageView;
 public class UI {
 
     private static volatile View root;
+
 
     // written by the game thread, read by the UI thread
     private static volatile boolean interactAvailable;
@@ -48,6 +50,7 @@ public class UI {
             button.setScaleX(1f);
             button.setScaleY(1f);
         }
+
     }
 
     public static void detach(View view) {
