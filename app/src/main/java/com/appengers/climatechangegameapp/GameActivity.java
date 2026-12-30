@@ -59,6 +59,12 @@ public class GameActivity extends AppCompatActivity {
 
         dialogueView = findViewById(R.id.dialogueView);
         DialogueManager.attach(dialogueView);
+        // a held joystick shouldn't stay active underneath a dialogue
+        dialogueView.setOnDialogueStateChangedListener(running -> {
+            if (running) {
+                joystick.reset();
+            }
+        });
         UI.attach(findViewById(R.id.gameUI));
 
         pauseButton.setOnClickListener(v -> {

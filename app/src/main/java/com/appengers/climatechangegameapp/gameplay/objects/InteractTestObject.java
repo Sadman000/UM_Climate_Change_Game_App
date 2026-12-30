@@ -5,6 +5,7 @@ import android.graphics.Color;
 import android.graphics.Paint;
 import android.util.Log;
 
+import com.appengers.climatechangegameapp.dialoguehandling.DialogueEvent;
 import com.appengers.climatechangegameapp.gameplay.GameObject;
 import com.appengers.climatechangegameapp.gameplay.Interactable;
 
@@ -32,5 +33,6 @@ public class InteractTestObject extends GameObject implements Interactable {
     public void onInteract() {
         toggled = !toggled;
         Log.d("InteractTest", "onInteract, toggled=" + toggled);
+        new DialogueEvent("JohnDialogueEventDemo.json").startEvent();
     }
 }
