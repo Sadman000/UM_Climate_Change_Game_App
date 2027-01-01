@@ -7,11 +7,11 @@ public class Wardrobe extends SceneObject {
     public Wardrobe(Direction dir, float x, float y) {
         super(dir, x, y, "images/sprites/furniture/wardrobe", "wardrobe");
         if (isSideways()) {
-            configure(46, 112, 40, 39, 3, 71);
+            configure(31, 75, 27, 26, 2, 47);
         } else if (dir == Direction.UP) {
-            configure(73, 112, 67, 26, 3, 84);
+            configure(49, 75, 45, 17, 2, 56);
         } else {
-            configure(70, 112, 64, 26, 3, 84);
+            configure(47, 75, 43, 17, 2, 56);
         }
     }
 }

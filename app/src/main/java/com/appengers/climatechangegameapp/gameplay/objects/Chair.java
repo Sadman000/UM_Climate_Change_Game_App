@@ -8,9 +8,9 @@ public class Chair extends SceneObject {
         super(dir, x, y, "images/sprites/furniture/chair", "desk_chair");
 
         if (isSideways()) {
-            configure(28, 48, 24, 18, 2, 29);
+            configure(19, 32, 15, 12, 2, 19);
         } else {
-            configure(32, 48, 28, 18, 2, 29);
+            configure(21, 32, 17, 12, 2, 19);
         }
     }
 }
