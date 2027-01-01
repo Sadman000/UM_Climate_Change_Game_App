@@ -7,9 +7,9 @@ public class MiniFridge extends SceneObject {
     public MiniFridge(Direction dir, float x, float y) {
         super(dir, x, y, "images/sprites/furniture/fridge", "mini_fridge");
         if (isSideways()) {
-            configure(47, 78, 41, 22, 3, 54);
+            configure(25, 42, 21, 12, 2, 29);
         } else {
-            configure(44, 78, 40, 19, 2, 57);
+            configure(24, 42, 20, 10, 2, 31);
         }
     }
 }

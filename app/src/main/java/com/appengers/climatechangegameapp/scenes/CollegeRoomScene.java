@@ -9,6 +9,7 @@ import com.appengers.climatechangegameapp.gameplay.objects.Bed;
 import com.appengers.climatechangegameapp.gameplay.objects.BedsideCabinet;
 import com.appengers.climatechangegameapp.gameplay.objects.Chair;
 import com.appengers.climatechangegameapp.gameplay.objects.MiniFridge;
+import com.appengers.climatechangegameapp.gameplay.objects.NPC;
 import com.appengers.climatechangegameapp.gameplay.objects.StandingFan;
 import com.appengers.climatechangegameapp.gameplay.objects.StudyDesk;
 import com.appengers.climatechangegameapp.gameplay.objects.Wardrobe;
@@ -31,25 +32,25 @@ public class CollegeRoomScene extends Scene {
         backdrop = SpriteManager.getSprite("images/backdrops/college_campus_dorm.png");
 
         // Left student's study area
-        addGameObject("LeftWardrobe", new Wardrobe(Direction.DOWN, 14, 26));
-        addGameObject("LeftDesk", new StudyDesk(Direction.DOWN, 112, 51));
-        addGameObject("LeftChair", new Chair(Direction.UP, 148, 145));
+        addGameObject("LeftWardrobe", new Wardrobe(Direction.DOWN, 14, 48));
+        addGameObject("LeftDesk", new StudyDesk(Direction.DOWN, 72, 67));
+        addGameObject("LeftChair", new Chair(Direction.UP, 96, 126));
 
         // Right student's study area
-        addGameObject("RightWardrobe", new Wardrobe(Direction.DOWN, 556, 26));
-        addGameObject("RightDesk", new StudyDesk(Direction.DOWN, 422, 51));
-        addGameObject("RightChair", new Chair(Direction.UP, 458, 145));
+        addGameObject("RightWardrobe", new Wardrobe(Direction.DOWN, 579, 48));
+        addGameObject("RightDesk", new StudyDesk(Direction.DOWN, 499, 67));
+        addGameObject("RightChair", new Chair(Direction.UP, 523, 126));
 
         // Two beds and bedside cabinets
-        addGameObject("LeftBed", new Bed(Direction.RIGHT, 16, 202));
-        addGameObject("LeftCabinet", new BedsideCabinet(Direction.DOWN, 22, 145));
-        addGameObject("RightBed", new Bed(Direction.LEFT, 484, 202));
-        addGameObject("RightCabinet", new BedsideCabinet(Direction.DOWN, 574, 145));
+        addGameObject("LeftBed", new Bed(Direction.RIGHT, 12, 214));
+        addGameObject("LeftCabinet", new BedsideCabinet(Direction.DOWN, 16, 175));
+        addGameObject("RightBed", new Bed(Direction.LEFT, 535, 214));
+        addGameObject("RightCabinet", new BedsideCabinet(Direction.DOWN, 595, 175));
 
         // Shared room furniture
-        addGameObject("Fridge", new MiniFridge(Direction.DOWN, 280, 80));
-        addGameObject("Fan", new StandingFan(Direction.DOWN, 343, 108));
-        addGameObject("Bin", new WasteBin(Direction.DOWN, 225, 132));
+        addGameObject("Fridge", new MiniFridge(Direction.DOWN, 290, 80));
+        addGameObject("Fan", new StandingFan(Direction.DOWN, 350, 84));
+        addGameObject("Bin", new WasteBin(Direction.DOWN, 148, 106));
 
         // add invisible walls
         addGameObject("RoomWalls", new GameObject() {
@@ -73,6 +74,11 @@ public class CollegeRoomScene extends Scene {
         });
 
         addGameObject("Player", new Player(300, 245));
+
+        NPC mei = new NPC("mei", Direction.DOWN, 240, 200, "JohnDialogueEventDemo.json");
+        mei.setFacePlayer(true, (Player) findGameObjectById("Player"));
+        addGameObject("Mei", mei);
+
         addGameObject("Portal", new portal("Scene 1", 200, 320));
 
 

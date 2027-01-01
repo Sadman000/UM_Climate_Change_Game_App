@@ -7,11 +7,11 @@ public class StudyDesk extends SceneObject {
     public StudyDesk(Direction dir, float x, float y) {
         super(dir, x, y, "images/sprites/furniture/desk", "study_desk");
         if (isSideways()) {
-            configure(69, 91, 63, 51, 3, 39);
+            configure(46, 61, 42, 34, 2, 26);
         } else if (dir == Direction.UP) {
-            configure(105, 91, 99, 37, 3, 52);
+            configure(70, 61, 66, 25, 2, 35);
         } else {
-            configure(104, 91, 98, 37, 3, 52);
+            configure(69, 61, 65, 25, 2, 35);
         }
     }
 }
