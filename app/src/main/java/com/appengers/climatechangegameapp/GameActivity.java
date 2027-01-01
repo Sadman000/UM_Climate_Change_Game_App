@@ -127,23 +127,6 @@ public class GameActivity extends AppCompatActivity {
         }
         gameView.togglePause();
         joystick.reset();
-        showPauseDialog();
-    }
-
-
-    private void goToMainMenu() {
-        Intent intent = new Intent(this, MainMenuActivity.class);
-        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-        startActivity(intent);
-        finish();
-    }
-
-    private void pauseGame() {
-        if (gameView.isUserPaused()) {
-            return;
-        }
-        gameView.togglePause();
-        joystick.reset();
         Input.setIsInteractKeyPressed(false);
         showPauseDialog();
 
