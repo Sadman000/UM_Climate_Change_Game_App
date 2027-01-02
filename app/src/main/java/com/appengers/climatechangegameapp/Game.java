@@ -40,7 +40,7 @@ public class Game {
                 player.setPos(save.playerX, save.playerY);
             }
         } else {
-            SceneManager.setInitialScene("CampusRoadWetFloodedScene");
+            SceneManager.setInitialScene("KKEntranceWetScene");
         }
     }
 

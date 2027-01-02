@@ -14,6 +14,7 @@ public class CampusNPC extends GameObject implements Interactable {
     private Direction direction;
     private boolean ready;
     private String dialogueFile;
+    private Runnable onDialogueEnd;
 
     protected CampusNPC(String character, Direction direction, float x, float y) {
         this.character = character;
@@ -25,6 +26,12 @@ public class CampusNPC extends GameObject implements Interactable {
 
     public CampusNPC setDialogue(String dialogueFile) {
         this.dialogueFile = dialogueFile;
+        return this;
+    }
+
+    public CampusNPC setDialogue(String dialogueFile, Runnable onDialogueEnd) {
+        this.dialogueFile = dialogueFile;
+        this.onDialogueEnd = onDialogueEnd;
         return this;
     }
 
@@ -53,6 +60,10 @@ public class CampusNPC extends GameObject implements Interactable {
         if (dialogueFile == null || dialogueFile.isEmpty()) {
             return;
         }
-        new DialogueEvent(dialogueFile).startEvent();
+        DialogueEvent event = new DialogueEvent(dialogueFile);
+        if (onDialogueEnd != null) {
+            event.onEventEnd(onDialogueEnd);
+        }
+        event.startEvent();
     }
 }
