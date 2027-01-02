@@ -4,8 +4,8 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 public enum ReportStatus {
-    PENDING_VERIFICATION("pending_verification", "Pending AI Check"),
-    VERIFIED("verified", "Verified"),
+    PENDING_VERIFICATION("pending_verification", "Pending AI Prescreen"),
+    VERIFIED("verified", "AI-Prescreened"),
     SUBSIDING("subsiding", "Subsiding"),
     RESOLVED("resolved", "Resolved"),
     REJECTED("rejected", "Rejected");

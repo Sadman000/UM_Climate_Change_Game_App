@@ -181,7 +181,7 @@
                                         android:paddingVertical="4dp"
                                         android:textColor="@color/on_surface_variant"
                                         android:textSize="11.5sp"
-                                        tools:text="Verified" />
+                                        tools:text="AI-Prescreened" />
                                 </LinearLayout>
 
                                 <!-- progress when still pending -->
@@ -398,7 +398,7 @@
                                         android:layout_height="wrap_content"
                                         android:fontFamily="@font/jakartasans_regular"
                                         android:lineSpacingExtra="2dp"
-                                        android:text="Automated AI verification is running!! once confirmed, this report will go live on the UM campus radar~"
+                                        android:text="Automated AI prescreening is running. Once prescreened, this report will go live on the UM campus radar. AI may make mistakes, but we also have manual checks if anything is flagged or appealed."
                                         android:textColor="@color/on_surface_variant"
                                         android:textSize="13sp"
                                         android:visibility="gone" />
@@ -418,7 +418,7 @@
                                             android:layout_width="match_parent"
                                             android:layout_height="wrap_content"
                                             android:fontFamily="@font/jakartasans_bold"
-                                            android:text="Not verified by automated check"
+                                            android:text="Not passed by AI prescreening"
                                             android:textColor="#991B1B"
                                             android:textSize="13.5sp" />
 
@@ -439,6 +439,18 @@
                                             android:layout_height="wrap_content"
                                             android:layout_marginTop="6dp"
                                             android:fontFamily="@font/jakarta_sans_semi_bold"
+                                            android:textColor="#991B1B"
+                                            android:textSize="11.5sp"
+                                            android:visibility="gone" />
+
+                                        <TextView
+                                            android:id="@+id/tv_rejected_ai_disclaimer"
+                                            android:layout_width="match_parent"
+                                            android:layout_height="wrap_content"
+                                            android:layout_marginTop="6dp"
+                                            android:fontFamily="@font/jakartasans_regular"
+                                            android:lineSpacingExtra="2dp"
+                                            android:text="AI may make mistakes, but we also have manual checks. If this hazard is real, appeal below for a manual review."
                                             android:textColor="#991B1B"
                                             android:textSize="11.5sp"
                                             android:visibility="gone" />
@@ -498,7 +510,24 @@
                                         android:textColor="@color/on_surface_variant"
                                         android:textSize="11.5sp"
                                         android:visibility="gone"
-                                        tools:text="92% AI confidence - Verified 22m ago"
+                                        tools:text="AI-prescreened (92% confidence) - Checked 22m ago"
+                                        tools:visibility="visible" />
+
+                                    <TextView
+                                        android:id="@+id/tv_ai_disclaimer"
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginTop="8dp"
+                                        android:background="@drawable/bg_dialog_rounded"
+                                        android:backgroundTint="@color/background"
+                                        android:fontFamily="@font/jakartasans_regular"
+                                        android:lineSpacingExtra="2dp"
+                                        android:paddingHorizontal="12dp"
+                                        android:paddingVertical="8dp"
+                                        android:text="AI may make mistakes, but we also have manual checks. Use Flag / Dispute below if anything looks inaccurate."
+                                        android:textColor="@color/on_surface_variant"
+                                        android:textSize="11.5sp"
+                                        android:visibility="gone"
                                         tools:visibility="visible" />
 
                                     <LinearLayout

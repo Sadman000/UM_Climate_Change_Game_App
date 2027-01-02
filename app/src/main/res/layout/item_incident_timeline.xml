@@ -53,7 +53,7 @@
                 android:fontFamily="@font/jakarta_sans_semi_bold"
                 android:textColor="@color/on_surface"
                 android:textSize="13.5sp"
-                tools:text="Verified by AI" />
+                tools:text="AI-Prescreened" />
 
             <TextView
                 android:id="@+id/tv_timeline_status"
@@ -66,7 +66,7 @@
                 android:paddingVertical="2dp"
                 android:textColor="@color/on_surface_variant"
                 android:textSize="10.5sp"
-                tools:text="Verified" />
+                tools:text="AI-Prescreened" />
         </LinearLayout>
 
         <TextView
@@ -77,7 +77,7 @@
             android:fontFamily="@font/jakartasans_regular"
             android:textColor="@color/on_surface_variant"
             android:textSize="11.5sp"
-            tools:text="AI Verification - 22m ago" />
+            tools:text="AI Prescreening - 22m ago" />
 
         <TextView
             android:id="@+id/tv_timeline_note"

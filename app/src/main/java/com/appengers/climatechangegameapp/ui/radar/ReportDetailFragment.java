@@ -216,12 +216,15 @@ public class ReportDetailFragment extends Fragment {
     private LinearLayout layoutPrimaryBody;
     private TextView tvPendingNote;
     private LinearLayout layoutRejectedCallout;
+    private TextView tvRejectedTitle;
     private TextView tvRejectedReason;
     private TextView tvRejectedAiMeta;
+    private TextView tvRejectedAiDisclaimer;
     private MaterialButton btnAppealRejection;
     private TextView tvAiOverview;
     private ChipGroup chipGroupDetectedHazards;
     private TextView tvAiMeta;
+    private TextView tvAiDisclaimer;
     private LinearLayout layoutReporterNotes;
     private TextView tvReporterNotes;
 
@@ -363,12 +366,15 @@ public class ReportDetailFragment extends Fragment {
         layoutPrimaryBody = view.findViewById(R.id.layout_primary_body);
         tvPendingNote = view.findViewById(R.id.tv_pending_note);
         layoutRejectedCallout = view.findViewById(R.id.layout_rejected_callout);
+        tvRejectedTitle = view.findViewById(R.id.tv_rejected_title);
         tvRejectedReason = view.findViewById(R.id.tv_rejected_reason);
         tvRejectedAiMeta = view.findViewById(R.id.tv_rejected_ai_meta);
+        tvRejectedAiDisclaimer = view.findViewById(R.id.tv_rejected_ai_disclaimer);
         btnAppealRejection = view.findViewById(R.id.btn_appeal_rejection);
         tvAiOverview = view.findViewById(R.id.tv_ai_overview);
         chipGroupDetectedHazards = view.findViewById(R.id.chip_group_detected_hazards);
         tvAiMeta = view.findViewById(R.id.tv_ai_meta);
+        tvAiDisclaimer = view.findViewById(R.id.tv_ai_disclaimer);
         layoutReporterNotes = view.findViewById(R.id.layout_reporter_notes);
         tvReporterNotes = view.findViewById(R.id.tv_reporter_notes);
 
@@ -1462,7 +1468,7 @@ public class ReportDetailFragment extends Fragment {
     }
 
     private void renderPrimarySummaryCard(@NonNull ReportData report, @NonNull ReportStatus status, boolean isMine) {
-        bindStatusHeader(status);
+        bindStatusHeader(report, status);
 
         tvHazardTitle.setText(report.getHazardTypeEnum().getDisplayName());
 
@@ -1517,7 +1523,7 @@ public class ReportDetailFragment extends Fragment {
         renderPrimaryCardBody(report, status, isMine);
     }
 
-    private void bindStatusHeader(@NonNull ReportStatus status) {
+    private void bindStatusHeader(@NonNull ReportData report, @NonNull ReportStatus status) {
         int bg;
         int fg;
         if (status == ReportStatus.REJECTED) {
@@ -1528,7 +1534,8 @@ public class ReportDetailFragment extends Fragment {
             fg = ContextCompat.getColor(requireContext(), R.color.on_surface_variant);
         }
         progressPendingAi.setVisibility(status == ReportStatus.PENDING_VERIFICATION ? View.VISIBLE : View.GONE);
-        tvStatusPill.setText(status.getDisplayName());
+        boolean isManualVerified = status == ReportStatus.VERIFIED && report.getVerification() != null && report.getVerification().isManualReview();
+        tvStatusPill.setText(isManualVerified ? "Manually Verified" : status.getDisplayName());
         tvStatusPill.setBackgroundTintList(ColorStateList.valueOf(bg));
         tvStatusPill.setTextColor(fg);
     }
@@ -1558,9 +1565,12 @@ public class ReportDetailFragment extends Fragment {
         chipGroupDetectedHazards.setVisibility(View.GONE);
         chipGroupDetectedHazards.removeAllViews();
         tvAiMeta.setVisibility(View.GONE);
+        tvAiDisclaimer.setVisibility(View.GONE);
+        tvRejectedAiDisclaimer.setVisibility(View.GONE);
         layoutReporterNotes.setVisibility(View.GONE);
 
         ReportAiVerification verification = report.getVerification();
+        boolean isManualReview = verification != null && verification.isManualReview();
         String description = report.getDescription() != null ? report.getDescription().trim() : "";
         boolean hasBody = false;
 
@@ -1574,6 +1584,7 @@ public class ReportDetailFragment extends Fragment {
         } else if (status == ReportStatus.REJECTED) {
             layoutRejectedCallout.setVisibility(View.VISIBLE);
             hasBody = true;
+            tvRejectedTitle.setText(isManualReview ? "Rejected after manual review" : "Not passed by AI prescreening");
 
             String reason = verification != null && !TextUtils.isEmpty(verification.getRejectionReason()) ? verification.getRejectionReason().trim() : "";
             String overview = verification != null && !TextUtils.isEmpty(verification.getOverview()) ? verification.getOverview().trim() : "";
@@ -1586,7 +1597,7 @@ public class ReportDetailFragment extends Fragment {
             } else if (!overview.isEmpty()) {
                 combinedReason = overview;
             } else {
-                combinedReason = "Automated verification could not confirm a hazard from the submitted footage!";
+                combinedReason = "AI prescreening could not confirm a hazard from the submitted footage.";
             }
             tvRejectedReason.setText(combinedReason);
 
@@ -1597,6 +1608,7 @@ public class ReportDetailFragment extends Fragment {
             } else {
                 tvRejectedAiMeta.setVisibility(View.GONE);
             }
+            tvRejectedAiDisclaimer.setVisibility(isManualReview ? View.GONE : View.VISIBLE);
 
             if (isMine) {
                 btnAppealRejection.setVisibility(View.VISIBLE);
@@ -1650,6 +1662,11 @@ public class ReportDetailFragment extends Fragment {
                 hasBody = true;
             }
 
+            if (!isManualReview) {
+                tvAiDisclaimer.setVisibility(View.VISIBLE);
+                hasBody = true;
+            }
+
             if (!description.isEmpty() && !description.equalsIgnoreCase(overview)) {
                 tvReporterNotes.setText(description);
                 layoutReporterNotes.setVisibility(View.VISIBLE);
@@ -1669,13 +1686,14 @@ public class ReportDetailFragment extends Fragment {
         Date verifiedAt = verification != null ? verification.getVerifiedAt() : null;
 
         List<String> parts = new ArrayList<>();
-        boolean isManualReview = verification != null
-                && "manual_review".equalsIgnoreCase(verification.getModelVersion());
+        boolean isManualReview = verification != null && verification.isManualReview();
         if (isManualReview) {
-            parts.add("Verified by reviewer");
+            parts.add("Manually verified by reviewer");
         } else if (rawScore > 0.0) {
             int pct = (int) Math.round(rawScore <= 1.0 ? rawScore * 100.0 : rawScore);
-            parts.add(pct + "% AI confidence");
+            parts.add("AI-prescreened (" + pct + "% confidence)");
+        } else if (verifiedAt != null) {
+            parts.add("AI-prescreened");
         }
         if (verifiedAt != null) {
             String ago = formatElapsedAgo(verifiedAt);
@@ -1929,13 +1947,15 @@ public class ReportDetailFragment extends Fragment {
             TextView tvNote = row.findViewById(R.id.tv_timeline_note);
 
             ReportStatus itemStatus = item.getStatusEnum();
-            bindTimelineStyle(dot, tvStatus, itemStatus);
+            bindTimelineStyle(dot, tvStatus, itemStatus, item.getActorRole());
 
-            tvTitle.setText(!TextUtils.isEmpty(item.getTitle()) ? item.getTitle() : itemStatus.getDisplayName());
+            String title = normalizeAiTimelineLabel(item.getTitle());
+            tvTitle.setText(!TextUtils.isEmpty(title) ? title : itemStatus.getDisplayName());
 
             List<String> metaParts = new ArrayList<>();
-            if (!TextUtils.isEmpty(item.getActorName())) {
-                metaParts.add(item.getActorName());
+            String actorName = normalizeAiTimelineLabel(item.getActorName());
+            if (!TextUtils.isEmpty(actorName)) {
+                metaParts.add(actorName);
             }
             if (item.getTimestamp() != null) {
                 metaParts.add(timelineDateFormat.format(item.getTimestamp()));
@@ -2056,26 +2076,54 @@ public class ReportDetailFragment extends Fragment {
             IncidentTimelineItem checked = new IncidentTimelineItem();
             checked.setStep(2);
             checked.setStatus(status.getValue());
-            checked.setActorName("Automated AI Verifier");
+            boolean isManualReview = report.getVerification() != null && report.getVerification().isManualReview();
             Date checkedTime = report.getVerification() != null && report.getVerification().getVerifiedAt() != null
                     ? report.getVerification().getVerifiedAt()
                     : report.getUpdatedAt();
             checked.setTimestamp(checkedTime);
-            if (status == ReportStatus.REJECTED) {
-                checked.setTitle("Rejected by AI Verification");
-            } else if (status == ReportStatus.SUBSIDING) {
-                checked.setTitle("Marked as Subsiding");
-            } else if (status == ReportStatus.RESOLVED) {
-                checked.setTitle("Incident Resolved");
+            if (isManualReview) {
+                checked.setActorName("UM Reviewer");
+                checked.setActorRole("authority");
+                if (status == ReportStatus.REJECTED) {
+                    checked.setTitle("Rejected After Manual Review");
+                } else if (status == ReportStatus.SUBSIDING) {
+                    checked.setTitle("Marked as Subsiding");
+                } else if (status == ReportStatus.RESOLVED) {
+                    checked.setTitle("Incident Resolved");
+                } else {
+                    checked.setTitle("Manually Verified");
+                }
             } else {
-                checked.setTitle("Verified by AI");
+                checked.setActorName("Automated AI Prescreener");
+                checked.setActorRole("ai");
+                if (status == ReportStatus.REJECTED) {
+                    checked.setTitle("Rejected by AI Prescreening");
+                } else if (status == ReportStatus.SUBSIDING) {
+                    checked.setTitle("Marked as Subsiding");
+                } else if (status == ReportStatus.RESOLVED) {
+                    checked.setTitle("Incident Resolved");
+                } else {
+                    checked.setTitle("AI-Prescreened");
+                }
             }
             list.add(checked);
         }
         return list;
     }
 
-    private void bindTimelineStyle(@NonNull View dot, @NonNull TextView tvStatus, @NonNull ReportStatus status) {
+    @Nullable
+    private static String normalizeAiTimelineLabel(@Nullable String text) {
+        if (text == null) return null;
+        String normalized = text;
+        normalized = normalized.replaceAll("(?i)\\bRejected by AI Verification\\b", "Rejected by AI Prescreening");
+        normalized = normalized.replaceAll("(?i)\\bVerified by AI\\b", "AI-Prescreened");
+        normalized = normalized.replaceAll("(?i)\\bAI[- ]Verified\\b", "AI-Prescreened");
+        normalized = normalized.replaceAll("(?i)\\bAutomated AI Verifier\\b", "Automated AI Prescreener");
+        normalized = normalized.replaceAll("(?i)\\bAI Verification\\b", "AI Prescreening");
+        return normalized;
+    }
+
+    private void bindTimelineStyle(@NonNull View dot, @NonNull TextView tvStatus, @NonNull ReportStatus status, @Nullable String actorRole) {
         int bgColor;
         int textColor;
         int dotColor;
@@ -2089,7 +2137,8 @@ public class ReportDetailFragment extends Fragment {
             dotColor = ContextCompat.getColor(requireContext(), R.color.outline);
         }
         dot.setBackgroundTintList(ColorStateList.valueOf(dotColor));
-        tvStatus.setText(status.getDisplayName());
+        boolean isManualVerified = status == ReportStatus.VERIFIED && "authority".equalsIgnoreCase(actorRole);
+        tvStatus.setText(isManualVerified ? "Manually Verified" : status.getDisplayName());
         tvStatus.setBackgroundTintList(ColorStateList.valueOf(bgColor));
         tvStatus.setTextColor(textColor);
     }
@@ -2229,13 +2278,13 @@ public class ReportDetailFragment extends Fragment {
 
         if (isAppealMode) {
             tvTitle.setText("Appeal False Rejection");
-            tvSubtitle.setText("Tell us why this report is valid. Each UM account can submit one appeal.");
+            tvSubtitle.setText("AI may make mistakes!-- tell us why this report is valid for a manual check. Each UM account can submit one appeal.");
             chipGroupReason.setVisibility(View.GONE);
             tvAppealBadge.setVisibility(View.VISIBLE);
             btnSubmit.setText("Submit Appeal");
         } else {
             tvTitle.setText("Flag or Dispute Report");
-            tvSubtitle.setText("Each UM account can submit one dispute per report.");
+            tvSubtitle.setText("AI may make mistakes!-- flag this report for a manual check by our team. Each UM account can submit one dispute per report.");
             chipGroupReason.setVisibility(View.VISIBLE);
             tvAppealBadge.setVisibility(View.GONE);
             btnSubmit.setText("Submit Dispute");

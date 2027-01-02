@@ -231,7 +231,7 @@ public class FloodReportAdapter extends RecyclerView.Adapter<FloodReportAdapter.
                     : "UM Campus";
             tvLocation.setText(locName);
 
-            bindStatusPill(status);
+            bindStatusPill(report, status);
 
             String summary;
             if (status == ReportStatus.REJECTED
@@ -393,7 +393,7 @@ public class FloodReportAdapter extends RecyclerView.Adapter<FloodReportAdapter.
             button.setAlpha(alpha);
         }
 
-        private void bindStatusPill(@NonNull ReportStatus status) {
+        private void bindStatusPill(@NonNull ReportData report, @NonNull ReportStatus status) {
             int bgColor;
             int textColor;
             if (status == ReportStatus.REJECTED) {
@@ -403,7 +403,8 @@ public class FloodReportAdapter extends RecyclerView.Adapter<FloodReportAdapter.
                 bgColor = ContextCompat.getColor(itemView.getContext(), R.color.background);
                 textColor = ContextCompat.getColor(itemView.getContext(), R.color.on_surface_variant);
             }
-            tvStatus.setText(status.getDisplayName());
+            boolean isManualVerified = status == ReportStatus.VERIFIED && report.getVerification() != null && report.getVerification().isManualReview();
+            tvStatus.setText(isManualVerified ? "Manually Verified" : status.getDisplayName());
             tvStatus.setBackgroundTintList(ColorStateList.valueOf(bgColor));
             tvStatus.setTextColor(textColor);
         }
