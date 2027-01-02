@@ -1,0 +1,192 @@
+{
+  "backdrop": "library_flood_view.png",
+  "dialogue": [
+    {
+      "character": "ADAM",
+      "text": "That was the road we were on.",
+      "action": "SHOCKED",
+      "responses": []
+    },
+    {
+      "character": "FARIS",
+      "text": "The water’s nearly at the roadside signs now.",
+      "action": "WORRIED",
+      "responses": []
+    },
+    {
+      "character": "MEI",
+      "text": "Someone in the KK group chat says KL Gate is flooding too.",
+      "action": "WORRIED",
+      "responses": []
+    },
+    {
+      "character": "ADAM",
+      "text": "If we’d taken that shortcut...",
+      "action": "GUILTY",
+      "responses": []
+    },
+    {
+      "character": "FARIS",
+      "text": "We didn’t. We’re all here.",
+      "action": "NEUTRAL",
+      "responses": []
+    },
+    {
+      "character": "FARIS",
+      "text": "Two percent. Of course.",
+      "action": "ANNOYED",
+      "responses": []
+    },
+    {
+      "character": "ADAM",
+      "text": "And mine’s probably halfway to KL Gate by now.",
+      "action": "SAD",
+      "responses": []
+    },
+    {
+      "character": "MEI",
+      "text": "You packed the power bank, remember?",
+      "action": "NEUTRAL",
+      "responses": []
+    },
+    {
+      "character": "FARIS",
+      "text": "Right! Good thing we did.",
+      "action": "HAPPY",
+      "responses": []
+    },
+    {
+      "character": "MEI",
+      "text": "The rain’s easing a bit, but look at the road. What should we do first?",
+      "action": "WORRIED",
+      "responses": [
+        {
+          "text": "Report our location and the fallen tree to Encik Razak; wait for a safe route.",
+          "responseType": "GOOD",
+          "reply": [
+            {
+              "character": "MEI",
+              "text": "Yes. Tell him we’re upstairs at the library, and the lower road is flooded.",
+              "action": "HAPPY",
+              "responses": []
+            },
+            {
+              "character": "ADAM",
+              "text": "And that the tree is blocking the direct path. Someone else might head that way.",
+              "action": "NEUTRAL",
+              "responses": []
+            },
+            {
+              "character": "FARIS",
+              "text": "It’s a good thing we have UMReady! We can take a picture of the obstruction and make a report!",
+              "action": "HAPPY",
+              "responses": []
+            }
+          ]
+        },
+        {
+          "text": "Try walking back to KK now that the rain is easing.",
+          "responseType": "BAD",
+          "reply": [
+            {
+              "character": "MEI",
+              "text": "Faris, no! The rain can stop while the floodwater is still rising. Encik Razak told us not to rush back.",
+              "action": "ANGRY",
+              "responses": []
+            },
+            {
+              "character": "ADAM",
+              "text": "We can wait here. I’m not doing that again.",
+              "action": "NEUTRAL",
+              "responses": []
+            },
+            {
+              "character": "FARIS",
+              "text": "Right. Let’s report where we are and make a report about the tree.",
+              "action": "EMBARRASED",
+              "responses": []
+            }
+          ]
+        },
+        {
+          "text": "Wait a little and finish the slides first.",
+          "responseType": "NEUTRAL",
+          "reply": [
+            {
+              "character": "MEI",
+              "text": "We can do that, but let’s tell Encik Razak where we are before his phone starts ringing with worried calls.",
+              "action": "WORRIED",
+              "responses": []
+            },
+            {
+              "character": "FARIS",
+              "text": "Okay. I’ll message him now.",
+              "action": "NEUTRAL",
+              "responses": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "character": "FARIS",
+      "text": "He’s told campus security and says to stay put until staff confirm a clear route.",
+      "action": "NEUTRAL",
+      "responses": []
+    },
+    {
+      "character": "FARIS",
+      "text": "He also said that in the meantime, we should use the UMReady app to create a report about the fallen tree and flood.",
+      "action": "NEUTRAL",
+      "responses": []
+    },
+    {
+      "character": "ADAM",
+      "text": "Good. I don’t want anyone else going down there.",
+      "action": "WORRIED",
+      "responses": []
+    },
+    {
+      "character": "MEI",
+      "text": "See? It’s not even raining that hard now, but the water is still high.",
+      "action": "WORRIED",
+      "responses": []
+    },
+    {
+      "character": "FARIS",
+      "text": "Then we wait.",
+      "action": "NEUTRAL",
+      "responses": []
+    },
+    {
+      "character": "ADAM",
+      "text": "For once, I’m not arguing.",
+      "action": "EMBARRASED",
+      "responses": []
+    },
+    {
+      "character": "ADAM",
+      "text": "We can at least submit what we have while we wait.",
+      "action": "NEUTRAL",
+      "responses": []
+    },
+    {
+      "character": "MEI",
+      "text": "That works. I’ve got a photo saved.",
+      "action": "HAPPY",
+      "responses": []
+    },
+    {
+      "character": "FARIS",
+      "text": "Submitted. Eleven fifty-eight.",
+      "action": "HAPPY",
+      "responses": []
+    },
+    {
+      "character": "ADAM",
+      "text": "Two minutes to spare. New personal record.",
+      "action": "SMUG",
+      "responses": []
+    }
+  ]
+}

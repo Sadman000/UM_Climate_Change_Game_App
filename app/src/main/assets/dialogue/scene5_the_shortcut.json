@@ -1,0 +1,156 @@
+{
+  "backdrop": "lakeside_flood.png",
+  "dialogue": [
+    {
+      "character": "FARIS",
+      "text": "Look, that path up there is still open. Does it lead to the library?",
+      "action": "WORRIED",
+      "responses": []
+    },
+    {
+      "character": "ADAM",
+      "text": "But the road down there is quicker. We’ll be soaked if we take the long way.",
+      "action": "NEUTRAL",
+      "responses": []
+    },
+    {
+      "character": "MEI",
+      "text": "Adam, don’t. We can’t see the drain anymore.",
+      "action": "WORRIED",
+      "responses": []
+    },
+    {
+      "character": "ADAM",
+      "text": "It’s only a puddle...",
+      "action": "SMUG",
+      "responses": []
+    },
+    {
+      "character": "ADAM",
+      "text": "MY PHONE!",
+      "action": "SHOCKED",
+      "responses": []
+    },
+    {
+      "character": "MEI",
+      "text": "Adam! Stop!",
+      "action": "SHOCKED",
+      "responses": []
+    },
+    {
+      "character": "FARIS",
+      "text": "Leave it! Come back up here! Are you hurt?",
+      "action": "WORRIED",
+      "responses": []
+    },
+    {
+      "character": "ADAM",
+      "text": "It’s gone... all my photos, my messages, everything.",
+      "action": "SAD",
+      "responses": []
+    },
+    {
+      "character": "MEI",
+      "text": "Adam, how careless can you get? You almost fell straight into that!",
+      "action": "ANGRY",
+      "responses": []
+    },
+    {
+      "character": "ADAM",
+      "text": "I know. I thought I could make it.",
+      "action": "HURT",
+      "responses": []
+    },
+    {
+      "character": "FARIS",
+      "text": "Mei, he’s safe. Let’s figure out a way out of here.",
+      "action": "WORRIED",
+      "responses": []
+    },
+    {
+      "character": "ADAM",
+      "text": "Can we go around the fallen tree? The water doesn’t look that deep.",
+      "action": "WORRIED",
+      "responses": []
+    },
+    {
+      "character": "MEI",
+      "text": "We’ve got the blocked path, the flooded road, and the higher detour. Faris, which way?",
+      "action": "WORRIED",
+      "responses": [
+        {
+          "text": "Wait here until the flooded road clears.",
+          "responseType": "NEUTRAL",
+          "reply": [
+            {
+              "character": "MEI",
+              "text": "Are you sure? The water is reaching the curb. If we wait, it might cut off the path behind us.",
+              "action": "WORRIED",
+              "responses": []
+            },
+            {
+              "character": "FARIS",
+              "text": "Okay. Let’s move while the upper path is still clear.",
+              "action": "NEUTRAL",
+              "responses": []
+            }
+          ]
+        },
+        {
+          "text": "Climb past the fallen tree or cross the shallow-looking road.",
+          "responseType": "BAD",
+          "reply": [
+            {
+              "character": "MEI",
+              "text": "No way! We don’t know what’s under that water. It could hide a drain, and the trunk could shift again.",
+              "action": "ANGRY",
+              "responses": []
+            },
+            {
+              "character": "ADAM",
+              "text": "She’s right. I’m not trying another shortcut.",
+              "action": "GUILTY",
+              "responses": []
+            },
+            {
+              "character": "FARIS",
+              "text": "Then we’ll take the higher path.",
+              "action": "NEUTRAL",
+              "responses": []
+            }
+          ]
+        },
+        {
+          "text": "Turn back along the clear pavement and take the higher detour to the library.",
+          "responseType": "GOOD",
+          "reply": [
+            {
+              "character": "MEI",
+              "text": "Yes. We stay away from the tree and the flooded road.",
+              "action": "HAPPY",
+              "responses": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "character": "FARIS",
+      "text": "Follow me. No shortcuts. We’ll get inside together.",
+      "action": "NEUTRAL",
+      "responses": []
+    },
+    {
+      "character": "ADAM",
+      "text": "Sorry, guys. I’ve made enough trouble today.",
+      "action": "GUILTY",
+      "responses": []
+    },
+    {
+      "character": "MEI",
+      "text": "Just stay close, Adam.",
+      "action": "WORRIED",
+      "responses": []
+    }
+  ]
+}

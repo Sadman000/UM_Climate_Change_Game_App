@@ -11,7 +11,13 @@ public enum CharacterActions {
     HAPPY("happy"),
     SAD("sad"),
     WORRIED("worried"),
-    SHOCKED("shocked");
+    SHOCKED("shocked"),
+    ANGRY("angry"),
+    ANNOYED("annoyed"),
+    GUILTY("guilty"),
+    SMUG("smug"),
+    HURT("hurt"),
+    EMBARRASED("embarrased");
 
     public final String action;
     private CharacterActions(String action) {
