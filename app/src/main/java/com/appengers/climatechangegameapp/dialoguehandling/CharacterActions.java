@@ -7,14 +7,16 @@ package com.appengers.climatechangegameapp.dialoguehandling;
  * @author Sadra
  */
 public enum CharacterActions {
-    NEUTRAL("neutral"),
-    HAPPY("happy"),
-    SAD("sad"),
-    WORRIED("worried"),
-    SHOCKED("shocked");
-
-    public final String action;
-    private CharacterActions(String action) {
-        this.action = action;
-    }
+    NEUTRAL,
+    HAPPY,
+    ANGRY,
+    ANNOYED,
+    FROWN,
+    SHOCKED,
+    WORRIED,
+    SAD,
+    GUILTY,
+    SMUG,
+    HURT,
+    EMBARRASSED
 }

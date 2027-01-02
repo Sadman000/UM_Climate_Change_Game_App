@@ -5,7 +5,11 @@ package com.appengers.climatechangegameapp.dialoguehandling;
  * @author Sadra
  */
 public enum Characters {
-    JOHN("John");
+    FARIS("Faris"),
+    MEI("Mei"),
+    ENCIK_RAZAK("Encik Razak"),
+    ADAM("Adam");
+
 
     // access name
     public final String name;

@@ -5,6 +5,8 @@ import android.graphics.Bitmap;
 import com.appengers.climatechangegameapp.R;
 import com.appengers.climatechangegameapp.SpriteManager;
 
+import java.util.Locale;
+
 /**
  * The {@code Dialogue} class handles character's dialogue in the game. This includes the spoken text,
  * the character speaking, their action and possible responses. A conversation can have many dialogues.
@@ -27,9 +29,9 @@ public class Dialogue {
         //characterSprite = SpriteManager.get(R.drawable.school_boy);
         characterSprite = SpriteManager.get(
                 String.format("images/characters/%s/actions/%s_%s.png",
-                        character.name.toLowerCase(),
-                        character.name.toLowerCase(),
-                        action.action.toLowerCase()
+                        character.name().toLowerCase(Locale.ROOT),
+                        character.name().toLowerCase(Locale.ROOT),
+                        action.name()
                 ));
 
     }
