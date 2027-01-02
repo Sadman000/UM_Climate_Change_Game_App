@@ -26,6 +26,10 @@ import com.appengers.climatechangegameapp.audio.GameAudio;
 import com.appengers.climatechangegameapp.dialoguehandling.DialogueManager;
 import com.appengers.climatechangegameapp.dialoguehandling.DialogueView;
 
+import android.content.SharedPreferences;
+import android.util.TypedValue;
+import androidx.constraintlayout.widget.ConstraintLayout;
+
 public class GameActivity extends AppCompatActivity {
 
     public static final String EXTRA_LOAD_SAVE = "load_save";
@@ -38,6 +42,7 @@ public class GameActivity extends AppCompatActivity {
     private DialogueView dialogueView;
 
     private GameAudio audio;
+    private SharedPreferences prefs;
 
     private Dialog pauseDialog;
     private Dialog optionsDialog;
@@ -54,6 +59,12 @@ public class GameActivity extends AppCompatActivity {
 
         pauseButton = findViewById(R.id.pauseButton);
         joystick = findViewById(R.id.joystick);
+
+        // Add prefs and apply the saved layout
+        prefs = getSharedPreferences(MainMenuActivity.PREFS_NAME, MODE_PRIVATE);
+        interactButton = findViewById(R.id.interactButton);
+        applyControlLayout(prefs.getBoolean(MainMenuActivity.KEY_SWAP_CONTROLS, false));
+
 
         pauseButton.setSoundEffectsEnabled(false);
         addClickEffect(pauseButton);
@@ -119,6 +130,47 @@ public class GameActivity extends AppCompatActivity {
         pauseOnReturn = recreated;
 
 
+    }
+
+    private void applyControlLayout(boolean swapControls) {
+        ConstraintLayout.LayoutParams joyParams =
+                (ConstraintLayout.LayoutParams) joystick.getLayoutParams();
+        ConstraintLayout.LayoutParams interactParams =
+                (ConstraintLayout.LayoutParams) interactButton.getLayoutParams();
+
+        int joyMargin = dpToPx(24);
+        int interactMargin = dpToPx(28);
+
+        if (swapControls) {
+            joyParams.startToStart = ConstraintLayout.LayoutParams.UNSET;
+            joyParams.endToEnd = ConstraintLayout.LayoutParams.PARENT_ID;
+            joyParams.setMarginStart(0);
+            joyParams.setMarginEnd(joyMargin);
+
+            interactParams.endToEnd = ConstraintLayout.LayoutParams.UNSET;
+            interactParams.startToStart = ConstraintLayout.LayoutParams.PARENT_ID;
+            interactParams.setMarginEnd(0);
+            interactParams.setMarginStart(interactMargin);
+        } else {
+            joyParams.endToEnd = ConstraintLayout.LayoutParams.UNSET;
+            joyParams.startToStart = ConstraintLayout.LayoutParams.PARENT_ID;
+            joyParams.setMarginEnd(0);
+            joyParams.setMarginStart(joyMargin);
+
+            interactParams.startToStart = ConstraintLayout.LayoutParams.UNSET;
+            interactParams.endToEnd = ConstraintLayout.LayoutParams.PARENT_ID;
+            interactParams.setMarginStart(0);
+            interactParams.setMarginEnd(interactMargin);
+        }
+
+        joystick.setLayoutParams(joyParams);
+        interactButton.setLayoutParams(interactParams);
+        joystick.reset();
+    }
+
+    private int dpToPx(int dp) {
+        return Math.round(TypedValue.applyDimension(
+                TypedValue.COMPLEX_UNIT_DIP, dp, getResources().getDisplayMetrics()));
     }
 
     private void pauseGame() {
@@ -201,6 +253,19 @@ public class GameActivity extends AppCompatActivity {
         ImageButton btnClose = dialog.findViewById(R.id.btn_close_options);
         SeekBar seekSound = dialog.findViewById(R.id.seekbar_sound);
         SeekBar seekMusic = dialog.findViewById(R.id.seekbar_music);
+
+        // Wire up the toggle switch
+        SwitchCompat switchSwapControls = dialog.findViewById(R.id.switch_swap_controls);
+        if (switchSwapControls != null) {
+            switchSwapControls.setSoundEffectsEnabled(false);
+            switchSwapControls.setChecked(prefs.getBoolean(MainMenuActivity.KEY_SWAP_CONTROLS, false));
+            switchSwapControls.setOnCheckedChangeListener((buttonView, isChecked) -> {
+                prefs.edit().putBoolean(MainMenuActivity.KEY_SWAP_CONTROLS, isChecked).apply();
+                applyControlLayout(isChecked);
+                playClickSound();
+            });
+        }
+
         AppCompatButton btnHelp = dialog.findViewById(R.id.btn_help);
 
         if (seekSound != null) {

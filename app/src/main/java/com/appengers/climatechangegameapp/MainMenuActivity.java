@@ -1,11 +1,11 @@
 package com.appengers.climatechangegameapp;
 
-import android.content.Intent;
 import android.annotation.SuppressLint;
 import android.app.Dialog;
+import android.content.Intent;
+import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
-import android.media.ToneGenerator;
 import android.os.Bundle;
 import android.view.MotionEvent;
 import android.view.View;
@@ -13,6 +13,7 @@ import android.view.Window;
 import android.widget.ImageButton;
 import android.widget.SeekBar;
 import android.widget.Toast;
+
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.AppCompatButton;
@@ -22,18 +23,21 @@ import com.appengers.climatechangegameapp.audio.GameAudio;
 
 public class MainMenuActivity extends AppCompatActivity {
 
+    public static final String PREFS_NAME = "GameSettings";
+    public static final String KEY_SWAP_CONTROLS = "swap_controls";
+
     private GameAudio audio;
+    private SharedPreferences prefs;
     private boolean launchingGame = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        //EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main_menu);
 
         audio = GameAudio.get(this);
+        prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
 
-        // 3. Find all four buttons
         ImageButton playButton = findViewById(R.id.play_button);
         ImageButton continueButton = findViewById(R.id.continue_button);
         ImageButton optionsButton = findViewById(R.id.options_button);
@@ -44,15 +48,11 @@ public class MainMenuActivity extends AppCompatActivity {
         optionsButton.setSoundEffectsEnabled(false);
         exitButton.setSoundEffectsEnabled(false);
 
-        // 4. Give them the bouncy click effect
         addClickEffect(playButton);
         addClickEffect(continueButton);
         addClickEffect(optionsButton);
         addClickEffect(exitButton);
 
-        // 5. Set what happens when each button is clicked
-
-        // Goes to the game
         playButton.setOnClickListener(v -> {
             playClickSound();
             if (SaveManager.hasSave(this)) {
@@ -83,7 +83,7 @@ public class MainMenuActivity extends AppCompatActivity {
 
         exitButton.setOnClickListener(v -> {
             playClickSound();
-            finish(); // Closes the app cleanly
+            finish();
         });
     }
 
@@ -136,21 +136,18 @@ public class MainMenuActivity extends AppCompatActivity {
             dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
         }
 
-        // 1. Find the views FIRST
         ImageButton btnClose = dialog.findViewById(R.id.btn_close_options);
         SeekBar seekSound = dialog.findViewById(R.id.seekbar_sound);
         SeekBar seekMusic = dialog.findViewById(R.id.seekbar_music);
+        SwitchCompat switchSwapControls = dialog.findViewById(R.id.switch_swap_controls);
         AppCompatButton btnHelp = dialog.findViewById(R.id.btn_help);
 
-        // Turn off Android's built-in tap sound
         btnClose.setSoundEffectsEnabled(false);
         btnHelp.setSoundEffectsEnabled(false);
 
-        // 2. Load saved positions onto the sliders and switch SECOND
         seekSound.setProgress(audio.getSoundVolume());
         seekMusic.setProgress(audio.getMusicVolume());
 
-        // 3. Save Sound slider immediately when dragged
         seekSound.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override
             public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
@@ -164,7 +161,6 @@ public class MainMenuActivity extends AppCompatActivity {
             }
         });
 
-        // 4. Save Music slider immediately when dragged
         seekMusic.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override
             public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
@@ -176,7 +172,15 @@ public class MainMenuActivity extends AppCompatActivity {
             @Override public void onStopTrackingTouch(SeekBar seekBar) {}
         });
 
-        // 5. Close and Help buttons
+        if (switchSwapControls != null) {
+            switchSwapControls.setSoundEffectsEnabled(false);
+            switchSwapControls.setChecked(prefs.getBoolean(KEY_SWAP_CONTROLS, false));
+            switchSwapControls.setOnCheckedChangeListener((buttonView, isChecked) -> {
+                prefs.edit().putBoolean(KEY_SWAP_CONTROLS, isChecked).apply();
+                playClickSound();
+            });
+        }
+
         addClickEffect(btnClose);
         btnClose.setOnClickListener(v -> {
             playClickSound();
@@ -214,7 +218,6 @@ public class MainMenuActivity extends AppCompatActivity {
         helpDialog.show();
     }
 
-    // Helper method that makes any button shrink slightly when pressed
     @SuppressLint("ClickableViewAccessibility")
     private void addClickEffect(View button) {
         button.setOnTouchListener((v, event) -> {
@@ -227,7 +230,7 @@ public class MainMenuActivity extends AppCompatActivity {
                     v.animate().scaleX(1.0f).scaleY(1.0f).setDuration(80).start();
                     break;
             }
-            return false; // Keeps the normal OnClickListener working!
+            return false;
         });
     }
 }
