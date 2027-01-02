@@ -18,8 +18,9 @@ public class CampusRoadScene extends CampusScene {
         place("Light", new StreetLight(Direction.DOWN, 340, 20));
         place("BusStop", new BusStop(Direction.DOWN, 410, 50));
         place("Player", new CampusPlayer(300, 90, Direction.RIGHT));
-        place("Adam", new Adam(Direction.DOWN, 455, 92));
-        place("Mei", new Mei(Direction.DOWN, 300, 272));
+        place("Adam", new Adam(Direction.DOWN, 455, 92).setDialogue("scene3_one_good_photo.json"));
+        place("Mei", new Mei(Direction.DOWN, 300, 272).setDialogue("scene3_one_good_photo.json"));
+        place("PhotoTrigger", new DialogueTrigger(420, 75, 90, 70, "scene3_one_good_photo.json"));
         place("Bench", new Bench(Direction.DOWN, 170, 290));
         place("RedCar", new CarRed(Direction.RIGHT, 90, 190));
         place("WhiteCar", new CarWhite(Direction.LEFT, 470, 236));

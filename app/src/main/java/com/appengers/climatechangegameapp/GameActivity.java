@@ -32,6 +32,7 @@ import androidx.constraintlayout.widget.ConstraintLayout;
 
 public class GameActivity extends AppCompatActivity {
 
+    private static GameActivity instance;
     public static final String EXTRA_LOAD_SAVE = "load_save";
 
     private GameView gameView;
@@ -53,6 +54,9 @@ public class GameActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_game);
+
+        instance = this;
+
         gameView = findViewById(R.id.gameView);
 
         audio = GameAudio.get(this);
@@ -385,6 +389,7 @@ public class GameActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
+        if (instance == this) instance = null;
         if (backCallback != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(backCallback);
         }
@@ -393,5 +398,56 @@ public class GameActivity extends AppCompatActivity {
         DialogueManager.detach(dialogueView);
         UI.detach(findViewById(R.id.gameUI));
         super.onDestroy();
+    }
+
+    public static void showEndOfStoryPopup() {
+        GameActivity activity = instance;
+        if (activity == null || activity.isFinishing()) {
+            return;
+        }
+        activity.runOnUiThread(() -> {
+            if (!activity.gameView.isUserPaused()) {
+                activity.gameView.togglePause();
+            }
+            activity.joystick.reset();
+            Input.setIsInteractKeyPressed(false);
+
+            Dialog endDialog = new Dialog(activity);
+            endDialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+            endDialog.setContentView(R.layout.dialog_end_of_story);
+            endDialog.setCancelable(false);
+
+            if (endDialog.getWindow() != null) {
+                endDialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            }
+
+            AppCompatButton btnExplore = endDialog.findViewById(R.id.btn_end_keep_exploring);
+            AppCompatButton btnMainMenu = endDialog.findViewById(R.id.btn_end_main_menu);
+
+            if (btnExplore != null) {
+                btnExplore.setSoundEffectsEnabled(false);
+                activity.addClickEffect(btnExplore);
+                btnExplore.setOnClickListener(v -> {
+                    activity.playClickSound();
+                    endDialog.dismiss();
+                    if (activity.gameView.isUserPaused()) {
+                        activity.gameView.togglePause();
+                    }
+                });
+            }
+
+            if (btnMainMenu != null) {
+                btnMainMenu.setSoundEffectsEnabled(false);
+                activity.addClickEffect(btnMainMenu);
+                btnMainMenu.setOnClickListener(v -> {
+                    activity.playClickSound();
+                    endDialog.dismiss();
+                    SaveManager.clear(activity);
+                    activity.goToMainMenu();
+                });
+            }
+
+            endDialog.show();
+        });
     }
 }

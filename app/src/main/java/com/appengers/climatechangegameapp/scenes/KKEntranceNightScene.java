@@ -6,7 +6,7 @@ import com.appengers.climatechangegameapp.weather.WeatherType;
 
 public class KKEntranceNightScene extends CampusScene {
     public KKEntranceNightScene() {
-        super("KK Entrance (Storm)", "kk_entrance_night", WeatherType.STORM);
+        super("KK Entrance (Storm)", "kk_entrance_wet", WeatherType.RAIN);
     }
 
     @Override
@@ -16,14 +16,14 @@ public class KKEntranceNightScene extends CampusScene {
         place("AssemblySign", new AssemblyPointSign(Direction.DOWN, 160, 127));
         place("LightL", new StreetLight(Direction.DOWN, 238, 149));
         place("LightR", new StreetLight(Direction.DOWN, 386, 149));
-        place("Razak", new Razak(Direction.DOWN, 302, 141));
+        place("Razak", new Razak(Direction.DOWN, 302, 141).setDialogue("scene7_the_long_way_back.json"));
         place("BenchL", new Bench(Direction.DOWN, 140, 195));
         place("BenchR", new Bench(Direction.DOWN, 450, 195));
         place("Motorbike1", new Motorbike(Direction.DOWN, 470, 261));
         place("Motorbike2", new Motorbike(Direction.DOWN, 528, 261));
         place("BlueCar", new CarBlue(Direction.RIGHT, 40, 299));
         place("Player", new CampusPlayer(330, 213, Direction.UP));
-        place("Mei", new Mei(Direction.RIGHT, 284, 229));
+        place("Mei", new Mei(Direction.RIGHT, 284, 229).setDialogue("scene7_the_long_way_back.json"));
     }
 
     @Override

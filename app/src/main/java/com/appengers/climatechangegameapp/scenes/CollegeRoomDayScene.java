@@ -1,10 +1,13 @@
 package com.appengers.climatechangegameapp.scenes;
 
 import com.appengers.climatechangegameapp.Direction;
+import com.appengers.climatechangegameapp.dialoguehandling.DialogueEvent;
 import com.appengers.climatechangegameapp.gameplay.objects.campus.*;
 import com.appengers.climatechangegameapp.weather.WeatherType;
 
 public class CollegeRoomDayScene extends CampusScene {
+    private boolean introPlayed = false;
+
     public CollegeRoomDayScene() {
         super("College Dorm", "college_campus_dorm", WeatherType.CLEAR);
     }
@@ -25,7 +28,16 @@ public class CollegeRoomDayScene extends CampusScene {
         place("Fan", new DormFan(Direction.DOWN, 350, 84));
         place("Bin", new DormBin(Direction.DOWN, 148, 106));
         place("Player", new CampusPlayer(300, 224, Direction.DOWN));
-        place("Adam", new Adam(Direction.LEFT, 340, 224));
+        place("Adam", new Adam(Direction.LEFT, 340, 224).setDialogue("scene1_five_more_minutes.json"));
+    }
+
+    @Override
+    public void onEnter() {
+        super.onEnter();
+        if (!introPlayed) {
+            introPlayed = true;
+            new DialogueEvent("scene1_five_more_minutes.json").startEvent();
+        }
     }
 
     @Override
