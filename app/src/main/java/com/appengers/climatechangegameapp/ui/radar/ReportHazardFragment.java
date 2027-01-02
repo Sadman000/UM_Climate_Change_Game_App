@@ -1526,7 +1526,7 @@ public class ReportHazardFragment extends Fragment {
             @Override
             public void onSuccess(@NonNull ReportData created) {
                 if (!isAdded()) return;
-                Toast.makeText(requireContext(), "Report submitted for verification.", Toast.LENGTH_LONG).show();
+                Toast.makeText(requireContext(), "Report submitted for AI prescreening.", Toast.LENGTH_LONG).show();
                 if (getView() != null) {
                     Navigation.findNavController(getView()).navigateUp();
                 }

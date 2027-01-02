@@ -2,6 +2,7 @@ package com.appengers.climatechangegameapp.data.model;
 
 import androidx.annotation.Nullable;
 
+import com.google.firebase.firestore.Exclude;
 import com.google.firebase.firestore.PropertyName;
 
 import org.json.JSONArray;
@@ -120,5 +121,10 @@ public class ReportAiVerification {
     @PropertyName("model_version")
     public void setModelVersion(@Nullable String modelVersion) {
         this.modelVersion = modelVersion;
+    }
+
+    @Exclude
+    public boolean isManualReview() {
+        return "manual_review".equalsIgnoreCase(modelVersion);
     }
 }

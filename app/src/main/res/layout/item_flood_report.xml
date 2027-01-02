@@ -70,7 +70,7 @@
                 android:paddingVertical="3dp"
                 android:textColor="@color/on_surface_variant"
                 android:textSize="11sp"
-                tools:text="Verified" />
+                tools:text="AI-Prescreened" />
         </LinearLayout>
 
         <TextView

@@ -89,7 +89,7 @@ public class FloodMlDetector {
         try {
             ensureModelsLoaded();
             if (sceneModel == null || segModel == null) {
-                return Result.error("Local ML unavailable, server will assume verification");
+                return Result.error("Local ML unavailable, server will run AI prescreening");
             }
 
             // the stage classifier
