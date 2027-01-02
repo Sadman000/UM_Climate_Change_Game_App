@@ -1,0 +1,102 @@
+{
+  "backdrop": "lakeside_cloudy.png",
+  "dialogue": [
+    {
+      "character": "ADAM",
+      "text": "Wait, that reflection would look great on our title slide!",
+      "action": "HAPPY",
+      "responses": []
+    },
+    {
+      "character": "MEI",
+      "text": "One photo, Adam. We still have work to do.",
+      "action": "ANNOYED",
+      "responses": []
+    },
+    {
+      "character": "FARIS",
+      "text": "Is the lake always this high?",
+      "action": "NEUTRAL",
+      "responses": []
+    },
+    {
+      "character": "MEI",
+      "text": "Not usually. Look at how wet the bank is.",
+      "action": "WORRIED",
+      "responses": []
+    },
+    {
+      "character": "ADAM",
+      "text": "If I go down a bit, I can get the whole lake. What do you think?",
+      "action": "HAPPY",
+      "responses": [
+        {
+          "text": "Suggest taking the photo closer to the edge.",
+          "responseType": "BAD",
+          "reply": [
+            {
+              "character": "MEI",
+              "text": "No, wait. That ground looks soft and slippery. You could slide into the lake.",
+              "action": "WORRIED",
+              "responses": []
+            },
+            {
+              "character": "ADAM",
+              "text": "Fine. I’ll stay up here.",
+              "action": "ANNOYED",
+              "responses": []
+            }
+          ]
+        },
+        {
+          "text": "Ask Adam to wait for a better angle.",
+          "responseType": "NEUTRAL",
+          "reply": [
+            {
+              "character": "MEI",
+              "text": "Let’s move back first. The water’s high, and I don’t want us hanging around near the bank.",
+              "action": "WORRIED",
+              "responses": []
+            },
+            {
+              "character": "FARIS",
+              "text": "Okay, from the path.",
+              "action": "NEUTRAL",
+              "responses": []
+            }
+          ]
+        },
+        {
+          "text": "Take the photo from the dry paved path, well back from the bank.",
+          "responseType": "GOOD",
+          "reply": [
+            {
+              "character": "MEI",
+              "text": "Yep, it’s much safer from here, and the picture looks just as lovely",
+              "action": "HAPPY",
+              "responses": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "character": "ADAM",
+      "text": "Done! This’ll be the best title slide in the class!",
+      "action": "SMUG",
+      "responses": []
+    },
+    {
+      "character": "MEI",
+      "text": "Wow, I can’t believe you actually listened",
+      "action": "SMUG",
+      "responses": []
+    },
+    {
+      "character": "ADAM",
+      "text": "*grumbles*",
+      "action": "ANNOYED",
+      "responses": []
+    }
+  ]
+}

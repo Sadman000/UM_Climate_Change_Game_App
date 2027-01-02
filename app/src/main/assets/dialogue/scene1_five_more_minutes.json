@@ -1,0 +1,59 @@
+{
+  "backdrop": "kk_dorm_morning.png",
+  "dialogue": [
+    {
+      "character": "FARIS",
+      "text": "Adam, wake up",
+      "action": "ANNOYED",
+      "responses": []
+    },
+    {
+      "character": "ADAM",
+      "text": "Five more minutes.",
+      "action": "NEUTRAL",
+      "responses": []
+    },
+    {
+      "character": "FARIS",
+      "text": "Mei said nine. It’s nine-ten.",
+      "action": "ANNOYED",
+      "responses": []
+    },
+    {
+      "character": "ADAM",
+      "text": "Oh! The slides!",
+      "action": "SHOCKED",
+      "responses": []
+    },
+    {
+      "character": "FARIS",
+      "text": "We need to upload them by twelve.",
+      "action": "NEUTRAL",
+      "responses": []
+    },
+    {
+      "character": "ADAM",
+      "text": "Library, lunch at KK, then a nap. Perfect day.",
+      "action": "SMUG",
+      "responses": []
+    },
+    {
+      "character": "FARIS",
+      "text": "You’ve got everything planned except the assignment.",
+      "action": "SMUG",
+      "responses": []
+    },
+    {
+      "character": "FARIS",
+      "text": "Eighteen percent. I forgot to charge my phone.",
+      "action": "EMBARRASED",
+      "responses": []
+    },
+    {
+      "character": "ADAM",
+      "text": "Charge it at the library. Let’s go before Mei comes looking for us.",
+      "action": "NEUTRAL",
+      "responses": []
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "backdrop": "kk_entrance_after_rain.png",
+  "dialogue": [
+    {
+      "character": "ENCIK_RAZAK",
+      "text": "There you are! Everyone all right?",
+      "action": "HAPPY",
+      "responses": []
+    },
+    {
+      "character": "FARIS",
+      "text": "We’re okay, Encik. A tree came down and blocked the path. The lower road flooded, so we went around on the higher path and took shelter in the library.",
+      "action": "NEUTRAL",
+      "responses": []
+    },
+    {
+      "character": "ENCIK_RAZAK",
+      "text": "Did you create a report using UMReady like I asked?",
+      "action": "HAPPY",
+      "responses": []
+    },
+    {
+      "character": "MEI",
+      "text": "Yes Encik. We made the report and then waited until we got the all-clear.",
+      "action": "HAPPY",
+      "responses": []
+    },
+    {
+      "character": "ADAM",
+      "text": "I lost my phone trying to take a shortcut. Nearly made things worse for everyone.",
+      "action": "GUILTY",
+      "responses": []
+    },
+    {
+      "character": "ENCIK_RAZAK",
+      "text": "Phones can be replaced, Adam. I’m glad you came back in one piece.",
+      "action": "WORRIED",
+      "responses": []
+    },
+    {
+      "character": "ADAM",
+      "text": "Next time I’m checking the weather before we leave. No more shortcuts through floodwater.",
+      "action": "GUILTY",
+      "responses": []
+    },
+    {
+      "character": "MEI",
+      "text": "Sorry for getting angry at you Adam, I know you were just worried about your phone",
+      "action": "GUILTY",
+      "responses": []
+    },
+    {
+      "character": "ADAM",
+      "text": "I was being careless. You were looking out for me.",
+      "action": "EMBARRASED",
+      "responses": []
+    },
+    {
+      "character": "FARIS",
+      "text": "For all of us.",
+      "action": "HAPPY",
+      "responses": []
+    },
+    {
+      "character": "ENCIK_RAZAK",
+      "text": "You listened to each other in the end. That’s the important part.",
+      "action": "HAPPY",
+      "responses": []
+    },
+    {
+      "character": "ADAM",
+      "text": "So... lunch at KK? I owe both of you one.",
+      "action": "HAPPY",
+      "responses": []
+    },
+    {
+      "character": "MEI",
+      "text": "Ha, you definitely do.",
+      "action": "SMUG",
+      "responses": []
+    },
+    {
+      "character": "FARIS",
+      "text": "Let’s go. Taking the long way this time.",
+      "action": "HAPPY",
+      "responses": []
+    },
+    {
+      "character": "ADAM",
+      "text": "Whatever you say, boss.",
+      "action": "HAPPY",
+      "responses": []
+    }
+  ]
+}
