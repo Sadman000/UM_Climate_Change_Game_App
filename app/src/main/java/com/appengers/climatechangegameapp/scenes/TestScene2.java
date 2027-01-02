@@ -6,7 +6,7 @@ import com.appengers.climatechangegameapp.Scene;
 import com.appengers.climatechangegameapp.Sprite;
 import com.appengers.climatechangegameapp.SpriteManager;
 import com.appengers.climatechangegameapp.gameplay.Empty;
-import com.appengers.climatechangegameapp.gameplay.objects.portal;
+import com.appengers.climatechangegameapp.gameplay.objects.campus.portal;
 
 public class TestScene2 extends Scene {
 

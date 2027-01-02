@@ -5,20 +5,20 @@ import com.appengers.climatechangegameapp.Player;
 import com.appengers.climatechangegameapp.Scene;
 import com.appengers.climatechangegameapp.SpriteManager;
 import com.appengers.climatechangegameapp.gameplay.GameObject;
-import com.appengers.climatechangegameapp.gameplay.objects.Bed;
-import com.appengers.climatechangegameapp.gameplay.objects.BedsideCabinet;
-import com.appengers.climatechangegameapp.gameplay.objects.Chair;
-import com.appengers.climatechangegameapp.gameplay.objects.MiniFridge;
-import com.appengers.climatechangegameapp.gameplay.objects.NPC;
-import com.appengers.climatechangegameapp.gameplay.objects.StandingFan;
-import com.appengers.climatechangegameapp.gameplay.objects.StudyDesk;
-import com.appengers.climatechangegameapp.gameplay.objects.Wardrobe;
-import com.appengers.climatechangegameapp.gameplay.objects.WasteBin;
-import com.appengers.climatechangegameapp.gameplay.objects.portal;
+import com.appengers.climatechangegameapp.gameplay.objects.campus.Bed;
+import com.appengers.climatechangegameapp.gameplay.objects.campus.BedsideCabinet;
+import com.appengers.climatechangegameapp.gameplay.objects.campus.Chair;
+import com.appengers.climatechangegameapp.gameplay.objects.campus.MiniFridge;
+import com.appengers.climatechangegameapp.gameplay.objects.campus.NPC;
+import com.appengers.climatechangegameapp.gameplay.objects.campus.StandingFan;
+import com.appengers.climatechangegameapp.gameplay.objects.campus.StudyDesk;
+import com.appengers.climatechangegameapp.gameplay.objects.campus.Wardrobe;
+import com.appengers.climatechangegameapp.gameplay.objects.campus.WasteBin;
+import com.appengers.climatechangegameapp.gameplay.objects.campus.portal;
 
 
 // this is just for testing
-import com.appengers.climatechangegameapp.gameplay.objects.InteractTestObject; // TODO: remove before merge
+import com.appengers.climatechangegameapp.gameplay.objects.campus.InteractTestObject; // TODO: remove before merge
 
 
 public class CollegeRoomScene extends Scene {

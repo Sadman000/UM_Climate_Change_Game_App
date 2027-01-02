@@ -6,10 +6,8 @@ import com.appengers.climatechangegameapp.Scene;
 import com.appengers.climatechangegameapp.Sprite;
 import com.appengers.climatechangegameapp.SpriteManager;
 import com.appengers.climatechangegameapp.dialoguehandling.DialogueEvent;
-import com.appengers.climatechangegameapp.gameplay.Collider;
 import com.appengers.climatechangegameapp.gameplay.Empty;
-import com.appengers.climatechangegameapp.gameplay.GameObject;
-import com.appengers.climatechangegameapp.gameplay.objects.portal;
+import com.appengers.climatechangegameapp.gameplay.objects.campus.portal;
 import com.appengers.climatechangegameapp.weather.WeatherType;
 
 public class TestScene extends Scene {
