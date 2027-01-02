@@ -17,8 +17,9 @@ public class CampusRoadWetFloodedScene extends CampusScene {
         place("Palm", new PalmTree(Direction.DOWN, 560, -20));
         place("Shelter", new WalkwayShelter(Direction.DOWN, 96, 50));
         place("BusStop", new BusStop(Direction.DOWN, 410, 50));
-        place("Mei", new Mei(Direction.DOWN, 455, 92));
+        place("Mei", new Mei(Direction.DOWN, 455, 92).setDialogue("scene5_the_shortcut.json"));
         place("Player", new CampusPlayer(300, 64, Direction.DOWN));
+        place("ShortcutTrigger", new DialogueTrigger(270, 118, 110, 22, "scene5_the_shortcut.json"));
         place("Branch", new FallenBranch(Direction.DOWN, 190, 110));
         place("Cone1", new TrafficCone(Direction.DOWN, 286, 112));
         place("Cone2", new TrafficCone(Direction.DOWN, 330, 112));

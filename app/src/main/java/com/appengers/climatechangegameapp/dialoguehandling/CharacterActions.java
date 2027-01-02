@@ -18,5 +18,6 @@ public enum CharacterActions {
     GUILTY,
     SMUG,
     HURT,
-    EMBARRASSED
+    EMBARRASSED,
+    EMBARRASED
 }

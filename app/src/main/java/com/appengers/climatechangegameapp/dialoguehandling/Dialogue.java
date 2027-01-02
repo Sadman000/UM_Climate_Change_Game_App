@@ -28,7 +28,7 @@ public class Dialogue {
 
         //characterSprite = SpriteManager.get(R.drawable.school_boy);
         characterSprite = SpriteManager.get(
-                String.format("images/characters/%s/actions/%s_%s.png",
+                String.format("images/characters/%s/%s_%s.png",
                         character.name().toLowerCase(Locale.ROOT),
                         character.name().toLowerCase(Locale.ROOT),
                         action.name()
