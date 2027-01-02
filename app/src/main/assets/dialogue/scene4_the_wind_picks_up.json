@@ -1,0 +1,235 @@
+{
+  "backdrop": "lakeside_storm.png",
+  "dialogue": [
+    {
+      "character": "MEI",
+      "text": "METMalaysia just sent out a thunderstorm warning. We need to get inside.",
+      "action": "WORRIED",
+      "responses": []
+    },
+    {
+      "character": "ADAM",
+      "text": "Relax, I brought an umbrella. Everyone get under it.",
+      "action": "SMUG",
+      "responses": []
+    },
+    {
+      "character": "FARIS",
+      "text": "Whoa! Did you see that?",
+      "action": "SHOCKED",
+      "responses": []
+    },
+    {
+      "character": "ADAM",
+      "text": "That was close. Should I open mine anyway?",
+      "action": "WORRIED",
+      "responses": []
+    },
+    {
+      "character": "MEI",
+      "text": "Faris, look at this wind. What do you think?",
+      "action": "WORRIED",
+      "responses": [
+        {
+          "text": "Hold the umbrella with both hands and keep going.",
+          "responseType": "NEUTRAL",
+          "reply": [
+            {
+              "character": "MEI",
+              "text": "Even then, the wind could pull it out of your hands or turn it inside out.",
+              "action": "WORRIED",
+              "responses": []
+            },
+            {
+              "character": "ADAM",
+              "text": "Right. I’d rather keep it folded.",
+              "action": "NEUTRAL",
+              "responses": []
+            }
+          ]
+        },
+        {
+          "text": "Keep the umbrella folded and head for shelter.",
+          "responseType": "GOOD",
+          "reply": [
+            {
+              "character": "MEI",
+              "text": "Exactly. A broken one could hit somebody.",
+              "action": "HAPPY",
+              "responses": []
+            },
+            {
+              "character": "ADAM",
+              "text": "Okay. Wet shirt it is.",
+              "action": "ANNOYED",
+              "responses": []
+            }
+          ]
+        },
+        {
+          "text": "Open the umbrella and run under it.",
+          "responseType": "BAD",
+          "reply": [
+            {
+              "character": "MEI",
+              "text": "No way! Did you not see what just flew past us? A gust can break it or blow it into somebody.",
+              "action": "ANGRY",
+              "responses": []
+            },
+            {
+              "character": "FARIS",
+              "text": "You’re right. Fold it away, Adam.",
+              "action": "EMBARRASED",
+              "responses": []
+            },
+            {
+              "character": "ADAM",
+              "text": "Okay, okay.",
+              "action": "EMBARRASED",
+              "responses": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "character": "ADAM",
+      "text": "Great. My hair’s ruined.",
+      "action": "ANNOYED",
+      "responses": []
+    },
+    {
+      "character": "MEI",
+      "text": "The hair can wait. Keep moving.",
+      "action": "ANNOYED",
+      "responses": []
+    },
+    {
+      "character": "ADAM",
+      "text": "We could stand under that tree for a bit. Look how dry it is underneath.",
+      "action": "HAPPY",
+      "responses": []
+    },
+    {
+      "character": "FARIS",
+      "text": "That thunder sounded close.",
+      "action": "WORRIED",
+      "responses": []
+    },
+    {
+      "character": "ADAM",
+      "text": "Just until the rain slows down. Come on.",
+      "action": "ANNOYED",
+      "responses": []
+    },
+    {
+      "character": "MEI",
+      "text": "You can’t be serious, do you not know anything? Faris back me up here.",
+      "action": "ANNOYED",
+      "responses": [
+        {
+          "text": "Agree to take shelter beneath the tree.",
+          "responseType": "BAD",
+          "reply": [
+            {
+              "character": "MEI",
+              "text": "Faris! You can’t be serious! Do you want to become a cooked kabab!? Lightning can hit the tree and shock you too!",
+              "action": "ANGRY",
+              "responses": []
+            },
+            {
+              "character": "MEI",
+              "text": "Remember, Encik Razak told us to get inside a building",
+              "action": "WORRIED",
+              "responses": []
+            },
+            {
+              "character": "FARIS",
+              "text": "Okay. Let’s keep away from it.",
+              "action": "WORRIED",
+              "responses": []
+            }
+          ]
+        },
+        {
+          "text": "Avoid the tree and keep heading to the enclosed library.",
+          "responseType": "GOOD",
+          "reply": [
+            {
+              "character": "MEI",
+              "text": "Good. I don’t want to be fried by lightning or have my head hit by a falling branch.",
+              "action": "HAPPY",
+              "responses": []
+            },
+            {
+              "character": "ADAM",
+              "text": "Fine. No tree.",
+              "action": "ANNOYED",
+              "responses": []
+            }
+          ]
+        },
+        {
+          "text": "Wait under the open bus shelter instead.",
+          "responseType": "NEUTRAL",
+          "reply": [
+            {
+              "character": "MEI",
+              "text": "That’s still open to the storm and debris. We need to get inside an actual building.",
+              "action": "WORRIED",
+              "responses": []
+            },
+            {
+              "character": "FARIS",
+              "text": "Right. Let’s go straight there.",
+              "action": "NEUTRAL",
+              "responses": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "character": "ADAM",
+      "text": "Oh my God. That thing came down where we were about to go!",
+      "action": "SHOCKED",
+      "responses": []
+    },
+    {
+      "character": "FARIS",
+      "text": "Everyone okay?",
+      "action": "WORRIED",
+      "responses": []
+    },
+    {
+      "character": "MEI",
+      "text": "I’m fine. Adam?",
+      "action": "WORRIED",
+      "responses": []
+    },
+    {
+      "character": "ADAM",
+      "text": "Yeah. I’m fine.",
+      "action": "WORRIED",
+      "responses": []
+    },
+    {
+      "character": "MEI",
+      "text": "That’s why I didn’t want us under it.",
+      "action": "ANNOYED",
+      "responses": []
+    },
+    {
+      "character": "ADAM",
+      "text": "I know. I’m sorry.",
+      "action": "GUILTY",
+      "responses": []
+    },
+    {
+      "character": "FARIS",
+      "text": "The direct path is blocked. We need another way to the library.",
+      "action": "NEUTRAL",
+      "responses": []
+    }
+  ]
+}

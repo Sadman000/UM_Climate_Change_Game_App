@@ -1,0 +1,120 @@
+{
+  "backdrop": "kk_entrance_cloudy.png",
+  "dialogue": [
+    {
+      "character": "MEI",
+      "text": "Ten minutes. We live in the same KK, and somehow I’m always waiting for you two.",
+      "action": "ANNOYED",
+      "responses": []
+    },
+    {
+      "character": "ADAM",
+      "text": "Good morning to you too.",
+      "action": "SMUG",
+      "responses": []
+    },
+    {
+      "character": "ENCIK_RAZAK",
+      "text": "Morning! Off to the library?",
+      "action": "HAPPY",
+      "responses": []
+    },
+    {
+      "character": "FARIS",
+      "text": "Yes, Encik. We’re finishing a group assignment.",
+      "action": "NEUTRAL",
+      "responses": []
+    },
+    {
+      "character": "ENCIK_RAZAK",
+      "text": "METMalaysia has issued a rain alert for KL. Heavy rain is possible later, and the low roads could flood. It was pouring last night too...",
+      "action": "WORRIED",
+      "responses": []
+    },
+    {
+      "character": "ADAM",
+      "text": "We’ll be back before lunch.",
+      "action": "SMUG",
+      "responses": []
+    },
+    {
+      "character": "ENCIK_RAZAK",
+      "text": "If the weather turns, get inside a proper building. Don’t take the low paths just to save time. Message me if you get stuck.",
+      "action": "NEUTRAL",
+      "responses": []
+    },
+    {
+      "character": "MEI",
+      "text": "Alright, Encik. Thanks.",
+      "action": "NEUTRAL",
+      "responses": []
+    },
+    {
+      "character": "MEI",
+      "text": "Faris, have you got your supplies? Power bank, umbrella, and waterproof pouch in case of heavy rain?",
+      "action": "NEUTRAL",
+      "responses": [
+        {
+          "text": "I have my umbrella, there’s no need for a waterproof pouch.",
+          "responseType": "NEUTRAL",
+          "reply": [
+            {
+              "character": "MEI",
+              "text": "Didn’t you hear Encik Razak, there could be heavy rain. I wouldn’t risk it.",
+              "action": "WORRIED",
+              "responses": []
+            },
+            {
+              "character": "FARIS",
+              "text": "Fair enough, I’ll go get it.",
+              "action": "NEUTRAL",
+              "responses": []
+            }
+          ]
+        },
+        {
+          "text": "Oh, I didn’t bring a waterproof pouch. I’ll go get it.",
+          "responseType": "GOOD",
+          "reply": [
+            {
+              "character": "MEI",
+              "text": "Nice, I’ve got mine too, let’s go!",
+              "action": "HAPPY",
+              "responses": []
+            }
+          ]
+        },
+        {
+          "text": "Leave it. We’re only going out for a while.",
+          "responseType": "BAD",
+          "reply": [
+            {
+              "character": "MEI",
+              "text": "Tch, don’t come crying to me when you get all wet",
+              "action": "ANNOYED",
+              "responses": []
+            },
+            {
+              "character": "FARIS",
+              "text": "Okay, you’re right, I’ll go get my stuff.",
+              "action": "EMBARRASED",
+              "responses": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "character": "ADAM",
+      "text": "Prepared for a library visit or an expedition?",
+      "action": "SMUG",
+      "responses": []
+    },
+    {
+      "character": "MEI",
+      "text": "With you? It’ll be a long journey for sure...",
+      "action": "ANNOYED",
+      "responses": []
+    }
+  ]
+}
